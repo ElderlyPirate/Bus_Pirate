@@ -12,7 +12,7 @@ import re
 import subprocess
 import tempfile
 
-from test_core_system import function
+from test_core_system import function, source as grouped_source
 
 ROOT = Path(__file__).resolve().parents[2]
 from test_platform import TEMP
@@ -65,13 +65,13 @@ static void prepare(unsigned seed,unsigned rise) {
  elapsed_us=waits=messages=0;rise_us=rise;events[0]=0;last_result=false;quiet=seed&1;
 }
 int main(void) {
- const unsigned rise_times[]={1,0,100,1500,2000};
+  const unsigned rise_times[]={1,0,100,1500,1999,2000,2001,1000000};
  for(unsigned seed=0;seed<256;++seed)
  for(unsigned i=0;i<sizeof(rise_times)/sizeof(rise_times[0]);++i) {
   prepare(seed,rise_times[i]);
   uint16_t old_lat=latch.word,old_dir=direction.word;
   run_high_check();
-  assert(last_result && waits==1 && elapsed_us==2000);
+   assert(last_result==(rise_times[i]<=2000) && waits==1 && elapsed_us==2000);
   assert(!strcmp(events,"LTWR") && messages==!quiet);
   assert(latch.word==(uint16_t)(old_lat & ~PIN_MASK));
   assert(direction.word==(uint16_t)(old_dir | PIN_MASK));
@@ -79,13 +79,13 @@ int main(void) {
   assert(!BP_PULLUP && waits==1 && elapsed_us==2000);
 
   prepare(seed,rise_times[i]);bp_set_pullup_state(ON);
-  assert(!strcmp(events,"LTW") && waits==1 && BP_PULLUP);
+   assert(!strcmp(events,"LTW") && waits==1 && BP_PULLUP==(rise_times[i]<=2000));
   events[0]=0;bp_set_pullup_state(OFF);
   assert(!strcmp(events,"LT") && waits==1 && !BP_PULLUP);
  }
  prepare(0,1000000);run_high_check();
  assert(!last_result && waits==1 && elapsed_us==2000); /* Stuck LOW stays a failure. */
- puts("PASS @@BOARD@@: 1280 rise/state cases, real selftest HIGH read, LAT/TRIS/wait order, quiet output, setter and immediate disable; stuck LOW remains a failure");
+  puts("PASS @@BOARD@@: 2048 rise/state cases, real selftest HIGH read, LAT/TRIS/wait order, quiet output, setter and immediate disable; late/stuck LOW remains a failure");
 }
 '''
 
@@ -105,9 +105,11 @@ def main():
     enable = hardware if "static inline void bp_enable_pullup(void)" in hardware else source("core_system/base.c")
     body = function(enable, "bp_enable_pullup") + "\n" + "\n".join(
         function(hardware, name) for name in ("bp_disable_pullup", "bp_set_pullup_state"))
-    high_check = re.search(r"\bbp_enable_pullup\(\);.*?check_result\(BP_PULLUP,\s*HIGH\);",
-                           source("selftest.c"), re.S)[0]
-    body += "\nstatic void run_high_check(void) {\n" + high_check + "\n}\n"
+    selftest = function(grouped_source("selftest.c", args.revision), "perform_selftest")
+    high_check = re.search(r"\bbp_enable_pullup\(\);\s*BPMSG1167;\s*check_result\(BP_PULLUP,\s*HIGH\);",
+                           selftest)
+    assert high_check, "Production self-test must enable, label and read pull-up HIGH"
+    body += "\nstatic void run_high_check(void) {\n" + high_check[0] + "\n}\n"
     for board, bit in (("V3", 11), ("V4", 4)):
         with tempfile.TemporaryDirectory(prefix="bp-core-pullup-", dir=TEMP) as tmp:
             c = Path(tmp) / "pullup.c"

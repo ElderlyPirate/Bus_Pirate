@@ -177,6 +177,8 @@ void bp_enable_pullup(void) {
 }
 
 void bp_reset_board_state(void) {
+  if (bp_program_active() && !bp_program_foreground()) return;
+  bp_program_abort(BP_ABORT_BOARD_RESET);
   BP_MOSI_DIR = INPUT;
   BP_CLK_DIR = INPUT;
   BP_MISO_DIR = INPUT;
@@ -451,30 +453,13 @@ uint16_t bp_reverse_integer(const uint16_t value, const uint8_t bits) {
 
 void bp_write_buffer(const uint8_t *buffer, const size_t length) {
 #ifdef BUSPIRATEV4
-  /* Bulk CDC path: fill the USB IN buffer directly instead of one
-     putc per byte (same getinbuf_cdc()/write_cdc() pattern spi.c's
-     sniffer uses); setLock()/freeLock() keep the stack's timeout flush
-     from touching the buffer mid-stream. */
-  size_t offset = 0;
-
-  setLock();
-  while (offset < length) {
-    uint16_t space = 0;
-    BYTE *cdc = getinbuf_cdc(&space);
-    size_t chunk = length - offset;
-    size_t index;
-
-    if (chunk > space) {
-      chunk = space;
-    }
-    for (index = 0; index < chunk; index++) {
-      cdc[index] = buffer[offset + index];
-    }
-    write_cdc((uint16_t)chunk);
-    offset += chunk;
-  }
-  CDC_Flush_In_Now();
-  freeLock();
+  /* Bulk CDC path: bounded packet copies, not per-byte USB calls. Programming
+   * owners use cdc_tx_submit directly to retain cancellation/completion status. */
+  cdc_tx_fence_t fence;
+  if (cdc_owner_active()) return; /* Console output cannot enter an owner's stream. */
+  /* The checked submit path stops on reset, even after rapid re-enumeration;
+   * it cannot leak the tail of an old stream into a new host session. */
+  (void)cdc_tx_submit(usb_session_generation(), buffer, length, &fence);
 #else
   size_t offset;
 
@@ -761,13 +746,19 @@ void bp_delay_us(uint16_t microseconds) {
 
 #pragma interrupt _T1Interrupt
 void __attribute__((interrupt, no_auto_psv)) _T1Interrupt() {
+  uint16_t saved_ipl;
+  /* A higher-priority timestamp reader must not see the flag retired before
+   * the software count is published (or count the same wrap twice). */
+  SET_AND_SAVE_CPU_IPL(saved_ipl, 7);
   IFS0bits.T1IF = OFF;
   timer_overflows++;
+  RESTORE_CPU_IPL(saved_ipl);
 }
 
 uint32_t bp_timer_microseconds(void) {
   uint32_t overflows;
   uint16_t ticks;
+  bool pending, pending_after;
 
   /*
    * Take a consistent snapshot: if the counter changed between the two
@@ -775,8 +766,13 @@ uint32_t bp_timer_microseconds(void) {
    */
   do {
     overflows = timer_overflows;
+    pending = IFS0bits.T1IF;
     ticks = TMR1;
-  } while (overflows != timer_overflows);
+    pending_after = IFS0bits.T1IF;
+  } while (overflows != timer_overflows || pending != pending_after);
+
+  /* The ISR may be deferred by IPL/another ISR. Never clear its flag here. */
+  if (pending) ++overflows;
 
   return ((overflows << 16) | ticks) >> 1;
 }
@@ -787,6 +783,7 @@ void bp_timer_print(void) {
 }
 
 void bp_timer_reset(void) {
+  if (bp_program_active()) return; /* Leased engines share this time base. */
   /* Keep the reset atomic with respect to the overflow interrupt. */
   IEC0bits.T1IE = OFF;
   timer_overflows = 0;
@@ -973,9 +970,11 @@ void user_serial_transmit_character(const char character) {
   U1TXREG = character;
 }
 
-void user_serial_wait_transmission_done(void) {
+bool user_serial_wait_transmission_done(void) {
+  if (!bp_program_foreground()) return false;
   while (U1STAbits.TRMT == NO) {
   }
+  return true;
 }
 
 void user_serial_set_baud_rate(const uint16_t rate) { U1BRG = rate; }
@@ -1051,7 +1050,7 @@ void user_serial_ringbuffer_append(const char character) {
   user_serial_transmit_character(character);
 }
 
-bool user_serial_ready_to_read(void) { return cdc_Out_len || getOutReady(); }
+bool user_serial_ready_to_read(void) { return cdc_rx_available(); }
 
 uint8_t user_serial_read_byte(void) { return getc_cdc(); }
 
@@ -1063,7 +1062,7 @@ void user_serial_ringbuffer_process(void) {}
 
 void user_serial_initialise(void) {}
 
-void user_serial_wait_transmission_done(void) { WaitInReady(); }
+bool user_serial_wait_transmission_done(void) { return cdc_tx_drain() == CDC_IO_OK; }
 
 bool user_serial_check_overflow(void) { return NO; }
 
@@ -1071,7 +1070,7 @@ void user_serial_clear_overflow(void) {}
 
 void user_serial_set_baud_rate(const uint16_t rate __attribute__((unused))) {}
 
-bool user_serial_transmit_done(void) { return YES; }
+bool user_serial_transmit_done(void) { return cdc_tx_idle(); }
 
 #endif /* BUSPIRATEV4 */
 

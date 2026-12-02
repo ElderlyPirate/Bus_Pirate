@@ -140,6 +140,12 @@ int main(void){
 
 
 def cdc_zero(revision):
+    if not revision and 'cdc_tx_submit' in function(source('base.c'), 'bp_write_buffer'):
+        # Retain all fills/lengths against the complete CDC runtime, including
+        # submission fences and session loss, rather than mock the new API.
+        from test_core_cdc import main as cdc_runtime
+        cdc_runtime('tx')
+        return
     prefix=r'''
 #include <assert.h>
 #include <stdint.h>
@@ -153,6 +159,8 @@ static BYTE buffers[2][64],*InPtr;
 static BYTE cdc_In_len,cdc_timeout_count,ZLPpending,lock;
 static unsigned irq=1,active,used,calls,packets;
 static BYTE output[10000];
+static int cdc_can_wait(void) { return irq; }
+static int cdc_writer_ready(void) { return irq; }
 static unsigned irq_state(void){assert(++calls<100000);return irq;}
 #define TestGlobalUsbInterruptEnable() irq_state()
 #define DisableGlobalUsbInterrupt() (irq=0)

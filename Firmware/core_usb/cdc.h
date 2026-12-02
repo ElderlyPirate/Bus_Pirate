@@ -15,6 +15,84 @@ or send a letter to
 #ifndef __CDC_H__
 #define __CDC_H__
 
+#include <stdbool.h>
+#include <stdint.h>
+#include <stddef.h>
+#include "programming.h"
+
+typedef enum {
+    CDC_IO_OK, CDC_IO_PENDING, CDC_IO_CANCELLED, CDC_IO_HALTED,
+    CDC_IO_BUSY, CDC_IO_CONTEXT, CDC_IO_INVALID, CDC_IO_TIMEOUT
+} cdc_io_status_t;
+typedef struct { uint32_t session, serial; } cdc_tx_fence_t;
+typedef struct {
+    BYTE line_coding[7];
+    BYTE lines; /* bit 0 DTR, bit 1 RTS; logical states, no fixed pin mapping */
+    uint16_t break_ms; /* 0 stop, FFFF indefinite, otherwise finite duration */
+} cdc_control_state_t;
+typedef enum { CDC_CONTROL_SYNC, CDC_CONTROL_LINE, CDC_CONTROL_LINES, CDC_CONTROL_BREAK } cdc_control_kind_t;
+typedef cdc_io_status_t (*cdc_control_apply_fn)(cdc_control_kind_t kind,
+                          const cdc_control_state_t *state, void *context);
+typedef struct {
+    bp_program_lease_t lease;
+    uint32_t min_baud, max_baud, data_bits_mask;
+    BYTE parity_mask, stop_mask;
+    bool break_supported;
+    cdc_control_apply_fn apply;
+    void *context;
+} cdc_owner_t;
+
+/* Checked programming data plane. Generation comes from usb_session_generation.
+ * try_write/begin/poll/read never wait; pointers are copied, not borrowed across reset. One foreground
+ * producer owns TX. begin seals all preceding bytes (including a final ZLP) and
+ * excludes later writers until completion. Completed tokens remain valid within
+ * their session for <2^31 subsequent fences. Cancellation means delivery is
+ * indeterminate, NOT that the host received no bytes. USB ACK != host-app read. */
+cdc_io_status_t cdc_tx_try_write(uint32_t session, const BYTE *data, uint16_t size, uint16_t *written);
+/* Foreground blocking submission, cancellation-aware under backpressure. OK
+ * means all bytes accepted and a sealed fence created, NOT host completion.
+ * Poll/wait the returned fence for that distinction. No wait under a legacy
+ * borrowed-span lock; BUSY reports misuse instead of deadlocking. */
+cdc_io_status_t cdc_tx_submit(uint32_t session, const BYTE *data, size_t size, cdc_tx_fence_t *fence);
+cdc_io_status_t cdc_tx_fence_begin(cdc_tx_fence_t *fence);
+cdc_io_status_t cdc_tx_fence_poll(const cdc_tx_fence_t *fence);
+cdc_io_status_t cdc_tx_fence_wait(const cdc_tx_fence_t *fence, uint32_t timeout_us);
+cdc_io_status_t cdc_tx_drain(void); /* legacy infinite-backpressure wait, cancellation-aware */
+bool cdc_tx_idle(void);
+cdc_io_status_t cdc_rx_try_read(uint32_t session, BYTE *data, uint16_t capacity, uint16_t *received);
+
+/* Attach only with an exclusive valid core lease and empty data queues. The
+ * owner's pure capability masks validate EP0 before acceptance. Committed
+ * controls are queued, never coalesced; a full queue STALLs, never drops an edge.
+ * service applies callbacks ONLY in foreground, after earlier OUT bytes have
+ * been consumed and before later bytes can be read. Callback returns PENDING
+ * for a nonblocking hardware-drain barrier, OK after application, any other
+ * status for fatal failure (safe lease abort; data stays closed until reconnect).
+ * The owner must call service regularly; finite BREAK expiration is foreground
+ * scheduled, not a hard-real-time pulse generator. USB reset/deconfiguration
+ * invalidates tokens immediately; service applies the lease's predeclared safe
+ * pin policy then notifies its abort callback. No ISR performs target cleanup.
+ * Call service at bounded intervals chosen for the target's abort latency and
+ * BREAK tolerance, also during host backpressure and idle periods. No universal
+ * service period is implied. Callbacks are bounded, nonblocking and must not
+ * reenter CDC I/O/attach/detach (rejected with CONTEXT/BUSY). The state pointer
+ * is callback-scoped; the owner descriptor is copied, but context must outlive
+ * detach/abort. IRQs stay enabled: session loss can interrupt a callback; core
+ * discards its result and applies the safe policy before further data access.
+ * RX boundaries are captured when staging the control (SETUP for lines/BREAK,
+ * data stage for line coding), and become durable only at status completion.
+ * No physical DTR/RTS/baud mapping is installed by core. BREAK-capable USB
+ * personalities must also advertise it in their own ACM descriptor. */
+cdc_io_status_t cdc_owner_attach(const cdc_owner_t *owner);
+cdc_io_status_t cdc_owner_detach(void);
+bool cdc_owner_active(void);
+void cdc_foreground_service(void);
+void cdc_control_snapshot(cdc_control_state_t *accepted, cdc_control_state_t *applied);
+bool cdc_rx_available(void); /* legacy terminal path: no data while an owner is attached */
+void cdc_session_lost(bp_abort_reason_t reason); /* USB stack, after endpoint retirement */
+void cdc_control_abort(void); /* new SETUP aborts only the uncommitted stage */
+void cdc_set_break_status(void);
+
 void cdc_setup(void);
 void cdc_set_line_coding_data(void);
 void cdc_set_line_coding_status(void);
@@ -37,7 +115,9 @@ void initCDC(void);
 extern volatile BYTE cdc_In_len, cdc_Out_len;
 
 void setLock(void);
-/* Close commits the partial packet before releasing SOF exclusion. */
+/* Legacy console/span APIs are not the programming data plane. Borrowed spans
+ * have no completion or generation token; use the checked APIs for owners.
+ * Close commits the partial packet before releasing SOF exclusion. */
 void freeLock(void);
 /* Copy at most the advertised span, then commit that count under setLock().
  * Bus reset invalidates outstanding spans; never retain one across reconnect. */

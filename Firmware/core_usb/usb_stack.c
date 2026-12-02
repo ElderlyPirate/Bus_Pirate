@@ -82,6 +82,22 @@ BYTE usb_ep0_in_buf[USB_EP0_BUFFER_SIZE];
 unsigned int usb_device_status;
 unsigned int usb_current_cfg;
 volatile BYTE usb_device_state;
+volatile BYTE usb_handler_active;
+static volatile uint32_t session_generation = 1;
+
+uint32_t usb_session_generation(void) {
+    BYTE irq = TestGlobalUsbInterruptEnable();
+    uint32_t result;
+    DisableGlobalUsbInterrupt();
+    result = session_generation;
+    if (irq) EnableUsbGlobalInterrupt();
+    return result;
+}
+
+static void usb_session_invalidate(bp_abort_reason_t reason) {
+    if (++session_generation == 0) ++session_generation;
+    cdc_session_lost(reason);
+}
 BYTE usb_addr_pending;
 BYTE trn_status; // Global since it is needed everywere
 BDentry *EP0_Outbdp, *EP0_Inbdp; // Dito
@@ -155,6 +171,8 @@ void ClearUSBtoDefault(void) {
         usb_halt_saved[i] = 0;
     }
 
+    usb_session_invalidate(BP_ABORT_USB_RESET);
+
     USB_UEP0 = USB_EP_CONTROL; // Configure Only ep0 At this point.
     //usbrequesterrorflag = 0;
 
@@ -187,6 +205,7 @@ void ClearUSBtoDefault(void) {
 }
 
 void usb_handler(void) {
+    ++usb_handler_active;
 
     if (USB_IDLE_FLAG) {
         /* Idle - suspend */
@@ -217,6 +236,7 @@ void usb_handler(void) {
             usb_handle_transaction(); // Only handle EP0 transactions.
         ClearUsbInterruptFlag(USB_TRN); // JTR Missing! This is why Ian was only getting one interrupt??
     } // Side effect: advance USTAT Fifo
+    --usb_handler_active;
 }
 
 void usb_handle_transaction(void) {
@@ -243,6 +263,8 @@ void usb_handle_transaction(void) {
 }
 
 void usb_handle_setup(void) {
+
+    cdc_control_abort();
 
     /* A SETUP aborts the previous control transfer (USB 2.0 8.5.3). */
     usb_unset_in_handler(0);
@@ -416,6 +438,13 @@ void usb_handle_StandardDeviceRequest(BDentry *bdp) {
                     USB_NUM_CONFIGURATIONS >= packet[USB_wValue]) {
                 // TODO: Support multiple configurations
                 /* Configure endpoints (USB_UEPn - registers) */
+                /* Retire old DMA ownership before invalidating spans/tokens,
+                 * including SET_CONFIGURATION(1) while already configured. */
+                for (i = 1; i < MAX_CHIP_EP; i++) USB_UEP[i] = USB_EP_NONE;
+                for (i = 2; i < (2 + 2 * MAX_EPNUM_USED); i++) {
+                    usb_bdt[i].BDSTAT = 0; usb_halt_saved[i] = 0;
+                }
+                usb_session_invalidate(packet[USB_wValue] ? BP_ABORT_USB_RECONFIGURED : BP_ABORT_USB_DECONFIGURED);
                 usb_current_cfg = packet[USB_wValue];
                 if (usb_current_cfg != 0) {
 
@@ -671,4 +700,3 @@ static void usb_send_rom(void) {
     if (!usb_rom_len && !usb_rom_need_zlp)
         usb_unset_in_handler(0);
 }
-

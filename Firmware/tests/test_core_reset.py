@@ -34,6 +34,12 @@ PREFIX = r'''
 #define NO 0
 #define BP_HIZ 0
 #define NULL_IO 0
+#define BP_ABORT_BOARD_RESET 0
+static bool programming_owned,foreground=true;
+static unsigned program_aborts;
+static bool bp_program_active(void) { return programming_owned; }
+static bool bp_program_foreground(void) { return foreground; }
+static bool bp_program_abort(unsigned reason) { assert(reason==BP_ABORT_BOARD_RESET);if(programming_owned)++program_aborts;programming_owned=false;return true; }
 typedef union {
  uint16_t word;
  struct { unsigned short D0:1,D1:1,D2:1,D3:1,D4:1,D5:1,D6:1,D7:1,
@@ -122,7 +128,16 @@ int main(void) {
   mode_led=pullups=supplies=1; usb_led=0;
   memset(&mode_configuration,0xff,sizeof(mode_configuration));
   bus_pirate_configuration.bus_mode=7;
+#ifdef TEST_PROGRAM_LEASE
+  programming_owned=true;foreground=false;program_aborts=0;
   bp_reset_board_state();
+  assert(direction.word==old_dir && latch.word==old_lat && !program_aborts && !adc_setups && !aux_resets);
+  foreground=true;
+#endif
+  bp_reset_board_state();
+#ifdef TEST_PROGRAM_LEASE
+  assert(program_aborts==1 && !programming_owned);
+#endif
   unsigned released=0x3eu;
 #ifdef BUSPIRATEV4
   released|=0x101u;
@@ -176,6 +191,8 @@ def main():
     assert re.search(r"^#define BP_AUX1_ODC\s+ODCDbits\.ODD8\b", header, re.M)
     smps = source("Firmware/smps.c", args.revision)
     body = function(base, "clear_mode_configuration") + "\n" + function(base, "bp_reset_board_state")
+    if "bp_program_abort" in body:
+        body = "#define TEST_PROGRAM_LEASE\n" + body
     for label, defines in (("v3", "#define BUSPIRATEV3\n"),
                            ("v4", "#define BUSPIRATEV4\n"),
                            ("v4-smps", "#define BUSPIRATEV4\n#define BP_ENABLE_SMPS_SUPPORT\n")):

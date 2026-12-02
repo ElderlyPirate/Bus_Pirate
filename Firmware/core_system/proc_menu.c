@@ -1123,6 +1123,12 @@ int getint_with_spaces(void) {
 void changemode(void) {
   int i, busmode;
 
+  if (bp_program_active()) {
+    bp_write_line("Programming owner active; release it before changing mode.");
+    mode_configuration.command_error = YES;
+    return;
+  }
+
   busmode = 0;
   cmdstart = (cmdstart + 1) & CMDLENMSK;
   consumewhitechars();
@@ -2322,6 +2328,7 @@ void switch_psu_off(void) {
 
 
 int bp_change_mode(int mode) {
+  if (bp_program_active()) return -1;
   if ((mode < 1) || (mode > ENABLED_PROTOCOLS_COUNT)) {
     return -1;
   }

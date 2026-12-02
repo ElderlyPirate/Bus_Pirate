@@ -13,6 +13,7 @@ or send a letter to
 
 #ifndef __USB_STACK_H__
 #define __USB_STACK_H__
+#include <stdint.h>
 
 // JTR v0.2a
 
@@ -132,6 +133,8 @@ typedef struct USB_DEVICE_REQUEST {
 
 extern BYTE trn_status;
 extern volatile BYTE usb_device_state;
+extern volatile BYTE usb_handler_active;
+uint32_t usb_session_generation(void);
 extern BDentry *EP0_Outbdp, *EP0_Inbdp;
 
 void usb_init(ROMPTR const BYTE *dev_descriptor,

@@ -254,6 +254,7 @@ typedef uint8_t BYTE;
 #define CDC_BUFFER_SIZE 64
 #define CDC_FLUSH_MS 4
 static volatile BYTE cdc_In_len, cdc_Out_len, cdc_timeout_count, ZLPpending, lock;
+static int owner_attached,owner_failed,fence_pending;
 static BYTE buffers[2][64], *InPtr, *OutPtr;
 static int fake_irq = 1, busy, packets, zlps, last_count, active, reset_rx, rxready;
 static int irq_state(void) {
@@ -273,6 +274,9 @@ static BYTE getda_cdc(void) {
 static void putda_cdc(BYTE n) {
     assert(fake_irq && !busy); packets++; last_count = n; active ^= 1; InPtr = buffers[active];
 }
+static int cdc_can_wait(void) { return fake_irq; }
+static int cdc_writer_ready(void) { return fake_irq; }
+static void cdc_tx_progress(void) { assert(!fence_pending); }
 static void SendZLP(void) { assert(!busy && !lock); zlps++; ZLPpending = cdc_timeout_count = 0; }
 BYTE *getoutbuf_cdc(uint16_t *n);
 static void reset(void) {
@@ -484,7 +488,13 @@ def main():
     body = "\n".join(function(cdc, n) for n in ("initCDC", "cdc_setup", "cdc_set_line_coding_data"))
     for name, tests in (("line", LINE_TEST), ("baud", BAUD_TEST)):
         if args.case in ("all", name):
-            compile_run(PREFIX + defines + "\n" + decl, body, tests, name)
+            if not args.revision and "cdc_stage_control" in cdc:
+                # The full-module terminal fixture includes actual EP0 status
+                # completion and SETUP abort; old isolated mocks do not.
+                from test_core_cdc import main as cdc_terminal
+                cdc_terminal("terminal")
+            else:
+                compile_run(PREFIX + defines + "\n" + decl, body, tests, name)
     stack = source("usb_stack.c", args.revision)
     ep_defines = "\n".join(line for line in headers.splitlines()
                            if re.match(r"#define USB_(b|w|REQUEST_)", line))
@@ -495,7 +505,8 @@ def main():
     if args.case in ("all", "setup"):
         setup_defines = "\n".join(line for line in headers.splitlines()
                                   if re.match(r"#define USB_(bm|b|w)", line))
-        compile_run(SETUP_PREFIX + setup_defines + "\n", function(stack, "usb_handle_setup"), SETUP_TEST, "setup")
+        additions = "static void cdc_control_abort(void) {}\n" if "cdc_control_abort" in stack else ""
+        compile_run(SETUP_PREFIX + additions + setup_defines + "\n", function(stack, "usb_handle_setup"), SETUP_TEST, "setup")
     if args.case in ("all", "cdc"):
         names = ("CDC_Flush_In_Now", "CDCFlushOnTimeout", "setLock", "freeLock", "getinbuf_cdc",
                  "write_cdc", "putc_cdc", "getc_cdc", "getoutbuf_cdc", "read_cdc", "poll_getc_cdc", "peek_getc_cdc")
@@ -514,7 +525,10 @@ def main():
                 body = function(stack, "usb_handle_StandardDeviceRequest")
                 if name == "control":
                     body += "\n" + function(stack, "usb_handle_StandardInterfaceRequest")
-                compile_run(EP_PREFIX + "#include <stddef.h>\n" + CONFIG_PREFIX + all_defines + "\n",
+                additions = ""
+                if "usb_session_invalidate" in stack:
+                    additions = "#define BP_ABORT_USB_RECONFIGURED 1\n#define BP_ABORT_USB_DECONFIGURED 2\nstatic void usb_session_invalidate(unsigned reason) {(void)reason;for(unsigned i=2;i<6;++i)assert(!usb_bdt[i].BDSTAT);}\n"
+                compile_run(EP_PREFIX + "#include <stddef.h>\n" + CONFIG_PREFIX + additions + all_defines + "\n",
                             body, tests, name)
     if args.case in ("all", "hardware"):
         pic = source("picusb.h", args.revision).split("#if defined(PIC_24F)")[1]

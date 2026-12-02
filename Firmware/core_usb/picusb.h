@@ -388,12 +388,12 @@ typedef volatile unsigned int usb_uep_t;
 #define ClearAllUsbInterruptFlags()             U1IR = 0xFF
 #define ClearUsbErrorInterruptFlag(x)           U1EIR = x
 #define ClearAllUsbErrorInterruptFlags()        U1EIR = 0xFF
-#define DisableGlobalUsbInterrupt()                  IEC5bits.USB1IE=0 //PIE2bits.USBIE = 0 /*FIX*/
+#define DisableGlobalUsbInterrupt() do { IEC5bits.USB1IE=0; __asm__ volatile("" ::: "memory"); } while (0)
 #define DisableUsbInterrupt(x)                  U1IE &= ~(x)
 #define DisableAllUsbInterrupts()               U1IE = 0
 #define DisableUsbErrorInterrupt(x)             U1EIE &= ~(x)
 #define DisableAllUsbErrorInterrupts()          U1EIE = 0       
-#define EnableUsbGlobalInterrupt()              IEC5bits.USB1IE=1 //PIE2bits.USBIE = 1 /*FIX*/
+#define EnableUsbGlobalInterrupt() do { __asm__ volatile("" ::: "memory"); IEC5bits.USB1IE=1; } while (0)
 #define TestGlobalUsbInterruptEnable()          (IEC5bits.USB1IE)
 #define EnableUsbPerifInterrupts(x)             U1IE |= (x)
 #define EnableAllUsbInterrupts()                U1IE = 0x00FF

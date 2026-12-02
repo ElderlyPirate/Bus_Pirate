@@ -40,6 +40,7 @@
 #include "hardware.h"
 #include "messages.h"
 #include "types.h"
+#include "programming.h"
 
 /**
  * @brief Firmware version string, used at startup and for the 'i' command.
@@ -372,6 +373,10 @@ void bp_write_hex_byte_to_ringbuffer(const uint8_t value);
 void bp_initialise_delay_timer(void);
 
 /* Accepted #216 Timer1 timestamp API; wraps after about 35 minutes. */
+/* Wraps at 2^31 us. Timer1 overflow service must never be deferred for a full
+ * 32768 us counter period: one pending overflow is recoverable, two are not.
+ * Usable in bounded masked sections/ISRs, not traps; the Timer1 ISR publishes
+ * count/flag atomically at IPL7. The reader neither clears T1IF nor changes IPL. */
 uint32_t bp_timer_microseconds(void);
 void bp_timer_print(void);
 void bp_timer_reset(void);
@@ -452,7 +457,9 @@ void user_serial_set_baud_rate(const uint16_t rate);
  * @brief Blocks execution until the user-facing serial port transmission queue
  * is empty.
  */
-void user_serial_wait_transmission_done(void);
+/* False on cancellation or a context that cannot wait. V4 callers needing
+ * detailed status, timeout or a stable submitted boundary use CDC fences. */
+bool user_serial_wait_transmission_done(void);
 
 /**
  * @brief Blocks execution until a byte arrives on the user-facing serial port

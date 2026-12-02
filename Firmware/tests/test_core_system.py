@@ -75,6 +75,8 @@ static unsigned readpos;
 static char output[4096];
 static unsigned outlen;
 static bool setup_defaults_mode;
+static bool programming_owned;
+static bool bp_program_active(void) { return programming_owned; }
 static void user_serial_transmit_character(char c) { output[outlen++] = c; values[used++ % 32] = (uint8_t)c; }
 static uint8_t user_serial_read_byte(void) { assert(input[readpos]); ++serial_reads; return input[readpos++]; }
 static bool user_serial_ready_to_read(void) { return input[readpos] != 0; }
@@ -334,6 +336,16 @@ int main(void) {
 }
 
 CASES["reverse_v3"] = CASES["reverse"]
+CASES["mode_lease"] = ("proc_menu.c", ["bp_change_mode"], r'''
+int main(void) {
+    programming_owned=true;bus_pirate_configuration.bus_mode=0;
+    assert(bp_change_mode(1)==-1 && bp_change_mode(2)==-1);
+    assert(!mode_calls && !bus_pirate_configuration.bus_mode);
+    programming_owned=false;
+    assert(bp_change_mode(0)==-1 && bp_change_mode(3)==-1 && !mode_calls);
+    assert(bp_change_mode(2)==0 && mode_calls==5 && bus_pirate_configuration.bus_mode==1);
+    puts("PASS scripted mode changes reject a programming lease without cleanup/reset/setup side effects; normal transitions remain intact");
+}''')
 
 
 def run_case(name, revision):
@@ -348,6 +360,11 @@ def run_case(name, revision):
         body = "\n".join(function(src, n) for n in names)
     if name in ("reverse", "reverse_v3"): body = body.replace("inline ", "")
     prefix = PREFIX
+    if name == "mode_lease":
+        prefix += "#define ENABLED_PROTOCOLS_COUNT 2\n#define ON 1\n#define OFF 0\n#define NO 0\nstatic unsigned mode_calls;\n"
+        prefix += "static void mode_call(void) {++mode_calls;}\nstatic void bp_reset_board_state(void) {++mode_calls;}\nstatic void bp_enable_mode_led(void) {++mode_calls;}\n"
+        prefix += "static struct {void (*cleanup)(void);void (*setup_prepare)(void);void (*setup_execute)(void);} mode={mode_call,mode_call,mode_call};\n"
+        prefix += "static __typeof__(mode) *bp_current_protocol(void) {return &mode;}\n"
     if name == "defaults":
         prefix = prefix.replace("static void consumewhitechars(void) { while (cmdbuf[cmdstart]==' ') cmdstart=(cmdstart+1)&CMDLENMSK; }", "")
     if name in ("reverse", "reverse_v3"):

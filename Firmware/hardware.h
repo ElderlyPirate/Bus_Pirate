@@ -69,10 +69,8 @@
 #define DEV_ADDR_TYPE 0x0000
 #define DEV_ADDR_REV 0x0002
 
-static inline void bp_enable_pullup(void) {
-  BP_PULLUP_LAT = LOW;
-  BP_PULLUP_DIR = INPUT;
-}
+/* Release the active-low control, then allow 2 ms for its weak pull-up. */
+void bp_enable_pullup(void);
 
 static inline void bp_disable_pullup(void) {
   BP_PULLUP_LAT = LOW;

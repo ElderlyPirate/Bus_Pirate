@@ -213,9 +213,10 @@ int main(void) {
 int main(void) {
     vreg_pin=0; vreg_lat=0; bp_enable_voltage_regulator(); assert(vreg_lat==1 && vreg_pin==0 && vreg_dir==0);
     bp_disable_voltage_regulator(); assert(!vreg_lat && !vreg_pin);
-    pullup_lat=1; bp_enable_pullup(); assert(!pullup_lat && pullup_dir==1);
+    pullup_lat=1; bp_enable_pullup(); assert(!pullup_lat && pullup_dir==1 && pullup_waits==1);
     bp_disable_pullup(); assert(!pullup_lat && !pullup_dir);
-    puts("PASS power/pullup writes target LAT before TRIS, leaving PORT readback separate");
+    assert(pullup_waits==1);
+    puts("PASS power/pullup LAT-before-TRIS, enable settling and immediate disable; PORT readback separate");
 }'''),
     "dword": ("base.c", ["print_decimal", "bp_write_dec_dword"], r'''
 int main(void) {
@@ -340,7 +341,11 @@ def run_case(name, revision):
     src = source(filename, revision)
     if name == "escape" and "static bool handle_escape_sequence(uint8_t character) {" in src:
         names = names + ["handle_escape_sequence"]
-    body = "\n".join(function(src, n) for n in names)
+    if name == "latch" and "static inline void bp_enable_pullup(void)" not in src:
+        body = function(source("base.c", revision), "bp_enable_pullup") + "\n"
+        body += "\n".join(function(src, n) for n in names if n != "bp_enable_pullup")
+    else:
+        body = "\n".join(function(src, n) for n in names)
     if name in ("reverse", "reverse_v3"): body = body.replace("inline ", "")
     prefix = PREFIX
     if name == "defaults":
@@ -377,6 +382,7 @@ def run_case(name, revision):
     if name == "latch":
         prefix += "#define INPUT 1\n#define OUTPUT 0\n#define LOW 0\nstatic unsigned vreg_pin,vreg_lat,vreg_dir,pullup_pin,pullup_lat,pullup_dir;\n"
         prefix += "#define BP_VREGEN vreg_pin\n#define BP_VREGEN_LAT vreg_lat\n#define BP_VREGEN_DIR vreg_dir\n#define BP_PULLUP pullup_pin\n#define BP_PULLUP_LAT pullup_lat\n#define BP_PULLUP_DIR pullup_dir\n"
+        prefix += "static unsigned pullup_waits;\nstatic void bp_delay_ms(uint16_t ms) {assert(ms==2 && !pullup_lat && pullup_dir==1);++pullup_waits;}\n"
     if name == "reset":
         prefix += "static int cleaned, reset_board, user_macro;\nstatic void cleanup(void) {cleaned++;}\n"
         prefix += "typedef struct { void (*cleanup)(void); } FakeProto;\nstatic FakeProto enabled_protocols[1] = {{cleanup}};\nstatic const FakeProto *bp_current_protocol(void) {return &enabled_protocols[0];}\n"

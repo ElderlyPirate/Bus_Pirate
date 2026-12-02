@@ -169,6 +169,13 @@ void clear_mode_configuration(void) {
   mode_configuration.little_endian = NO;
 }
 
+void bp_enable_pullup(void) {
+  BP_PULLUP_LAT = LOW;
+  BP_PULLUP_DIR = INPUT;
+  /* Do not make readback depend on incidental console-output delays (#246). */
+  bp_delay_ms(2);
+}
+
 void bp_reset_board_state(void) {
   BP_MOSI_DIR = INPUT;
   BP_CLK_DIR = INPUT;

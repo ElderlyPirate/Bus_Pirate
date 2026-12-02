@@ -11,7 +11,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / 'AppData/Local/Temp/opencode'
+TEMP = Path(tempfile.gettempdir()) / 'opencode'
 
 PREFIX = r'''
 #include <cassert>
@@ -114,6 +114,7 @@ def source(path, revision):
 
 
 def main():
+    TEMP.mkdir(parents=True, exist_ok=True)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--revision')
     parser.add_argument('--case', choices=('gpio', 'delay', 'asm'))

@@ -38,16 +38,12 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 #define OOCD_TRST_TRIS BP_AUX1_DIR
 #endif /* BUSPIRATEV3 */
 
-// io ports
+// TDO is sampled from PORT; all output changes use IOLAT (DS39897C 10.1).
 #define OOCD_TDO BP_MISO
-#define OOCD_TMS BP_CS
-#define OOCD_CLK BP_CLK
-#define OOCD_TDI BP_MOSI
-#define OOCD_SRST BP_AUX0
 #ifdef BUSPIRATEV3
-#define OOCD_TRST BP_PGD
+#define OOCD_TRST_MASK (1u << 0) // RB0, PGD on the ICSP header
 #else
-#define OOCD_TRST BP_AUX1
+#define OOCD_TRST_MASK AUX1
 #endif /* BUSPIRATEV3 */
 
 // open-drain control
@@ -72,6 +68,9 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 #define CMD_ENTER_OOCD 0x06 // this is the same as in binIO
 #define CMD_UART_SPEED 0x07
 #define CMD_JTAG_SPEED 0x08
+
+/* PIC24F REPEAT Wn loads only 14 bits (DS70000157G 2.12). */
+#define OPENOCD_JTAG_DELAY_MAX 0x3FFFu
 
 static void binOpenOCDPinMode(unsigned char mode);
 static void binOpenOCDHandleFeature(unsigned char feat, unsigned char action);
@@ -179,7 +178,10 @@ void binOpenOCD(void) {
     case CMD_JTAG_SPEED:
       inByte = user_serial_read_byte();
       inByte2 = user_serial_read_byte();
-      openocd_jtag_delay = (inByte << 8) | inByte2;
+      openocd_jtag_delay = ((uint16_t)inByte << 8) | inByte2;
+      if (openocd_jtag_delay > OPENOCD_JTAG_DELAY_MAX) {
+        openocd_jtag_delay = OPENOCD_JTAG_DELAY_MAX;
+      }
       break;
     case CMD_UART_SPEED:
       inByte = user_serial_read_byte();
@@ -282,7 +284,7 @@ void binOpenOCD(void) {
 #endif /* BP_JTAG_OPENOCD_DELAY */
 
           /* Clear TCK. */
-          OOCD_CLK = LOW;
+          IOLAT &= ~CLK;
 
           /*
            * Output TMS and TDI.
@@ -315,7 +317,7 @@ void binOpenOCD(void) {
 #endif /* BP_JTAG_OPENOCD_DELAY */
 
           /* Set TCK. */
-          OOCD_CLK = HIGH;
+          IOLAT |= CLK;
 
           /* Sample TDO. */
           tdo_data_in = (OOCD_TDO << 15) | (tdo_data_in >> 1);
@@ -346,13 +348,17 @@ void binOpenOCD(void) {
   }
 }
 
+static void binOpenOCDSetLatch(unsigned int mask, unsigned char level) {
+  if (level & 1) {
+    IOLAT |= mask;
+  } else {
+    IOLAT &= ~mask;
+  }
+}
+
 static void binOpenOCDPinMode(unsigned char mode) {
-  // reset all pins
-  OOCD_TMS = 0;
-  OOCD_TDI = 0;
-  OOCD_CLK = 0;
-  OOCD_SRST = 0;
-  OOCD_TRST = 0;
+  // Reset output latches without sampling unrelated pins, including TDO.
+  IOLAT &= ~(CS | MOSI | CLK | AUX | OOCD_TRST_MASK);
   // setup open-drain if necessary
   if (mode == MODE_JTAG_OD) {
     OOCD_TMS_ODC = 1;
@@ -400,11 +406,11 @@ static void binOpenOCDHandleFeature(unsigned char feat, unsigned char action) {
     break;
     
   case FEATURE_TRST:
-    OOCD_TRST = action;
+    binOpenOCDSetLatch(OOCD_TRST_MASK, action);
     break;
     
   case FEATURE_SRST:
-    OOCD_SRST = action;
+    binOpenOCDSetLatch(AUX, action);
     break;
     
   default:

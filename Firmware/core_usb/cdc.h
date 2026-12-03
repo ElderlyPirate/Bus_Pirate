@@ -19,10 +19,12 @@ or send a letter to
 #include <stdint.h>
 #include <stddef.h>
 #include "programming.h"
+#include "uart_baud.h"
 
 typedef enum {
     CDC_IO_OK, CDC_IO_PENDING, CDC_IO_CANCELLED, CDC_IO_HALTED,
-    CDC_IO_BUSY, CDC_IO_CONTEXT, CDC_IO_INVALID, CDC_IO_TIMEOUT
+    CDC_IO_BUSY, CDC_IO_CONTEXT, CDC_IO_INVALID, CDC_IO_TIMEOUT,
+    CDC_IO_UNSUPPORTED, CDC_IO_ACCURACY
 } cdc_io_status_t;
 typedef struct { uint32_t session, serial; } cdc_tx_fence_t;
 typedef struct {
@@ -31,12 +33,39 @@ typedef struct {
     uint16_t break_ms; /* 0 stop, FFFF indefinite, otherwise finite duration */
 } cdc_control_state_t;
 typedef enum { CDC_CONTROL_SYNC, CDC_CONTROL_LINE, CDC_CONTROL_LINES, CDC_CONTROL_BREAK } cdc_control_kind_t;
+/* Exact nominal request/format tuples, not ranges or a Cartesian product of
+ * masks. A profile is a declaration of transport/target qualification by its
+ * owner, NOT automatic qualification by core. No built-in high-speed whitelist. */
+#define CDC_UART_MAX_PROFILES 16u
+typedef struct {
+    uint32_t requested_baud;
+    BYTE data_bits, parity, stop_bits; /* CDC wire encodings: 8, 0/1/2, 0/2. */
+    bp_uart_baud_policy_t accuracy;
+} cdc_uart_profile_t;
+typedef struct {
+    cdc_uart_profile_t profile;
+    bp_uart_baud_result_t baud;
+    uint32_t worst_error_ppm;
+} cdc_uart_capability_t;
+typedef enum {
+    CDC_REJECT_NONE = 0, CDC_REJECT_FORMAT = 1, CDC_REJECT_PROFILE = 2,
+    CDC_REJECT_QUEUE = 3, CDC_REJECT_SESSION = 4, CDC_REJECT_OWNER = 5,
+    CDC_REJECT_MALFORMED = 6, CDC_REJECT_BREAK = 7
+} cdc_control_reject_t;
+typedef struct {
+    uint32_t session, capability_revision;
+    bool attached, failed, applied_valid, abort_pending;
+    BYTE profile_count;
+    cdc_control_reject_t last_reject;
+    BYTE rejected_line[7];
+} cdc_uart_status_t;
 typedef cdc_io_status_t (*cdc_control_apply_fn)(cdc_control_kind_t kind,
-                          const cdc_control_state_t *state, void *context);
+                          const cdc_control_state_t *state,
+                          const cdc_uart_capability_t *capability, void *context);
 typedef struct {
     bp_program_lease_t lease;
-    uint32_t min_baud, max_baud, data_bits_mask;
-    BYTE parity_mask, stop_mask;
+    const cdc_uart_profile_t *profiles;
+    BYTE profile_count;
     bool break_supported;
     cdc_control_apply_fn apply;
     void *context;
@@ -62,7 +91,12 @@ bool cdc_tx_idle(void);
 cdc_io_status_t cdc_rx_try_read(uint32_t session, BYTE *data, uint16_t capacity, uint16_t *received);
 
 /* Attach only with an exclusive valid core lease and empty data queues. The
- * owner's pure capability masks validate EP0 before acceptance. Committed
+ * profiles are copied/solved/accuracy-checked in foreground at attach; EP0
+ * only looks up the immutable table, with no division, owner code or SFR writes.
+ * Unsupported requests STALL BEFORE status acceptance. No baud substitution.
+ * Duplicate tuples and unsupported PIC24 formats fail attach. Profiles require
+ * UART2 in the lease. INVALID/UNSUPPORTED/ACCURACY distinguish attach failures.
+ * Committed
  * controls are queued, never coalesced; a full queue STALLs, never drops an edge.
  * service applies callbacks ONLY in foreground, after earlier OUT bytes have
  * been consumed and before later bytes can be read. Callback returns PENDING
@@ -76,7 +110,9 @@ cdc_io_status_t cdc_rx_try_read(uint32_t session, BYTE *data, uint16_t capacity,
  * BREAK tolerance, also during host backpressure and idle periods. No universal
  * service period is implied. Callbacks are bounded, nonblocking and must not
  * reenter CDC I/O/attach/detach (rejected with CONTEXT/BUSY). The state pointer
- * is callback-scoped; the owner descriptor is copied, but context must outlive
+ * is callback-scoped; the capability supplies the exact validated BRGH/BRG plan
+ * for that event (not the newest accepted setting). Do not solve it differently.
+ * Profile input storage is needed only during attach; context must outlive
  * detach/abort. IRQs stay enabled: session loss can interrupt a callback; core
  * discards its result and applies the safe policy before further data access.
  * RX boundaries are captured when staging the control (SETUP for lines/BREAK,
@@ -88,6 +124,24 @@ cdc_io_status_t cdc_owner_detach(void);
 bool cdc_owner_active(void);
 void cdc_foreground_service(void);
 void cdc_control_snapshot(cdc_control_state_t *accepted, cdc_control_state_t *applied);
+/* Foreground snapshots, no waits/service/callbacks. Session loss invalidates
+ * capabilities/applied state; reconfiguration does not resurrect the owner.
+ * last_reject persists through successful controls, cleared at attach/loss.
+ * GET_LINE_CODING remains the accepted nominal request, never rounded actual. */
+cdc_io_status_t cdc_uart_capability(BYTE index, cdc_uart_capability_t *capability);
+cdc_io_status_t cdc_uart_status(cdc_uart_status_t *status);
+/* Optional read-only vendor/interface request for an owner's setup mux. Nothing
+ * installs it in the default terminal. See UART_INTEGRATION.md for wire pages.
+ * Handler STALLs unknown/malformed requests; it never changes target state. */
+#define CDC_UART_QUERY_REQUEST 0x5au
+#define CDC_UART_QUERY_VERSION 1u
+enum {
+    CDC_UART_QUERY_INFO = 0, CDC_UART_QUERY_FORMAT = 1, CDC_UART_QUERY_RATE = 2,
+    CDC_UART_QUERY_ERROR = 3, CDC_UART_QUERY_POLICY = 4, CDC_UART_QUERY_DIVISOR = 5,
+    CDC_UART_QUERY_ACCEPTED = 6, CDC_UART_QUERY_APPLIED = 7, CDC_UART_QUERY_REJECTED = 8,
+    CDC_UART_QUERY_CONTROLS = 9, CDC_UART_QUERY_EPOCH = 10
+};
+void cdc_uart_query_setup(void);
 bool cdc_rx_available(void); /* legacy terminal path: no data while an owner is attached */
 void cdc_session_lost(bp_abort_reason_t reason); /* USB stack, after endpoint retirement */
 void cdc_control_abort(void); /* new SETUP aborts only the uncommitted stage */

@@ -27,7 +27,8 @@
 /**
  * @brief MCU Operating Frequency, in Hz.
  */
-#define FCY 16000000UL
+#include "uart_baud.h"
+#define FCY BP_UART_CLOCK_HZ
 
 #include <libpic30.h>
 #include <stdint.h>

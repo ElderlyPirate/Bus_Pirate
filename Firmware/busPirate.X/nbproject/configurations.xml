@@ -38,6 +38,7 @@
       <itemPath>../core_system/proc_menu.h</itemPath>
       <itemPath>../core_system/core.h</itemPath>
       <itemPath>../core_system/programming.h</itemPath>
+      <itemPath>../core_system/uart_baud.h</itemPath>
       <itemPath>../uart2.h</itemPath>
       <itemPath>../aux_pin.h</itemPath>
       <itemPath>../raw_common.h</itemPath>
@@ -100,6 +101,7 @@
       <itemPath>../core_system/proc_menu.c</itemPath>
       <itemPath>../core_system/core.c</itemPath>
       <itemPath>../core_system/programming.c</itemPath>
+      <itemPath>../core_system/uart_baud.c</itemPath>
       <itemPath>../uart2.c</itemPath>
       <itemPath>../aux_pin.c</itemPath>
     </logicalFolder>

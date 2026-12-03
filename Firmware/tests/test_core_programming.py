@@ -259,7 +259,7 @@ def compile_fixture(test, board="V4", usb=False):
         out = Path(tmp)
         (out / "base.h").write_text(BASE, encoding="ascii")
         (out / "core.h").write_text('#ifndef TEST_CORE_H\n#define TEST_CORE_H\n#define BP_HIZ 0\ntypedef struct {unsigned bus_mode;uint8_t *terminal_input;} test_bus_t;\ntypedef test_bus_t bus_pirate_configuration_t;\nextern test_bus_t bus_pirate_configuration;\n#endif\n', encoding="ascii")
-        for name in ("programming.h", "programming.c"):
+        for name in ("programming.h", "programming.c", "uart_baud.h", "uart_baud.c"):
             (out / name).write_bytes((FW / "core_system" / name).read_bytes())
         inputs = [str(out / "programming.c")]
         if usb:

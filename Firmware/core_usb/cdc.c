@@ -31,6 +31,11 @@ static const BYTE default_line[7] = {0, 0xc2, 1, 0, 0, 0, 8};
 static volatile bool cdc_configured, owner_attached, owner_failed;
 static bool servicing;
 static cdc_owner_t owner;
+static cdc_uart_capability_t uart_capabilities[CDC_UART_MAX_PROFILES];
+static cdc_control_reject_t last_reject;
+static BYTE rejected_line[7];
+static bool applied_valid;
+static uint32_t capability_revision;
 static uint32_t owner_session, rx_consumed;
 static volatile uint32_t fence_serial, fence_done;
 static volatile bool fence_pending;
@@ -57,6 +62,14 @@ static bool cdc_writer_ready(void);
 static bool cdc_can_wait(void);
 static bool cdc_stage_control(cdc_control_kind_t kind, const cdc_control_state_t *state);
 static void cdc_commit_control(void);
+static void cdc_capabilities_changed(void) {
+    if (++capability_revision == 0) ++capability_revision;
+}
+static void cdc_reject(cdc_control_reject_t reason, const BYTE *line) {
+    last_reject = reason;
+    if (line) memcpy(rejected_line, line, 7);
+    else memset(rejected_line, 0, 7);
+}
 /* Buffer bytes, descriptor addresses and queue entries precede ownership. */
 static inline void cdc_publish_barrier(void) { __asm__ volatile("" ::: "memory"); }
 
@@ -203,6 +216,7 @@ void cdc_setup(void) {
                     if (packet[USB_bmRequestType] != 0x21 ||
                             packet[USB_wValue] || packet[USB_wValueHigh] ||
                             packet[USB_wLength] != sizeof(line_coding) || packet[USB_wLengthHigh]) {
+                        cdc_reject(CDC_REJECT_MALFORMED, 0);
                         usb_RequestError();
                         break;
                     }
@@ -230,6 +244,7 @@ void cdc_setup(void) {
                     if (packet[USB_bmRequestType] != 0x21 ||
                             (packet[USB_wValue] & ~3u) || packet[USB_wValueHigh] ||
                             packet[USB_wLength] || packet[USB_wLengthHigh]) {
+                        cdc_reject(CDC_REJECT_MALFORMED, 0);
                         usb_RequestError();
                         break;
                     }
@@ -246,6 +261,7 @@ void cdc_setup(void) {
                     if (!owner_attached || !owner.break_supported || owner_failed ||
                             packet[USB_bmRequestType] != 0x21 ||
                             packet[USB_wLength] || packet[USB_wLengthHigh]) {
+                        cdc_reject(CDC_REJECT_BREAK, 0);
                         usb_RequestError(); break;
                     }
                     staged_control = accepted_control;
@@ -274,6 +290,7 @@ void cdc_set_line_coding_data(void) { // JTR handling an OUT token In the CDC st
     control_receiving = false;
     if (EP0_Outbdp->BDCNT != sizeof(line_coding) || data[4] > 2 || data[5] > 4 ||
             !(data[6] == 5 || data[6] == 6 || data[6] == 7 || data[6] == 8 || data[6] == 16)) {
+        cdc_reject(CDC_REJECT_MALFORMED, EP0_Outbdp->BDCNT == 7 ? data : 0);
         usb_RequestError();
         return;
     }
@@ -679,6 +696,9 @@ void cdc_session_lost(bp_abort_reason_t reason) {
     fence_pending = false; fence_serial = fence_done = 0;
     control_count = control_head = 0; control_staged = control_receiving = false;
     break_timed = break_expiring = false;
+    applied_valid = false;
+    cdc_capabilities_changed();
+    cdc_reject(CDC_REJECT_NONE, 0);
     memset(&accepted_control, 0, sizeof(accepted_control));
     memcpy(line_coding, default_line, 7);
     memcpy(accepted_control.line_coding, default_line, 7);
@@ -877,13 +897,21 @@ bool cdc_tx_idle(void) {
 
 bool cdc_owner_active(void) { return owner_attached || owner_failed; }
 
-static bool cdc_control_supported(const cdc_control_state_t *state) {
+static const cdc_uart_capability_t *cdc_find_capability(const cdc_control_state_t *state, BYTE count) {
     uint32_t baud = (uint32_t)state->line_coding[0] | ((uint32_t)state->line_coding[1] << 8) |
                     ((uint32_t)state->line_coding[2] << 16) | ((uint32_t)state->line_coding[3] << 24);
-    return !owner_attached || (baud >= owner.min_baud && baud <= owner.max_baud &&
-        (owner.data_bits_mask & (1UL << state->line_coding[6])) &&
-        (owner.parity_mask & (1u << state->line_coding[5])) &&
-        (owner.stop_mask & (1u << state->line_coding[4])));
+    BYTE i;
+    for (i = 0; i < count; ++i) {
+        const cdc_uart_profile_t *p = &uart_capabilities[i].profile;
+        if (p->requested_baud == baud && p->data_bits == state->line_coding[6] &&
+            p->parity == state->line_coding[5] && p->stop_bits == state->line_coding[4])
+            return &uart_capabilities[i];
+    }
+    return 0;
+}
+
+static bool cdc_control_supported(const cdc_control_state_t *state) {
+    return !owner_attached || cdc_find_capability(state, owner.profile_count) != 0;
 }
 
 static uint32_t cdc_rx_boundary(void) {
@@ -894,8 +922,14 @@ static uint32_t cdc_rx_boundary(void) {
 }
 
 static bool cdc_stage_control(cdc_control_kind_t kind, const cdc_control_state_t *state) {
-    if (owner_failed || !cdc_control_supported(state) ||
-        (owner_attached && (owner_session != usb_session_generation() || control_count == CDC_CONTROL_QUEUE))) return false;
+    cdc_control_reject_t reason = CDC_REJECT_NONE;
+    if (owner_failed) reason = CDC_REJECT_OWNER;
+    else if (owner_attached && owner_session != usb_session_generation()) reason = CDC_REJECT_SESSION;
+    else if (!cdc_control_supported(state)) {
+        reason = state->line_coding[6] != 8 || state->line_coding[5] > 2 ||
+                 state->line_coding[4] == 1 ? CDC_REJECT_FORMAT : CDC_REJECT_PROFILE;
+    } else if (owner_attached && control_count == CDC_CONTROL_QUEUE) reason = CDC_REJECT_QUEUE;
+    if (reason != CDC_REJECT_NONE) { cdc_reject(reason, state->line_coding); return false; }
     staged_control = *state; staged_kind = kind;
     staged_boundary = cdc_rx_boundary(); control_staged = true;
     return true;
@@ -928,28 +962,167 @@ void cdc_control_snapshot(cdc_control_state_t *accepted, cdc_control_state_t *ap
 }
 
 cdc_io_status_t cdc_owner_attach(const cdc_owner_t *candidate) {
-    BYTE irq;
+    BYTE irq, i, j;
+    uint32_t session;
+    cdc_owner_t prepared;
     if (!cdc_can_wait()) return CDC_IO_CONTEXT;
-    if (!candidate || !candidate->apply || !candidate->data_bits_mask ||
-        !candidate->parity_mask || !candidate->stop_mask || !candidate->min_baud ||
-        candidate->min_baud > candidate->max_baud || !bp_program_valid(candidate->lease)) return CDC_IO_INVALID;
-    if (candidate->break_supported && !bp_program_clock_ready()) return CDC_IO_INVALID;
+    if (!candidate || !candidate->apply || !candidate->profiles || !candidate->profile_count ||
+        candidate->profile_count > CDC_UART_MAX_PROFILES ||
+        !bp_program_has(candidate->lease, BP_RES_UART2) || !bp_program_clock_ready()) return CDC_IO_INVALID;
+    if (servicing || owner_attached || owner_failed) return CDC_IO_BUSY;
+    session = usb_session_generation();
+    prepared = *candidate;
+    /* No owner is published while its table is constructed. USB stays enabled
+     * during division/64-bit arithmetic; EP0 never invokes the solver. */
+    for (i = 0; i < prepared.profile_count; ++i) {
+        cdc_uart_capability_t *cap = &uart_capabilities[i];
+        bp_uart_baud_status_t status;
+        cap->profile = prepared.profiles[i];
+        if (cap->profile.data_bits != 8 || cap->profile.parity > 2 ||
+            (cap->profile.stop_bits != 0 && cap->profile.stop_bits != 2)) return CDC_IO_UNSUPPORTED;
+        for (j = 0; j < i; ++j) {
+            const cdc_uart_profile_t *p = &uart_capabilities[j].profile;
+            if (p->requested_baud == cap->profile.requested_baud && p->data_bits == cap->profile.data_bits &&
+                p->parity == cap->profile.parity && p->stop_bits == cap->profile.stop_bits) return CDC_IO_INVALID;
+        }
+        status = bp_uart_baud_solve(BP_UART_CLOCK_HZ, cap->profile.requested_baud, &cap->baud);
+        if (status == BP_UART_BAUD_INVALID) return CDC_IO_INVALID;
+        if (status != BP_UART_BAUD_OK) return CDC_IO_UNSUPPORTED;
+        status = bp_uart_baud_check(&cap->baud, &cap->profile.accuracy, &cap->worst_error_ppm);
+        if (status == BP_UART_BAUD_ACCURACY) return CDC_IO_ACCURACY;
+        if (status != BP_UART_BAUD_OK) return CDC_IO_INVALID;
+    }
     irq = TestGlobalUsbInterruptEnable(); DisableGlobalUsbInterrupt();
+    if (session != usb_session_generation()) {
+        if (irq) EnableUsbGlobalInterrupt();
+        return CDC_IO_CANCELLED;
+    }
     if (servicing || control_staged || control_receiving || owner_attached || owner_failed || !cdc_configured || cdc_Out_len ||
         !(CDC_Outbdp->BDSTAT & UOWN) || !cdc_tx_idle()) {
         if (irq) EnableUsbGlobalInterrupt();
         return CDC_IO_BUSY;
     }
-    owner = *candidate; owner_session = usb_session_generation(); owner_attached = true;
-    if (!cdc_control_supported(&accepted_control)) {
-        owner_attached = false;
+    if (!cdc_find_capability(&accepted_control, prepared.profile_count)) {
         if (irq) EnableUsbGlobalInterrupt();
-        return CDC_IO_INVALID;
+        return CDC_IO_UNSUPPORTED;
     }
+    owner = prepared; owner.profiles = 0;
+    owner_session = usb_session_generation(); owner_attached = true;
+    cdc_capabilities_changed();
+    applied_valid = false; cdc_reject(CDC_REJECT_NONE, 0);
     rx_consumed = 0; control_head = 0; control_count = 1;
     controls[0].state = accepted_control; controls[0].kind = CDC_CONTROL_SYNC; controls[0].boundary = 0;
     if (irq) EnableUsbGlobalInterrupt();
     return CDC_IO_OK;
+}
+
+static void cdc_uart_status_locked(cdc_uart_status_t *status) {
+    status->session = usb_session_generation();
+    status->capability_revision = capability_revision;
+    status->attached = owner_attached && owner_session == status->session &&
+                       !owner_failed && bp_program_valid(owner.lease);
+    status->failed = owner_failed;
+    status->abort_pending = owner_attached && !status->attached;
+    status->profile_count = status->attached ? owner.profile_count : 0;
+    status->applied_valid = status->attached && applied_valid;
+    status->last_reject = last_reject;
+    memcpy(status->rejected_line, rejected_line, 7);
+}
+
+cdc_io_status_t cdc_uart_status(cdc_uart_status_t *status) {
+    BYTE irq;
+    if (!status) return CDC_IO_INVALID;
+    if (!cdc_can_wait()) return CDC_IO_CONTEXT;
+    irq = TestGlobalUsbInterruptEnable(); DisableGlobalUsbInterrupt();
+    cdc_uart_status_locked(status);
+    if (irq) EnableUsbGlobalInterrupt();
+    return CDC_IO_OK;
+}
+
+cdc_io_status_t cdc_uart_capability(BYTE index, cdc_uart_capability_t *capability) {
+    BYTE irq;
+    cdc_io_status_t result = CDC_IO_OK;
+    if (!capability) return CDC_IO_INVALID;
+    if (!cdc_can_wait()) return CDC_IO_CONTEXT;
+    irq = TestGlobalUsbInterruptEnable(); DisableGlobalUsbInterrupt();
+    if (!owner_attached || owner_failed || owner_session != usb_session_generation() ||
+        !bp_program_valid(owner.lease)) result = CDC_IO_CANCELLED;
+    else if (index >= owner.profile_count) result = CDC_IO_INVALID;
+    else *capability = uart_capabilities[index];
+    if (irq) EnableUsbGlobalInterrupt();
+    return result;
+}
+
+static void cdc_uart_put32(BYTE *out, uint32_t value) {
+    BYTE i;
+    for (i = 0; i < 4; ++i) { out[i] = (BYTE)value; value >>= 8; }
+}
+
+static void cdc_uart_query_tail(void) {
+    usb_ack_dat1(0);
+    usb_unset_in_handler(0);
+}
+
+void cdc_uart_query_setup(void) {
+    BYTE *packet = EP0_Outbdp->BDADDR, *out = EP0_Inbdp->BDADDR;
+    BYTE page = packet[USB_wValue], index = packet[USB_wValueHigh];
+    const cdc_uart_capability_t *cap = 0;
+    cdc_uart_status_t status;
+    uint16_t length = packet[USB_wLength] | ((uint16_t)packet[USB_wLengthHigh] << 8);
+    if (packet[USB_bmRequestType] != 0xc1 || packet[USB_bRequest] != CDC_UART_QUERY_REQUEST ||
+        packet[USB_wIndex] || packet[USB_wIndexHigh] || page > CDC_UART_QUERY_EPOCH) {
+        usb_RequestError(); return;
+    }
+    cdc_uart_status_locked(&status); /* USB setup handler already excludes USB IRQ. */
+    if (page >= CDC_UART_QUERY_FORMAT && page <= CDC_UART_QUERY_DIVISOR) {
+        if (index >= status.profile_count) { usb_RequestError(); return; }
+        cap = &uart_capabilities[index];
+    } else if (index) { usb_RequestError(); return; }
+    memset(out, 0, 8);
+    switch (page) {
+        case CDC_UART_QUERY_INFO:
+            out[0] = CDC_UART_QUERY_VERSION;
+            out[1] = status.attached | (status.failed << 1) | (status.applied_valid << 2) |
+                     (status.abort_pending << 3);
+            out[2] = status.profile_count; out[3] = (BYTE)status.last_reject;
+            cdc_uart_put32(out + 4, status.session); break;
+        case CDC_UART_QUERY_FORMAT:
+            cdc_uart_put32(out, cap->profile.requested_baud);
+            out[4] = cap->profile.data_bits; out[5] = cap->profile.parity;
+            out[6] = cap->profile.stop_bits; out[7] = cap->baud.brgh; break;
+        case CDC_UART_QUERY_RATE:
+            cdc_uart_put32(out, cap->baud.actual_baud);
+            out[4] = (BYTE)cap->baud.brg; out[5] = (BYTE)(cap->baud.brg >> 8); break;
+        case CDC_UART_QUERY_ERROR:
+            cdc_uart_put32(out, (uint32_t)cap->baud.error_ppm);
+            cdc_uart_put32(out + 4, cap->worst_error_ppm); break;
+        case CDC_UART_QUERY_POLICY:
+            cdc_uart_put32(out, cap->profile.accuracy.max_error_ppm);
+            cdc_uart_put32(out + 4, cap->profile.accuracy.clock_tolerance_ppm); break;
+        case CDC_UART_QUERY_DIVISOR:
+            cdc_uart_put32(out, cap->baud.clock_hz);
+            cdc_uart_put32(out + 4, cap->baud.divisor); break;
+        case CDC_UART_QUERY_ACCEPTED:
+            memcpy(out, accepted_control.line_coding, 7); break;
+        case CDC_UART_QUERY_APPLIED:
+            if (status.applied_valid) memcpy(out, applied_control.line_coding, 7);
+            out[7] = status.applied_valid; break;
+        case CDC_UART_QUERY_REJECTED:
+            memcpy(out, rejected_line, 7); out[7] = (BYTE)last_reject; break;
+        case CDC_UART_QUERY_CONTROLS:
+            out[0] = accepted_control.lines;
+            out[2] = (BYTE)accepted_control.break_ms; out[3] = (BYTE)(accepted_control.break_ms >> 8);
+            if (status.applied_valid) {
+                out[1] = applied_control.lines;
+                out[4] = (BYTE)applied_control.break_ms; out[5] = (BYTE)(applied_control.break_ms >> 8);
+            }
+            out[6] = control_count; out[7] = control_staged || control_receiving; break;
+        case CDC_UART_QUERY_EPOCH:
+            cdc_uart_put32(out, status.capability_revision);
+            cdc_uart_put32(out + 4, status.session); break;
+    }
+    if (USB_EP0_BUFFER_SIZE == 8 && length > 8) usb_set_in_handler(0, cdc_uart_query_tail);
+    usb_ack_dat1(length < 8 ? length : 8);
 }
 
 cdc_io_status_t cdc_owner_detach(void) {
@@ -966,7 +1139,8 @@ cdc_io_status_t cdc_owner_detach(void) {
         if (irq) EnableUsbGlobalInterrupt();
         return CDC_IO_BUSY;
     }
-    lease = owner.lease; owner_attached = false;
+    lease = owner.lease; owner_attached = false; applied_valid = false;
+    cdc_capabilities_changed();
     if (irq) EnableUsbGlobalInterrupt();
     return bp_program_release(lease) ? CDC_IO_OK : CDC_IO_INVALID;
 }
@@ -1019,11 +1193,12 @@ void cdc_foreground_service(void) {
     servicing = true;
     irq = TestGlobalUsbInterruptEnable(); DisableGlobalUsbInterrupt();
     session = usb_session_generation();
-    if (owner_attached && owner.break_supported && !bp_program_clock_ready()) owner_failed = true;
+    if (owner_attached && !bp_program_clock_ready()) owner_failed = true;
     if (owner_attached && (session != owner_session || owner_failed || !bp_program_valid(owner.lease))) {
         bp_program_lease_t lease = owner.lease;
         bp_abort_reason_t reason = session != owner_session ? lost_reason : BP_ABORT_CONTROL_FAILED;
-        owner_attached = false; control_count = 0; control_staged = false;
+        owner_attached = false; applied_valid = false; control_count = 0; control_staged = false;
+        cdc_capabilities_changed();
         break_timed = break_expiring = false;
         /* Physical loss has a new session; fatal control failure remains gated
          * until host reconfiguration. Never mix new host data with a dead owner. */
@@ -1049,12 +1224,14 @@ void cdc_foreground_service(void) {
         servicing = false; return;
     }
     if (irq) EnableUsbGlobalInterrupt();
-    result = owner.apply(event.kind, &event.state, owner.context);
+    result = owner.apply(event.kind, &event.state,
+                         cdc_find_capability(&event.state, owner.profile_count), owner.context);
     irq = TestGlobalUsbInterruptEnable(); DisableGlobalUsbInterrupt();
     if (!bp_program_valid(owner.lease)) owner_failed = true;
     if (session == usb_session_generation() && owner_attached && !owner_failed) {
         if (result == CDC_IO_OK) {
             applied_control = event.state;
+            applied_valid = true;
             if (event.kind == CDC_CONTROL_BREAK || event.kind == CDC_CONTROL_SYNC) {
                 break_duration = event.state.break_ms;
                 break_timed = break_duration && break_duration != 0xffff;

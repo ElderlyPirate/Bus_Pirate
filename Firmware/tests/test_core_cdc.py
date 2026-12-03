@@ -80,6 +80,7 @@ void usb_unset_in_handler(int ep);
 void usb_unset_out_handler(int ep);
 void usb_register_class_setup_handler(usb_handler_t handler);
 void usb_register_sof_handler(usb_handler_t handler);
+void usb_register_vendor_setup_handler(usb_handler_t handler);
 uint32_t usb_session_generation(void);
 void ClearUSBtoDefault(void);
 void usb_handle_setup(void);
@@ -125,6 +126,7 @@ BDentry *EP0_Outbdp=&request_bd,*EP0_Inbdp=&reply_bd;
 static usb_handler_t in_handler,out_handler;
 static unsigned errors,ack,pump,packets,zlps,seen_size;
 unsigned inject_at,inject_calls,inject_fired;
+unsigned solver_calls,policy_calls;
 static bool injecting;
 static BYTE seen[8192];
 static uint32_t now_us;
@@ -153,6 +155,7 @@ void usb_unset_in_handler(int ep) {if(!ep)in_handler=0;}
 void usb_unset_out_handler(int ep) {if(!ep)out_handler=0;}
 void usb_register_class_setup_handler(usb_handler_t handler) {class_setup_handler=handler;}
 void usb_register_sof_handler(usb_handler_t handler) {sof_handler=handler;}
+void usb_register_vendor_setup_handler(usb_handler_t handler) {vendor_setup_handler=handler;}
 void usb_handle_StandardInterfaceRequest(BDentry *bdp) {(void)bdp;usb_RequestError();}
 void usb_handle_StandardEndpointRequest(BDentry *bdp) {(void)bdp;usb_RequestError();}
 static void setup(BYTE type,BYTE request,uint16_t value,uint16_t length) {
@@ -191,20 +194,27 @@ static void host_out(const char *data,unsigned length) {
 static cdc_owner_t owner_config;
 static bp_program_lease_t data_lease;
 static cdc_control_state_t applied[128];
+static bp_uart_baud_result_t applied_baud[128];
 static cdc_control_kind_t kinds[128];
 static unsigned applications,attempts,apply_busy,apply_fail,reset_in_apply,revoke_in_apply;
-static cdc_io_status_t apply(cdc_control_kind_t kind,const cdc_control_state_t *state,void *context) {
+static cdc_io_status_t apply(cdc_control_kind_t kind,const cdc_control_state_t *state,const cdc_uart_capability_t *cap,void *context) {
  (void)context;assert(!usb_handler_active && hw.sr.IPL==0 && irq && !hw.disi);
  BYTE scratch=0;uint16_t amount=99;
  assert(cdc_rx_try_read(usb_session_generation(),&scratch,1,&amount)==CDC_IO_CONTEXT && !amount);
  assert(cdc_tx_try_write(usb_session_generation(),&scratch,1,&amount)==CDC_IO_CONTEXT && !amount);
  assert(cdc_owner_attach(&owner_config)==CDC_IO_CONTEXT && cdc_owner_detach()==CDC_IO_CONTEXT);
+ cdc_uart_capability_t forbidden_cap;cdc_uart_status_t forbidden_status;
+ assert(cdc_uart_capability(0,&forbidden_cap)==CDC_IO_CONTEXT && cdc_uart_status(&forbidden_status)==CDC_IO_CONTEXT);
  ++attempts;
+ assert(cap && cap->profile.requested_baud==cap->baud.requested_baud);
+ assert(cap->baud.clock_hz==BP_UART_CLOCK_HZ);
+ assert(state->line_coding[4]==cap->profile.stop_bits && state->line_coding[5]==cap->profile.parity);
  if(apply_busy)return CDC_IO_PENDING;
  if(reset_in_apply){reset_in_apply=0;ClearUSBtoDefault();return CDC_IO_OK;}
  if(revoke_in_apply){revoke_in_apply=0;bp_program_abort(BP_ABORT_RELEASE);return CDC_IO_OK;}
  if(apply_fail)return CDC_IO_INVALID;
- assert(applications<128);applied[applications]=*state;kinds[applications++]=kind;
+ assert(applications<128);applied_baud[applications]=cap->baud;
+ applied[applications]=*state;kinds[applications++]=kind;
  bp_pin_config_t routing={AUX|CS,(state->lines&1 ? AUX:0)|(state->lines&2 ? CS:0),AUX|CS};
  checked_pins=AUX|CS;
  assert(bp_program_prepare_pins(data_lease,AUX|CS,&routing)); /* explicit fake-owner reset routing */
@@ -214,7 +224,12 @@ static cdc_io_status_t apply(cdc_control_kind_t kind,const cdc_control_state_t *
 static void attach(void) {
  bp_pin_config_t safe={0,0,0};
  data_lease=claim(MOSI|MISO|CLK|CS|AUX,BP_RES_UART2,safe);
- owner_config=(cdc_owner_t){data_lease,1200,1000000,1UL<<8,7,5,true,apply,0};
+ static const cdc_uart_profile_t profiles[]={
+  {115200,8,0,0,{10000,500}}, {57600,8,2,2,{10000,500}},
+  {38400,8,0,0,{10000,500}}, {250000,8,0,0,{10000,500}},
+  {500000,8,0,0,{10000,500}}, {1000000,8,0,0,{10000,500}}
+ };
+ owner_config=(cdc_owner_t){data_lease,profiles,6,true,apply,0};
  applications=attempts=apply_busy=apply_fail=reset_in_apply=revoke_in_apply=0;
  setup(0x21,CDC_SET_LINE_CODING,0,7);assert(!errors);
  assert(cdc_owner_attach(&owner_config)==CDC_IO_BUSY); /* EP0 awaiting data */
@@ -247,6 +262,9 @@ static void test_terminal(void) {
  line(115200,3,0,8,true);assert(errors);
  line(115200,0,0,9,true);assert(errors);
  line(115200,0,0,16,true);assert(!errors); /* terminal metadata, not UART2 setup */
+ line(460800,0,0,8,true);assert(!errors);
+ line(921600,0,0,8,true);assert(!errors);
+ setup(0xc1,CDC_UART_QUERY_REQUEST,0,8);assert(errors); /* opt-in, not terminal */
  assert(!memcmp(&before,&hw,sizeof(hw)));
  puts("PASS terminal CDC: seven bytes, malformed requests, metadata-only baud/DTR/RTS, aborted SETUP and unchanged default BREAK refusal");
 }
@@ -341,6 +359,130 @@ static void test_tx(void) {
 '''
 
 OWNER = r'''
+static uint32_t le32(const BYTE *p) {
+ return (uint32_t)p[0]|((uint32_t)p[1]<<8)|((uint32_t)p[2]<<16)|((uint32_t)p[3]<<24);
+}
+static void query(BYTE page,BYTE index,uint16_t length) {
+ setup(0xc1,CDC_UART_QUERY_REQUEST,((uint16_t)index<<8)|page,length);
+}
+static void test_baud_contract(void) {
+ fresh();attach();cdc_uart_capability_t cap;cdc_uart_status_t status;
+ assert(cdc_uart_status(&status)==CDC_IO_OK && status.attached && status.applied_valid && status.profile_count==6);
+ assert(cdc_uart_capability(0,&cap)==CDC_IO_OK && cap.baud.requested_baud==115200);
+ assert(cap.baud.actual_baud==114286 && cap.baud.brgh==1 && cap.baud.brg==34 && cap.baud.error_ppm==-7937);
+ assert(cap.worst_error_ppm==8433);
+ assert(cdc_uart_capability(6,&cap)==CDC_IO_INVALID);
+ cdc_uart_capability_t saved=cap;
+ irq=0;assert(cdc_uart_capability(0,&cap)==CDC_IO_CONTEXT && !memcmp(&cap,&saved,sizeof(cap)));irq=1;
+ usb_register_vendor_setup_handler(cdc_uart_query_setup);
+ for(unsigned length=0;length<20;++length) {
+  query(CDC_UART_QUERY_INFO,0,length);assert(!errors && ack==(length<8?length:8));
+  assert(reply[0]==1 && (reply[1]&5)==5 && reply[2]==6 && le32(reply+4)==usb_session_generation());
+  if(length>8){assert(in_handler);finish_control();assert(ack==0 && !in_handler);}
+ }
+ for(unsigned i=0;i<6;++i) {
+  assert(cdc_uart_capability(i,&cap)==CDC_IO_OK);
+  query(CDC_UART_QUERY_FORMAT,i,8);assert(!errors && le32(reply)==cap.profile.requested_baud && reply[7]==cap.baud.brgh);
+  query(CDC_UART_QUERY_RATE,i,8);assert(!errors && le32(reply)==cap.baud.actual_baud && (reply[4]|reply[5]<<8)==cap.baud.brg);
+  query(CDC_UART_QUERY_ERROR,i,8);assert(!errors && (int32_t)le32(reply)==cap.baud.error_ppm && le32(reply+4)==cap.worst_error_ppm);
+  query(CDC_UART_QUERY_POLICY,i,8);assert(!errors && le32(reply)==10000 && le32(reply+4)==500);
+  query(CDC_UART_QUERY_DIVISOR,i,8);assert(!errors && le32(reply)==16000000 && le32(reply+4)==cap.baud.divisor);
+ }
+ query(CDC_UART_QUERY_FORMAT,6,8);assert(errors);
+ query(CDC_UART_QUERY_INFO,1,8);assert(errors);
+ query(11,0,8);assert(errors);
+ query(CDC_UART_QUERY_EPOCH,0,8);assert(!errors && le32(reply)==status.capability_revision && le32(reply+4)==status.session);
+ setup(0x41,CDC_UART_QUERY_REQUEST,0,8);assert(errors);
+ setup(0xc1,CDC_UART_QUERY_REQUEST+1,0,8);assert(errors);
+ query(CDC_UART_QUERY_INFO,0,8);packet[4]=1;cdc_uart_query_setup();assert(errors);
+ const uint32_t rejected[]={0,230400,256000,460800,921600,UINT32_MAX};
+ for(unsigned i=0;i<sizeof(rejected)/sizeof(rejected[0]);++i) {
+  cdc_control_state_t accepted_before,applied_before,after;
+  cdc_control_snapshot(&accepted_before,&applied_before);
+  test_hw_t before=hw;unsigned count=applications;
+  line(rejected[i],0,0,8,true);
+  assert(errors && ack==999 && !in_handler); /* STALL before any IN status */
+  cdc_foreground_service();assert(applications==count && !memcmp(&before,&hw,sizeof(hw)));
+  cdc_control_snapshot(&after,0);assert(!memcmp(&after,&accepted_before,sizeof(after)));
+  cdc_control_snapshot(0,&after);assert(!memcmp(&after,&applied_before,sizeof(after)));
+  assert(cdc_uart_status(&status)==CDC_IO_OK && status.last_reject==CDC_REJECT_PROFILE);
+  assert(le32(status.rejected_line)==rejected[i]);
+  query(CDC_UART_QUERY_REJECTED,0,8);assert(!errors && le32(reply)==rejected[i] && reply[7]==CDC_REJECT_PROFILE);
+ }
+ unsigned count=applications;
+ line(250000,0,0,8,true);assert(!errors && ack==0 && applications==count);
+ line(500000,0,0,8,true);assert(!errors);
+ line(1000000,0,0,8,true);assert(!errors);
+ query(CDC_UART_QUERY_ACCEPTED,0,8);assert(le32(reply)==1000000);
+ query(CDC_UART_QUERY_APPLIED,0,8);assert(le32(reply)==115200 && reply[7]);
+ apply_busy=1;cdc_foreground_service();assert(applications==count);apply_busy=0;
+ for(unsigned i=0;i<3;++i)cdc_foreground_service();
+ assert(applied_baud[count].requested_baud==250000 && applied_baud[count].brgh==0 && applied_baud[count].brg==3);
+ assert(applied_baud[count+1].requested_baud==500000 && applied_baud[count+1].brg==1);
+ assert(applied_baud[count+2].requested_baud==1000000 && applied_baud[count+2].brg==0);
+ query(CDC_UART_QUERY_APPLIED,0,8);assert(le32(reply)==1000000 && reply[7]);
+ assert(cdc_uart_status(&status)==CDC_IO_OK && status.last_reject==CDC_REJECT_PROFILE); /* diagnostic persists */
+ line(115200,2,2,8,true);assert(errors && ack==999); /* no cross-product of tuples */
+ line(115200,0,0,16,true);assert(errors && ack==999);
+ assert(cdc_uart_status(&status)==CDC_IO_OK && status.last_reject==CDC_REJECT_FORMAT);
+ query(CDC_UART_QUERY_CONTROLS,0,8);assert(!errors && !reply[6] && !reply[7]);
+ saved=cap;
+ configure(1); /* immediate generation invalidation, before safe foreground service */
+ assert(cdc_uart_capability(0,&cap)==CDC_IO_CANCELLED);
+ assert(!memcmp(&cap,&saved,sizeof(cap)));
+ assert(cdc_uart_status(&status)==CDC_IO_OK && !status.attached && status.abort_pending && !status.applied_valid);
+ usb_register_vendor_setup_handler(cdc_uart_query_setup);
+ query(CDC_UART_QUERY_INFO,0,8);assert(!errors && !reply[2] && (reply[1]&8));
+ query(CDC_UART_QUERY_APPLIED,0,8);assert(!errors && !reply[7] && !le32(reply));
+ query(CDC_UART_QUERY_FORMAT,0,8);assert(errors);cdc_foreground_service();
+ /* Attach-time solver/policy validation and copy isolation, still no SFR writes. */
+ fresh();bp_pin_config_t safe={0,0,0};
+ data_lease=claim(MOSI|MISO|CLK|CS|AUX,BP_RES_UART2,safe);
+ cdc_uart_profile_t profiles[2]={{115200,8,0,0,{10000,500}},{250000,8,0,0,{10000,500}}};
+ owner_config=(cdc_owner_t){data_lease,profiles,2,true,apply,0};test_hw_t before=hw;
+ profiles[1].requested_baud=460800;assert(cdc_owner_attach(&owner_config)==CDC_IO_ACCURACY);
+ profiles[1].requested_baud=921600;assert(cdc_owner_attach(&owner_config)==CDC_IO_ACCURACY);
+ profiles[1].requested_baud=1;assert(cdc_owner_attach(&owner_config)==CDC_IO_UNSUPPORTED);
+ profiles[1].requested_baud=UINT32_MAX;assert(cdc_owner_attach(&owner_config)==CDC_IO_UNSUPPORTED);
+ profiles[1].requested_baud=0;assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);
+ profiles[1]=profiles[0];assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);
+ profiles[1].requested_baud=250000;profiles[1].data_bits=7;assert(cdc_owner_attach(&owner_config)==CDC_IO_UNSUPPORTED);
+ profiles[1].data_bits=8;profiles[1].stop_bits=1;assert(cdc_owner_attach(&owner_config)==CDC_IO_UNSUPPORTED);
+ profiles[1].stop_bits=0;profiles[1].accuracy.clock_tolerance_ppm=1000000;assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);
+ profiles[1].accuracy.clock_tolerance_ppm=500;profiles[0].accuracy.clock_tolerance_ppm=2500;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_ACCURACY);profiles[0].accuracy.clock_tolerance_ppm=500;
+ owner_config.profile_count=17;assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);owner_config.profile_count=0;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);owner_config.profile_count=2;
+ profiles[0].requested_baud=250000;owner_config.profile_count=1;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_UNSUPPORTED);
+ profiles[0].requested_baud=115200;owner_config.profile_count=2;
+ assert(!memcmp(&hw,&before,sizeof(hw)) && !cdc_owner_active());
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_OK);
+ profiles[0].requested_baud=921600;profiles[1].requested_baud=460800;
+ assert(cdc_uart_capability(0,&cap)==CDC_IO_OK && cap.profile.requested_baud==115200);
+ line(250000,0,0,8,true);assert(!errors);line(460800,0,0,8,true);assert(errors);
+ fresh();data_lease=claim(0,BP_RES_BUFFER,safe);owner_config.lease=data_lease;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_INVALID);
+ fresh();data_lease=claim(MOSI|MISO|CLK|CS|AUX,BP_RES_UART2,safe);
+ const uint32_t rates[]={115200,9600,19200,38400,57600,128000,250000,500000,1000000,
+                        31250,62500,125000,200000,400000,800000,2000000};
+ cdc_uart_profile_t maximum[16];
+ for(unsigned i=0;i<16;++i)maximum[i]=(cdc_uart_profile_t){rates[i],8,0,0,{10000,500}};
+ owner_config=(cdc_owner_t){data_lease,maximum,16,true,apply,0};
+ inject_at=3;inject_calls=inject_fired=0;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_CANCELLED && inject_fired && !cdc_owner_active());inject_at=0;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_OK);
+ assert(cdc_uart_capability(15,&cap)==CDC_IO_OK && cap.baud.requested_baud==2000000);
+ assert(cdc_uart_capability(16,&cap)==CDC_IO_INVALID);
+ cdc_foreground_service();
+ uint32_t revision;assert(cdc_uart_status(&status)==CDC_IO_OK);revision=status.capability_revision;
+ uint32_t same_session=status.session;
+ assert(cdc_owner_detach()==CDC_IO_OK);
+ data_lease=claim(MOSI|MISO|CLK|CS|AUX,BP_RES_UART2,safe);owner_config.lease=data_lease;
+ assert(cdc_owner_attach(&owner_config)==CDC_IO_OK);
+ assert(cdc_uart_status(&status)==CDC_IO_OK && status.session==same_session && status.capability_revision!=revision);
+ puts("PASS sparse UART profiles: foreground solve/copy, exact policy, pre-status rejection without mutation, queued generator plans, diagnostics/vendor wire pages/ZLP, lifetime and capability isolation");
+}
 static void test_owner(void) {
  fresh();attach();uint32_t session=usb_session_generation();BYTE byte;uint16_t n;
  bp_write_buffer((const BYTE *)"console",7);putc_cdc('!');
@@ -419,6 +561,24 @@ def prepare_usb(out):
     (usb / "usb_stack_globals.h").write_text(GLOBALS + "\n" + defines + "\n", encoding="ascii")
     for name in ("cdc.h", "cdc.c"):
         (usb / name).write_bytes((FW / "core_usb" / name).read_bytes())
+    # Instrument complete production math, not a solver mock: any invocation
+    # from EP0 or with USB masked is a regression, even if numeric tests pass.
+    baud = (out / 'uart_baud.c').read_text(encoding='ascii')
+    baud = baud.replace('bp_uart_baud_solve(', 'test_baud_solve(').replace('bp_uart_baud_check(', 'test_baud_check(')
+    baud += r'''
+#include "base.h"
+#include "usb/usb_stack_globals.h"
+extern unsigned solver_calls,policy_calls;
+bp_uart_baud_status_t bp_uart_baud_solve(uint32_t f,uint32_t b,bp_uart_baud_result_t *r) {
+ assert(irq && !usb_handler_active && !hw.sr.IPL && !hw.disi);++solver_calls;
+ return test_baud_solve(f,b,r);
+}
+bp_uart_baud_status_t bp_uart_baud_check(const bp_uart_baud_result_t *r,const bp_uart_baud_policy_t *p,uint32_t *w) {
+ assert(irq && !usb_handler_active && !hw.sr.IPL && !hw.disi);++policy_calls;
+ return test_baud_check(r,p,w);
+}
+'''
+    (out / 'uart_baud.c').write_text(baud, encoding='ascii')
     # Test-only visibility for a counter wrap without billions of transfers.
     with (usb / 'cdc.c').open('a', encoding='utf-8') as stream:
         stream.write('\nvoid test_fence_sequence(uint32_t n) { fence_serial=fence_done=n; }\n')
@@ -429,7 +589,7 @@ def prepare_usb(out):
     lifecycle += "\n" + function(serial, "user_serial_wait_transmission_done") + "\n" + function(serial, "user_serial_transmit_done")
     lifecycle += "\n" + function((FW / "core_system/base.c").read_text(encoding="utf-8"), "bp_write_buffer")
     (usb / "lifecycle.c").write_text(lifecycle, encoding="ascii")
-    return [str(usb / "cdc.c"), str(usb / "lifecycle.c")]
+    return [str(usb / "cdc.c"), str(usb / "lifecycle.c"), str(out / 'uart_baud.c')]
 
 
 def main(case="all"):
@@ -439,7 +599,7 @@ def main(case="all"):
     if case in ("all", "tx"):
         tests += "test_tx();"
     if case in ("all", "owner"):
-        tests += "test_owner();"
+        tests += "test_owner();test_baud_contract();"
     tests += "}\n"
     compile_fixture(tests, usb=True)
 

@@ -66,7 +66,11 @@ uint8_t *bp_program_buffer(bp_program_lease_t lease, uint16_t *length);
  * expiration restores IRQ service, NOT safe pins: always leave, then service
  * CDC promptly. No software API can make pins safe after a wedged/powered-off
  * CPU; external fail-safe circuitry remains mandatory. The window must remain
- * alive and unmodified through leave. */
+ * alive and unmodified through leave. This is NOT a UART-safe blackout budget:
+ * the owner must also ensure target silence or enough RX FIFO/latency margin.
+ * Four 8N1 bytes at 1 Mbaud take only 40 us; a 1000-us mask can lose UART data
+ * even though it meets the CPU/Timer1 bound. A finite RX ring cannot cover
+ * unbounded host backpressure; pacing/error recovery remain owner contracts. */
 #define BP_PROGRAM_CRITICAL_MAX_US 1000u
 typedef struct {
   uint32_t lease_id;

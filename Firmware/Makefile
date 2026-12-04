@@ -155,8 +155,6 @@ CFLAGS := \
 	-mcpu=$(MACHINE) \
 	$(OPT) \
 	-finline \
-	-ffunction-sections \
-	-fdata-sections \
 	-std=gnu99 \
 	-I. -Icore_system -Icore_bitbang -Icore_messages -Icore_eeprom \
 	-Icapability_hd44780 -Itool_basic -Iprotocol_sump -Icapability_aux \
@@ -177,6 +175,14 @@ CFLAGS += -msmall-scalar
 # options" field of the MPLAB X project.
 ifdef EXTRA_CFLAGS
 CFLAGS += $(EXTRA_CFLAGS)
+endif
+
+# The combined feature set is close to the PIC24FJ64GA002 program-memory
+# limit.  Function/data sections let --gc-sections discard unreferenced
+# helpers on that part; the larger V4 image links conventionally (function
+# sections move the fixed-range calls far enough to need a large-code model).
+ifeq ($(BP_VERSION),V3)
+CFLAGS += -ffunction-sections -fdata-sections
 endif
 
 # -save-temps is enabled in the MPLAB X project; add it here to keep the

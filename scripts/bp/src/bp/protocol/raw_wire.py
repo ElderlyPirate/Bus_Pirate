@@ -38,8 +38,8 @@ RAW_WIRE_BULK_CLOCK = 0x20
 RAW_WIRE_SET_SPEED = 0x60
 RAW_WIRE_CONFIG = 0x80
 RAW_WIRE_MAX_BULK = 16
-RAW_WIRE_CONFIG_OUTPUT = 0x00
-RAW_WIRE_CONFIG_HIGH_IMPEDANCE = 0x08
+RAW_WIRE_CONFIG_OUTPUT = 0x08
+RAW_WIRE_CONFIG_HIGH_IMPEDANCE = 0x00
 RAW_WIRE_CONFIG_THREE_WIRE = 0x04
 RAW_WIRE_CONFIG_LSB_FIRST = 0x02
 
@@ -57,8 +57,8 @@ class RawWireSpeed(IntEnum):
 class RawWireConfig:
     """Raw-wire output type, wire count, and bit order.
 
-    The firmware's configuration bit 3 selects high-impedance output, so
-    ``output_3v3=True`` clears it.
+    Configuration bit 3 selects normal 3.3 V output when set; clearing it
+    selects high impedance (open drain).
     """
 
     output_3v3: bool = True

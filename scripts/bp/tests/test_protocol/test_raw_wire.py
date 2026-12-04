@@ -15,9 +15,9 @@ CLEANUP = [b"\x00", b"\x0f"]
 
 
 def test_configuration_bytes_select_output_wires_and_order() -> None:
-    assert RawWireConfig().configuration_byte == 0x04
-    assert RawWireConfig(output_3v3=False, three_wire=False, lsb_first=True).configuration_byte == 0x0A
-    assert RawWireConfig(output_3v3=True, three_wire=True, lsb_first=True).configuration_byte == 0x06
+    assert RawWireConfig().configuration_byte == 0x0C
+    assert RawWireConfig(output_3v3=False, three_wire=False, lsb_first=True).configuration_byte == 0x02
+    assert RawWireConfig(output_3v3=True, three_wire=True, lsb_first=True).configuration_byte == 0x0E
 
 
 def test_configure_and_speed_have_exact_commands() -> None:
@@ -25,7 +25,7 @@ def test_configure_and_speed_have_exact_commands() -> None:
     controller = RawWireController(transport)
     controller.configure(RawWireConfig(output_3v3=True, three_wire=True, lsb_first=False))
     controller.set_speed(RawWireSpeed.KHZ_400)
-    assert transport.writes == [b"\x84", b"\x63"]
+    assert transport.writes == [b"\x8c", b"\x63"]
 
 
 def test_cs_start_stop_and_clock_data_commands() -> None:

@@ -1,3 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Original #203 command-line build file.  It only invokes the toolchain; the
+# firmware sources it compiles keep their own notices and terms.  See NOTICE
+# and ../LICENSES/Apache-2.0.txt.
+#
 # -----------------------------------------------------------------------------
 # Bus Pirate v3 / v4 firmware - command line build
 #

@@ -15,6 +15,16 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#203 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #203: only the BPv3 terminal-buffer sizing addition below is
+ * original work licensed under Apache-2.0. The inherited notice above applies
+ * to the pre-existing material; existing CC0 grants remain. See NOTICE and
+ * ../LICENSES/Apache-2.0.txt.
+ */
+
 #ifndef BP_CONFIGURATION_H
 #define BP_CONFIGURATION_H
 

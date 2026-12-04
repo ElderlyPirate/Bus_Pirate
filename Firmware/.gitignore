@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+#
 # Build products of the command line Makefile (see Firmware/Makefile).
 # Intermediate preprocessed/assembly output from SAVE_TEMPS also lands here,
 # because the Makefile passes -save-temps=obj.

@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #204 SPI documentation; see NOTICE for scope and provenance.
+-->
+
 # SPI implementation notes
 
 The twelve prescaler entries follow DS39897C register 15-2. Menu numbers are

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #204 native test; production code it extracts keeps its own terms.
+
 """Production binary SPI dispatch/CS paths with register and host-I/O mocks.
 
 Checks RA-3 direction/latch ordering, not electrical edges or PIC24 timing.
@@ -12,7 +16,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 
 def source(path, revision):

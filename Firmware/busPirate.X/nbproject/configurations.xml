@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core changes)
+  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART changes)
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
-  Modified for the #209 core foundation. Inherited project configuration
-  retains its existing terms; original new source-list changes are Apache-2.0.
-  See ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE.
-  Existing CC0 grants remain.
+  Modified for the #209 core foundation and #229 UART source-list/optimization
+  changes. Inherited project configuration retains its existing terms; original
+  new changes are Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and
+  ../../../NOTICE. Existing CC0 grants remain.
 -->
-
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"
@@ -50,6 +49,7 @@
       <itemPath>../core_system/programming.h</itemPath>
       <itemPath>../core_system/uart_baud.h</itemPath>
       <itemPath>../protocol_uart/uart2.h</itemPath>
+      <itemPath>../protocol_uart/uart_programming.h</itemPath>
       <itemPath>../aux_pin.h</itemPath>
       <itemPath>../raw_common.h</itemPath>
       <itemPath>../types.h</itemPath>
@@ -113,6 +113,8 @@
       <itemPath>../core_system/programming.c</itemPath>
       <itemPath>../core_system/uart_baud.c</itemPath>
       <itemPath>../protocol_uart/uart2.c</itemPath>
+      <itemPath>../protocol_uart/uart_programming.c</itemPath>
+      <itemPath>../protocol_uart/uart_personality.c</itemPath>
       <itemPath>../aux_pin.c</itemPath>
     </logicalFolder>
   </logicalFolder>
@@ -315,6 +317,16 @@
         </C30-LD>
         <C30Global>
         </C30Global>
+      </item>
+      <item path="../protocol_uart/uart2.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
+      <item path="../protocol_uart/uart_programming.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
       </item>
       <C30>
         <property key="code-model" value="small-code"/>
@@ -556,6 +568,16 @@
         </C30-LD>
         <C30Global>
         </C30Global>
+      </item>
+      <item path="../protocol_uart/uart2.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
+      <item path="../protocol_uart/uart_programming.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
       </item>
       <C30>
         <property key="code-model" value="large-code"/>

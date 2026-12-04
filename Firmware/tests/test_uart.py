@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Production UART setup/dispatch regressions with deterministic host input.
 
 These native checks do not model PIC24 UART timing or replace the live batteries.
@@ -17,6 +19,7 @@ PREFIX = r'''
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+@UART_BAUD_IMPLEMENTATION@
 #define ON 1
 #define OFF 0
 #define YES 1
@@ -32,19 +35,22 @@ static bool setup_defaults_mode;
 static bool half_normal_prompts;
 static unsigned header_hiz;
 static uint16_t U2BRG;
-static struct { unsigned UARTEN; } U2MODEbits;
+static struct { unsigned UARTEN, BRGH; } U2MODEbits;
 static struct { unsigned OERR, UTXBF; } U2STAbits, U1STAbits;
 static uint16_t U2TXREG, U1TXREG;
 static const uint8_t *input;
 static unsigned input_left, output_count;
 static uint8_t output[128];
 static unsigned setups;
-static unsigned tx_calls, button_polls;
+static unsigned tx_calls, button_polls, board_resets;
+static void bp_reset_board_state(void) {++board_resets;}
 static unsigned baud_calls;
 static bool mapped, single_wire;
 static uint16_t configured_brg;
+static uint8_t configured_brgh;
 static void consumewhitechars(void) { while (cmdbuf[cmdstart]==' ') ++cmdstart; }
 static int getnumber(int def, int min, int max, int exit) {
+  if(setup_defaults_mode)return def;
   (void)exit; ++prompts; assert(def>=min && def<=max);
   return half_normal_prompts && (prompts==5 || prompts==6) ? 2 : def;
 }
@@ -58,12 +64,17 @@ static uint8_t uart2_rx_pending(void) { return 0; }
 static uint16_t uart2_rx(void) { assert(0); return 0; }
 static void uart2_set_single_wire(bool b) { single_wire=b; }
 static void uart2_setup(uint16_t b, bool o, bool i, uint8_t d, bool s) {
-  (void)o; (void)i; (void)d; (void)s; ++setups; U2BRG=configured_brg=b; mapped=true;
+  (void)o; (void)i; (void)d; (void)s; ++setups; U2BRG=configured_brg=b; U2MODEbits.BRGH=configured_brgh=1; mapped=true;
+}
+static void uart2_setup_plan(const bp_uart_baud_result_t *p, bool o, bool i, uint8_t d, bool s) {
+  uart2_setup(p->brg,o,i,d,s);U2MODEbits.BRGH=configured_brgh=p->brgh;
 }
 static void uart2_enable(void) { U2MODEbits.UARTEN=1; }
 static void uart2_disable(void) { mapped=single_wire=false; U2MODEbits.UARTEN=0; }
 static void uart2_tx(uint16_t c) { (void)c; ++tx_calls; }
 static uint16_t uart2_rx_overrun_count(void) { return 0; }
+static uint8_t uart2_rx_flags(void) { return 0; }
+static bool uart2_tx_complete(void) { return true; }
 static void bp_disable_mode_led(void) {}
 static uint32_t uart_get_baud_rate(bool quiet) { (void)quiet; ++baud_calls; return 9600; }
 static bool agree(void) { return true; }
@@ -75,6 +86,9 @@ static void user_serial_transmit_character(uint8_t c) { assert(output_count<size
 static void bp_binary_io_peripherals_set(uint8_t c) { (void)c; }
 static uint8_t bp_binary_io_pullup_control(uint8_t c) { (void)c; return 1; }
 static void handle_wait_command(uint8_t c) { (void)c; }
+static void bp_write_line(const char *text) { (void)text; }
+static void uart_programming_run(bool single) { (void)single; }
+static void uart_programming_report(void) {}
 #define BP_BUTTON_ISDOWN() (++button_polls>1)
 #define LOW 0
 #define INPUT 1
@@ -85,96 +99,57 @@ static unsigned FTDI_CTS_DIR,FTDI_RTS_DIR,BP_CS_DIR,BP_CLK_DIR,BP_CLK,FTDI_RTS,F
 #define REPORT_IO_FAILURE() user_serial_transmit_character(0)
 '''
 
+PREFIX = PREFIX.replace('@UART_BAUD_IMPLEMENTATION@', '#include "' +
+                        (ROOT / 'Firmware/core_system/uart_baud.c').as_posix() + '"')
+
 SETUP_TEST = r'''
 static void load(const char *s) {
-  strcpy(cmdbuf,s); cmdstart=prompts=header=0;
-  mode_configuration.command_error=0; U2BRG=123;
+ strcpy(cmdbuf,s);cmdstart=prompts=header=0;mode_configuration.command_error=0;U2BRG=123;setups=0;
 }
 int main(void) {
-#ifdef BUSPIRATEV4
-  const char *invalid[]={"10 0 1 1 1 2 1", "10 1 1 1 1 2 1", "10 61 1 1 1 2 1"};
-#else
-  const char *invalid[]={"10 0 1 1 1 2 1", "10 32768 1 1 1 2 1"};
-#endif
-  for (unsigned i=0;i<sizeof(invalid)/sizeof(*invalid);++i) {
-    load(invalid[i]); uart_setup_prepare();
-    assert(prompts && !header && mode_configuration.speed==0);
-  }
-  load("10 9600 1 1 1 2 1"); uart_setup_prepare();
-  assert(!prompts && header==1);
-#ifdef BUSPIRATEV4
-  assert(U2BRG==416);
-  load("10 65535 1 1 1 2 1");uart_setup_prepare();assert(!prompts && U2BRG==60);
-#else
-  assert(U2BRG==9600);
-  load("10 416 1 1 1 2 1");uart_setup_prepare();assert(!prompts && U2BRG==416);
-  load("10 1 1 1 1 2 1");uart_setup_prepare();assert(!prompts && U2BRG==1);
-#endif
-  load("5 1 1 1 2 1"); uart_setup_prepare();
-  assert(!prompts && header==1 && mode_configuration.speed==4);
-  load("5 1 1 1 2"); uart_setup_prepare();
-  assert(!prompts && header==1 && !mode_configuration.command_error && !uart_settings.half_duplex);
-  load("5 1 1 1 2 0"); uart_setup_prepare();assert(prompts && !header);
-  load("5 1 1 1 2 65536"); uart_setup_prepare();assert(prompts && !header);
-  load("5 1 1 2 1 2");uart_setup_prepare();assert(prompts && !header);
-  load("5 1 1 2 1 1");uart_setup_prepare();
-  assert(!prompts && header==1 && !uart_settings.half_duplex && uart_settings.receive_polarity);
-  load("5 1 1 1 2 2");uart_setup_prepare();
-  assert(!prompts && header==1 && uart_settings.half_duplex && mode_configuration.high_impedance && header_hiz);
-  load("0");half_normal_prompts=true;uart_setup_prepare();half_normal_prompts=false;
-  assert(prompts==6 && uart_settings.half_duplex && mode_configuration.high_impedance);
-  load("5 1 1 1 2");uart_setup_prepare();
-  assert(!uart_settings.half_duplex && !mode_configuration.high_impedance);
-  const char *spaced="   5   1  1   1  2     ";
-  load(spaced);uart_setup_prepare();
-  assert(!prompts && header==1 && !mode_configuration.command_error);
-  assert(cmdstart==strlen(spaced) && !uart_settings.half_duplex && !mode_configuration.high_impedance);
-  load("  0xA  0x2580  0b1  0x1  1  2  1");uart_setup_prepare();
-  assert(!prompts && header==1 && !mode_configuration.command_error && !uart_settings.half_duplex);
-#ifdef BUSPIRATEV4
-  assert(U2BRG==416);
-#else
-  assert(U2BRG==9600);
-#endif
-  const char *wrapped="  10  9600  1 1 1 2   ";
-  load(wrapped);memset(cmdbuf,0,sizeof(cmdbuf));
-  for(unsigned i=0;i<=strlen(wrapped);++i)cmdbuf[(250+i)&CMDLENMSK]=wrapped[i];
-  cmdstart=250;uart_setup_prepare();
-  assert(!prompts && header==1 && !mode_configuration.command_error && !uart_settings.half_duplex);
-  assert(cmdstart==((250+strlen(wrapped))&CMDLENMSK));
-  load("   10     ");uart_setup_prepare();assert(prompts && !header);
-  load("  5 1 1 1 2 2");char saved[sizeof(cmdbuf)];memcpy(saved,cmdbuf,sizeof(saved));
-  setup_defaults_mode=true;uart_setup_prepare();setup_defaults_mode=false;
-  assert(cmdstart==0 && !memcmp(saved,cmdbuf,sizeof(saved)) && !mode_configuration.command_error);
-  assert(mode_configuration.speed==0 && !uart_settings.half_duplex && mode_configuration.high_impedance);
-  puts("PASS setup whitespace: padded/mixed-radix/wrapped fields, omitted duplex, missing baud and non-consuming defaults");
-  puts("PASS setup: zero/missing-rate sentinel and unrepresentable baud refuse before divide; valid presets/custom unchanged");
+ const char *valid[]={"5 1 1 1 2 1","   5   1 1 1 2  ","0x5 0b1 1 1 2 1"};
+ for(unsigned i=0;i<3;++i){load(valid[i]);uart_setup_prepare();
+  assert(!prompts && header==1 && mode_configuration.speed==4 && U2BRG==123 && !setups);
+  assert(uart_settings.plan.requested_baud==9600 && uart_settings.plan.brg==416 && uart_settings.plan.brgh);
+ }
+ load("10 1 1 1 2 1");uart_setup_prepare();
+ assert(!prompts && mode_configuration.speed==9 && uart_settings.plan.requested_baud==31250 && !uart_settings.plan.brgh && uart_settings.plan.brg==31);
+ load("10 9600 1 1 1 2 1");unsigned resets=board_resets;uart_setup_prepare();
+ assert(!prompts && mode_configuration.command_error && board_resets==resets+1 && U2BRG==123 && !setups);
+ load("5 1 1 1 2 2");uart_setup_prepare();assert(uart_settings.half_duplex && mode_configuration.high_impedance);
+ load("5 1 1 2 1 2");uart_setup_prepare();assert(prompts && !uart_settings.half_duplex);
+ load("0");half_normal_prompts=true;uart_setup_prepare();half_normal_prompts=false;
+ assert(prompts==6 && uart_settings.half_duplex && mode_configuration.high_impedance);
+ const char *wrapped=" 5 1 1 1 2 ";load(wrapped);memset(cmdbuf,0,sizeof(cmdbuf));
+ for(unsigned i=0;i<=strlen(wrapped);++i){cmdbuf[(250+i)&CMDLENMSK]=wrapped[i];}cmdstart=250;
+ uart_setup_prepare();assert(!prompts && cmdstart==((250+strlen(wrapped))&CMDLENMSK));
+ load(" 5 1 1 1 2 2");char saved[256];memcpy(saved,cmdbuf,256);setup_defaults_mode=true;
+ uart_setup_prepare();setup_defaults_mode=false;
+ assert(cmdstart==0 && !memcmp(saved,cmdbuf,256) && !prompts && header==1 && mode_configuration.speed==0 && mode_configuration.high_impedance);
+ puts("PASS terminal fixed presets, no UART register mutation during prepare, normal/shared framing, whitespace/wrap and non-consuming defaults; no custom/raw programming path");
 }
 '''
 
 BINARY_TEST = r'''
+static void removed_uart_entry(void) {
+ switch(3) {case 3: @UART_CASE@ }
+}
 int main(void) {
-  for (unsigned code=0;code<16;++code) {
-    uint8_t commands[]={0x60|code, 1, 0};
-    input=commands;input_left=sizeof(commands);setups=output_count=0;
-    configured_brg=0;binUART();
-    assert(!input_left && output_count==1);
-    if (code<sizeof(UART_BRG_SPEED)/sizeof(*UART_BRG_SPEED)) {
-      assert(output[0]==1 && setups==2 && configured_brg==UART_BRG_SPEED[code]);
-    } else {
-      assert(output[0]==0 && setups==1 && configured_brg==UART_BRG_SPEED[0]);
-    }
-  }
-  puts("PASS binary: all sixteen 0x6x operands; invalid codes NACK without reconfiguration; stream remains aligned");
+ for(unsigned i=0;i<16;++i) {
+  U2BRG=0x1234;U2MODEbits.UARTEN=1;setups=tx_calls=output_count=0;
+  removed_uart_entry();assert(output_count==1 && output[0]==0 && !setups && !tx_calls && U2BRG==0x1234 && U2MODEbits.UARTEN);
+ }
+ puts("PASS removed ART1 command NACKs without reset/UART/pin side effects; no identifier or legacy fallback");
 }
 '''
 
 BRIDGE_TEST = r'''
 int main(void) {
-  const uint8_t c=0x55;input=&c;input_left=1;button_polls=tx_calls=0;
-  uart_run_macro(1);
-  assert(!input_left && tx_calls==1);
-  puts("PASS terminal bridge uses the shared UART2 transmit path and button escape");
+ for(unsigned macro=1;macro<=3;++macro) {
+  U2MODEbits.UARTEN=1;unsigned before=board_resets;tx_calls=0;
+  uart_run_macro(macro);assert(!U2MODEbits.UARTEN && board_resets==before+1 && !tx_calls);
+ }
+ puts("PASS removed legacy raw bridges/monitor retire to HiZ without transmitting; new owner is the only programming entry");
 }
 '''
 
@@ -198,28 +173,17 @@ int main(void) {
 
 RESTORE_TEST = r'''
 int main(void) {
-  mode_configuration.speed=4;uart_settings.half_duplex=1;
-  uart_setup_execute();assert(mapped && single_wire);
-  unsigned before=setups;uart_run_macro(4);
-  assert(setups>before && mapped && single_wire && U2BRG==416);
-  uart_settings.databits_parity=3;uart_setup_execute();
-  assert(mode_configuration.numbits==9 && mode_configuration.int16);
-  uart_settings.databits_parity=0;uart_setup_execute();
-  assert(mode_configuration.numbits==8 && !mode_configuration.int16);
-  for(unsigned hd=0;hd<2;++hd)for(unsigned enabled=0;enabled<2;++enabled) {
-    uart_settings.half_duplex=hd;mode_configuration.speed=9;U2BRG=127;
-    uart_setup_execute();if(!enabled)uart2_disable();
-    before=setups;uart_run_macro(4);
-    assert(U2MODEbits.UARTEN==enabled && mapped==!!enabled);
-    assert(setups==before+enabled && U2BRG==127);
-    assert(uart_settings.half_duplex==hd && (!enabled || single_wire==!!hd));
-  }
-#ifdef BUSPIRATEV4
-  uart_settings.autobaud=1;baud_calls=0;uart_setup_execute();
-  assert(baud_calls==1 && mapped && single_wire && U2BRG==416);
-  uart_setup_execute();assert(baud_calls==1 && mapped && single_wire);
-#endif
-  puts("PASS macro-4 mapping/OD restore, HDUART selection, one-shot autobaud and 9/8-bit display width");
+ mode_configuration.speed=4;uart_settings.half_duplex=1;uart_setup_execute();
+ assert(mapped && single_wire && U2BRG==416 && configured_brgh);
+ unsigned before=setups;uart_run_macro(4);assert(setups==before+1 && mapped && single_wire && mode_configuration.speed==4);
+ uart_settings.databits_parity=3;uart_setup_execute();assert(mode_configuration.numbits==9 && mode_configuration.int16);
+ uart_settings.databits_parity=0;uart_setup_execute();assert(mode_configuration.numbits==8 && !mode_configuration.int16);
+ for(unsigned hd=0;hd<2;++hd)for(unsigned enabled=0;enabled<2;++enabled) {
+  mode_configuration.speed=9;uart_settings.half_duplex=hd;uart_setup_execute();if(!enabled)uart2_disable();
+  before=setups;uart_run_macro(4);assert(setups==before+enabled && U2MODEbits.UARTEN==enabled);
+  assert(U2BRG==31 && !configured_brgh && mode_configuration.speed==9);
+ }
+ puts("PASS passive measurement restores the same fixed terminal preset, duplex and word width; never selects a programming rate or fallback");
 }
 '''
 
@@ -319,23 +283,22 @@ int main(void) {
 '''
 
 BAUD_TEST = r'''
-static uint64_t error(uint32_t baud, uint32_t divisor) {
-  int64_t difference=4000000-(int64_t)baud*divisor;
-  return difference<0 ? -difference : difference;
-}
 int main(void) {
- assert(uart_baud_to_brg(1)==65535 && uart_baud_to_brg(61)==65535);
- assert(uart_baud_to_brg(4000000)==0 && uart_baud_to_brg(4000001)==0);
- assert(uart_baud_to_brg(9600)==416 && uart_baud_to_brg(115200)==34);
- assert(uart_baud_to_brg(31250)==127);
+ bp_uart_baud_result_t p, oracle;
+ uint32_t worst;
+ const bp_uart_baud_policy_t nominal={10000,0};
+ assert(!uart_plan_baud(0,&p) && !uart_plan_baud(1,&p) && !uart_plan_baud(4000001,&p));
+ assert(!uart_plan_baud(460800,&p) && !uart_plan_baud(921600,&p));
+ assert(uart_plan_baud(115200,&p) && p.brgh==1 && p.brg==34);
+ const uint32_t exact[]={250000,500000,1000000};
+ for(unsigned i=0;i<3;++i)assert(uart_plan_baud(exact[i],&p) && !p.brgh && p.brg==((4u>>i)-1));
  for(uint32_t baud=62;baud<=999999;++baud) {
-   uint32_t divisor=(uint32_t)uart_baud_to_brg(baud)+1;
-   /* Frequency is monotone in divisor, so neither neighbor may be better. */
-   uint64_t e=error(baud,divisor);
-   if(divisor>1)assert(e*(divisor-1)<=error(baud,divisor-1)*divisor);
-   if(divisor<65536)assert(e*(divisor+1)<=error(baud,divisor+1)*divisor);
+   bool accepted=uart_plan_baud(baud,&p);
+   assert(bp_uart_baud_solve(BP_UART_CLOCK_HZ,baud,&oracle)==BP_UART_BAUD_OK);
+   assert(accepted==(bp_uart_baud_check(&oracle,&nominal,&worst)==BP_UART_BAUD_OK));
+   if(accepted)assert(p.brg==oracle.brg && p.brgh==oracle.brgh && p.divisor==oracle.divisor);
  }
- puts("PASS all 999938 accepted baud values minimize exact frequency error; endpoint clamps and MIDI");
+ puts("PASS 999938 baud requests use core solve/check and both plan fields; inaccurate fast requests rejected without substitution");
 }
 '''
 
@@ -354,9 +317,11 @@ def main():
     args = parser.parse_args()
     uart = source("protocol_uart/uart.c", args.revision)
     core = source("core_system/proc_menu.c", args.revision)
-    settings = re.search(r"typedef struct \{.*?static UARTSettings uart_settings = \{0\};", uart, re.S).group()
+    settings = re.search(r"typedef struct \{.*?static UARTSettings uart_settings[^;]*;", uart, re.S).group()
     table = re.search(r"const uint16_t UART_BRG_SPEED\[\] = \{.*?\};", uart, re.S).group()
     common = re.search(r"static const uint32_t UART_COMMON_BAUD_RATES\[\] = \{.*?\};", uart, re.S).group()
+    plan_helpers = (re.search(r"static const uint32_t UART_PRESET_BAUD\[\] = \{.*?\};", uart, re.S).group() +
+                    function(uart, "uart_plan_baud"))
     macros = "\n".join("#define " + x + " ((void)0)" for x in set(re.findall(r"\bMSG_\w+", uart)))
     for board in ("V4", "V3"):
         directory = ROOT / "Firmware/build/uart-test" / board
@@ -365,14 +330,12 @@ def main():
         for case in ("setup", "binary", "bridge", "common", "restore", "detection", "baud"):
             if args.case not in ("all", case):
                 continue
-            if case == "bridge" and board == "V3":
-                continue  # V3's legacy bridge has no physical button escape.
-            restore = "\n".join(function(uart, n) for n in ("uart_get_closest_common_rate", "uart_setup_execute", "uart_run_macro"))
+            restore = "\n".join(function(uart, n) for n in ("uart_cleanup", "uart_get_closest_common_rate", "uart_setup_execute", "uart_run_macro")).replace("inline ", "")
             setup_parser = function(core,"consumewhitechars") + function(core,"getint")
             if "int getint_with_spaces(" in core:
                 setup_parser += function(core,"getint_with_spaces")
             bodies = {"setup": setup_parser + function(uart, "uart_setup_prepare"),
-                       "binary": (function(uart, "uart_binary_service_rx") if "static void uart_binary_service_rx(" in uart else "") + function(uart, "binUART"), "bridge": restore,
+                       "binary": "", "bridge": restore,
                        "common": function(uart, "uart_get_closest_common_rate"), "restore": restore,
                        "baud": ""}
             if case == "detection":
@@ -384,6 +347,11 @@ def main():
             body = bodies[case]
             test = {"setup": SETUP_TEST, "binary": BINARY_TEST, "bridge": BRIDGE_TEST,
                      "common": COMMON_TEST, "restore": RESTORE_TEST, "detection": DETECTION_TEST, "baud": BAUD_TEST}[case]
+            if case == "binary":
+                dispatch = source("binary_io.c", args.revision)
+                snippet = re.search(r"case BITBANG_COMMAND_UART:(.*?)break;", dispatch, re.S)[1] + "break;"
+                assert "binUART" not in uart and "binUART" not in dispatch and "getlong(" not in uart and "raw_brg" not in uart
+                test = test.replace("@UART_CASE@", snippet)
             definitions = "\n".join(re.findall(r"^#define UART_.*", uart, re.M))
             c = directory / (case + ".c")
             exe = c.with_suffix(".exe")
@@ -393,7 +361,7 @@ def main():
             if case == "detection":
                 prefix = re.sub(r"static uint32_t uart_get_baud_rate[^\n]+\n", "", prefix)
             detection = DETECTION_PREFIX if case == "detection" else ""
-            baud_helper = function(uart, "uart_baud_to_brg") if "static uint16_t uart_baud_to_brg(" in uart else ""
+            baud_helper = plan_helpers
             c.write_text("\n".join((board_macro, prefix, settings, table, common, macros, definitions,
                                      baud_helper, detection, body, test)), encoding="ascii")
             subprocess.run(["gcc", "-std=gnu99", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",

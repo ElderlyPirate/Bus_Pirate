@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#229 UART entry changes)
+Original new #229 contributions are licensed under Apache-2.0.
+Inherited material retains its existing terms; see ../NOTICE and
+../LICENSES/Apache-2.0.txt. Existing grants are not withdrawn.
+-->
+
 Bitbang
 =======
 
@@ -40,9 +47,11 @@ After entering bitbang mode, you can enter other binary protocol modes.
   
 [Binary I2C mode is documented here](i2c.md).
 
-### 00000011 - Enter binary UART mode, responds “ART1”
+### 00000011 - Removed UART Entry
   
-[Binary UART mode is documented here](uart.md).
+Returns failure (`0x00`) without switching modes or changing UART/pins. ART1 and
+the legacy UART raw bridges are removed. [UART programming](uart.md) uses only
+the new checked CDC/resource-owner application; there is no legacy fallback.
 
 ### 00000100 - Enter binary 1-Wire mode, responds “1W01”
   

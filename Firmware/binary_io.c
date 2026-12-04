@@ -33,6 +33,15 @@
 #include "base.h"
 #include "binary_io.h"
 #include "bitbang.h"
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#229 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #229 UART entry retirement. Inherited portions retain the
+ * CC0 notice above; original new contributions are Apache-2.0. See
+ * ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0 grants remain.
+ */
+
 #include "configuration.h"
 #include "core.h"
 #include "selftest.h"
@@ -411,12 +420,8 @@ int handle_bitbang_command(const bitbang_command command) {
     break;
 
   case BITBANG_COMMAND_UART:
-#if defined(BP_ENABLE_UART_SUPPORT)
-    reset_state();
-    binUART();
-#endif /* BP_ENABLE_UART_SUPPORT */
-    reset_state();
-    send_binary_io_mode_identifier();
+    /* ART1 and its raw-BRG/byte bridges are not programming fallbacks. */
+    REPORT_IO_FAILURE();
     break;
 
   case BITBANG_COMMAND_1WIRE:

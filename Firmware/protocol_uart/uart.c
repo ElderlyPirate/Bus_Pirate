@@ -16,13 +16,13 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Modified for the #209 core foundation. The inherited notice above applies
- * to the pre-existing material. Original new contributions are licensed under
- * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
- * grants remain.
+ * Modified for the #209 core foundation and #229 UART/HDUART work. The
+ * inherited notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
  */
 
 #include "uart.h"
@@ -33,6 +33,10 @@
 #include "binary_io.h"
 #include "proc_menu.h"
 #include "uart2.h"
+#include "uart_baud.h"
+#ifdef BUSPIRATEV4
+#include "uart_programming.h"
+#endif
 
 extern mode_configuration_t mode_configuration;
 
@@ -40,28 +44,28 @@ extern mode_configuration_t mode_configuration;
 #define UART_BAUD_POLL_TICKS 12
 #define UART_BAUD_MIN_CLUSTER 3
 #define UART_MACRO_MENU 0
-#define UART_MACRO_TRANSPARENT_BRIDGE 1
-#define UART_MACRO_RAW_UART 2
-#define UART_MACRO_BRIDGE_WITH_FLOW_CONTROL 3
 #define UART_MACRO_AUTO_BAUD_RATE_DETECTION 4
+#define UART_MACRO_PROGRAMMING_BRIDGE 5
+#define UART_MACRO_PROGRAMMING_SINGLE_WIRE 6
+#define UART_MACRO_PROGRAMMING_STATUS 7
 
 typedef struct {
+  bp_uart_baud_result_t plan;
   uint8_t databits_parity : 2;
   uint8_t stop_bits : 1;
   uint8_t half_duplex : 1;
   uint8_t receive_polarity : 1;
   uint8_t echo_uart : 1;
-#ifdef BUSPIRATEV4
-  uint8_t autobaud : 1;
-#endif /* BUSPIRATEV4 */
 } UARTSettings;
 
-static UARTSettings uart_settings = {0};
+static UARTSettings uart_settings;
 
 static const uint32_t UART_COMMON_BAUD_RATES[] = {
     0,     300,   600,   1200,  2400,  4800,   9600,   14400,
     19200, 28800, 31250, 38400, 56000, 57600, 115200, 128000, 256000};
 
+/* Also consumed by the core's legacy V3 UART1 terminal ABI (BRGH=1).
+ * UART2 nominal setup below does not use this raw-divisor table. */
 const uint16_t UART_BRG_SPEED[] = {
     13332, /* 300 bps */
     3332,  /* 1200 bps */
@@ -74,6 +78,19 @@ const uint16_t UART_BRG_SPEED[] = {
     34,    /* 115200 bps */
     127    /* 31250 bps */
 };
+
+static const uint32_t UART_PRESET_BAUD[] = {
+    300, 1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200, 31250};
+
+/* Console rate selection is a nominal-mathematics check, not a declaration
+ * of board/target qualification. Programming profiles supply their own
+ * justified clock uncertainty and reserved adapter budget. */
+static bool uart_plan_baud(uint32_t baud, bp_uart_baud_result_t *plan) {
+  const bp_uart_baud_policy_t nominal = {BP_UART_DEFAULT_ERROR_PPM, 0};
+  uint32_t worst;
+  return bp_uart_baud_solve(BP_UART_CLOCK_HZ, baud, plan) == BP_UART_BAUD_OK &&
+         bp_uart_baud_check(plan, &nominal, &worst) == BP_UART_BAUD_OK;
+}
 
 /**
  * Obtains the closest-matching common rate for the given baud rate.
@@ -94,27 +111,6 @@ static uint32_t uart_get_closest_common_rate(const uint32_t baud_rate);
  * @return the calculated baud rate.
  */
 static uint32_t uart_get_baud_rate(const bool quiet);
-
-#ifdef BUSPIRATEV4
-static uint16_t uart_baud_to_brg(const uint32_t baud_rate) {
-  /* Callers validate nonzero baud. BRGH=1: DS39897C equation 17-2. */
-  uint32_t divisor = (FCY / 4) / baud_rate;
-  uint32_t remainder;
-  if (divisor == 0) {
-    return 0;
-  }
-  if (divisor >= 65536UL) {
-    return 65535;
-  }
-  remainder = (FCY / 4) - baud_rate * divisor;
-  /* Compare exact frequency errors at adjacent divisors, not rounded baud.
-   * Both products are bounded by 2*(FCY/4); ties prefer the slower rate. */
-  if (remainder * (divisor + 1) >= (baud_rate - remainder) * divisor) {
-    ++divisor;
-  }
-  return (uint16_t)(divisor - 1);
-}
-#endif
 
 uint16_t uart_read(void) {
   if (uart2_rx_ready()) {
@@ -156,9 +152,7 @@ void UARTsettings(void) {
   MSG_UART_MODE_HEADER;
   bp_write_dec_byte(mode_configuration.speed);
   bpSP;
-  bp_write_dec_word((mode_configuration.speed == 9)
-                        ? U2BRG
-                        : UART_BRG_SPEED[mode_configuration.speed]);
+  bp_write_dec_word(uart_settings.plan.brg);
   bpSP;
   bp_write_dec_byte(uart_settings.databits_parity);
   bpSP;
@@ -173,317 +167,99 @@ void UARTsettings(void) {
 }
 
 void uart_setup_prepare(void) {
-  int speed, dbp, sb, rxp, output, hd;
-  uint16_t brg = 0;
-#ifdef BUSPIRATEV4
-  unsigned long abd = 0;
-
-  uart_settings.autobaud = OFF;
-#endif /* BUSPIRATEV4 */
-
-  speed = getint_with_spaces();
-  if (speed == 10) {
-    brg = getint_with_spaces();
-#ifdef BUSPIRATEV4
-    /* BRGH=1: slower rates cannot fit the 16-bit BRG (DS39897C 17.1). */
-    if (brg < 62) {
-      speed = 0;
-    }
-#else
-    /* Match the V3 raw-BRG prompt rather than interpreting it as baud. */
-    if (brg == 0 || brg > 32767) {
-      speed = 0;
-    }
-#endif
-  }
-  dbp = getint_with_spaces();
-  sb = getint_with_spaces();
-  rxp = getint_with_spaces();
-  output = getint_with_spaces();
+  int speed = getint_with_spaces();
+  int dbp = getint_with_spaces(), sb = getint_with_spaces();
+  int rxp = getint_with_spaces(), output = getint_with_spaces();
+  int hd;
   consumewhitechars();
   hd = cmdbuf[cmdstart] == 0 ? 1 : getint();
-
-  if ((speed > 0) && (speed <= 10)) {
-    mode_configuration.speed = speed - 1;
-  } else {
-    speed = 0; // when speed is 0 we ask the user
+  if (speed > 10 || (speed == 10 && dbp > 4)) {
+    bp_reset_board_state();
+    mode_configuration.command_error = YES;
+    bp_write_line("Custom/raw UART setup removed; board left in HiZ. No programming fallback.");
+    return;
   }
-
-  if ((dbp > 0) && (dbp <= 4)) {
-    uart_settings.databits_parity = dbp - 1;
-  } else {
-    speed = 0; // when speed is 0 we ask the user
-  }
-
-  if ((sb > 0) && (sb <= 2)) {
-    uart_settings.stop_bits = sb - 1;
-  } else {
-    speed = 0; // when speed is 0 we ask the user
-  }
-
-  if ((rxp > 0) && (rxp <= 2)) {
-    uart_settings.receive_polarity = rxp - 1;
-  } else {
-    speed = 0; // when speed is 0 we ask the user
-  }
-
-  if ((output > 0) && (output <= 2)) {
-    mode_configuration.high_impedance = ~(output - 1);
-  } else {
-    speed = 0; // when speed is 0 we ask the user
-  }
-
-  if ((hd > 0) && (hd <= 2)) {
-    uart_settings.half_duplex = hd - 1;
-  } else {
-    speed = 0; // when speed is 0 we ask the user
-  }
-
-  /* A released open-drain shared bus must idle HIGH, not be held LOW. */
-  if (uart_settings.half_duplex && uart_settings.receive_polarity) {
-    speed = 0;
-  }
-
-  if (speed == 0) {
+  if (speed < 1 || speed > 10 || dbp < 1 || dbp > 4 || sb < 1 || sb > 2 ||
+      rxp < 1 || rxp > 2 || output < 1 || output > 2 || hd < 1 || hd > 2 ||
+      (hd == 2 && rxp == 2)) {
     mode_configuration.command_error = NO;
-
-    MSG_UART_SET_PORT_SPEED;
-
-#if defined(BUSPIRATEV4)
-    // BPv4 Mode; has custom BAUD entry and auto-baud detection
-
-    mode_configuration.speed = getnumber(1, 1, 11, 0) - 1; // get user reply
-
-    if (mode_configuration.speed == 10) {
-      mode_configuration.speed = 8; // Set to 115200 for now
-      abd = 1;                      // trigger to run baud detection
-      uart_settings.autobaud = ON;
-      MSG_BAUD_DETECTION_SELECTED;
-    }
-
-    if (mode_configuration.speed == 9) {
-      MSG_UART_CUSTOM_BAUD_RATE_PROMPT;
-      abd = getlong(115200, 62, 999999, 0); // get a representable baud rate
-      abd = uart_baud_to_brg(abd);
-      brg = abd;                           // set BRG
-      abd = 0; // set abd to 0; so 'Auto Baud Detection' routine isnt ran below
-      // hack hack hakc
-      U2BRG = brg; // passing the brg variable to U2BRG so the UARTsetup_exc can
-                   // use it to start UART2setup..
-    }
-#else
-    // Normal mode; input BRG and no autobaud detection
-    mode_configuration.speed = getnumber(1, 1, 10, 0) - 1; // get user reply
-
-    if (mode_configuration.speed == 9) {
-      MSG_UART_RAW_BRG_PROMPT;
-      brg = getnumber(34, 1, 32767, 0);
-      // hack hack hack
-      U2BRG = brg; // passing the brg variable to U2BRG so the UARTsetup_exc can
-                   // use it to start UART2setup..
-    }
-#endif /* BUSPIRATEV4 */
-
+    bp_write_line("Terminal UART presets only: 1=300 2=1200 3=2400 4=4800 5=9600");
+    bp_write_line("6=19200 7=38400 8=57600 9=115200 10=31250. No custom/raw BRG or programming fallback.");
+    speed = getnumber(1, 1, 10, 0);
     MSG_UART_BITS_PARITY_PROMPT;
-    uart_settings.databits_parity = getnumber(1, 1, 4, 0) - 1;
-
+    dbp = getnumber(1, 1, 4, 0);
     MSG_UART_BITS_STOP_PROMPT;
-    uart_settings.stop_bits = getnumber(1, 1, 2, 0) - 1;
-
+    sb = getnumber(1, 1, 2, 0);
     MSG_UART_POLARITY_PROMPT;
-    uart_settings.receive_polarity = getnumber(1, 1, 2, 0) - 1;
-
+    rxp = getnumber(1, 1, 2, 0);
     MSG_PIN_OUTPUT_TYPE_PROMPT;
-    mode_configuration.high_impedance = ~(getnumber(1, 1, 2, 0) - 1);
-
+    output = getnumber(1, 1, 2, 0);
     MSG_UART_DUPLEX_PROMPT;
-    uart_settings.half_duplex =
-        getnumber(1, 1, uart_settings.receive_polarity ? 1 : 2, 0) - 1;
-  } else {
-    if (mode_configuration.speed == 9) {
-#ifdef BUSPIRATEV4
-      abd = brg;
-      abd = uart_baud_to_brg(abd);
-      brg = abd;                          // set BRG
-      abd = 0; // set abd to 0; so 'Auto Baud Detection' routine isnt ran below
-#endif
-      // hack hack hakc
-      U2BRG = brg; // passing the brg variable to U2BRG so the UARTsetup_exc can
-                   // use it to start UART2setup..
-    }
+    hd = getnumber(1, 1, rxp == 2 ? 1 : 2, 0);
   }
-
-  /* Match the stored output type to the driver's forced shared-wire ODC. */
-  if (uart_settings.half_duplex) {
-    mode_configuration.high_impedance = ON;
-  }
-  if (speed != 0) {
-    UARTsettings();
-  }
+  mode_configuration.speed = speed - 1;
+  uart_settings.databits_parity = dbp - 1;
+  uart_settings.stop_bits = sb - 1;
+  uart_settings.receive_polarity = rxp - 1;
+  uart_settings.half_duplex = hd - 1;
+  mode_configuration.high_impedance = (output == 1) || (hd == 2);
+  if (!uart_plan_baud(UART_PRESET_BAUD[mode_configuration.speed], &uart_settings.plan))
+    mode_configuration.command_error = YES;
+  UARTsettings();
 }
 
 void uart_setup_execute(void) {
-#ifdef BUSPIRATEV4
-  if (uart_settings.autobaud == ON) {
-    uint32_t detected;
-
-    uart_settings.autobaud = OFF; // detect once, not on every subsequent W
-    uart2_disable();
-    bpBR;
-    detected = uart_get_closest_common_rate(uart_get_baud_rate(false));
-    bpBR;
-    if (detected == 0) {
-      mode_configuration.speed = 8; // 115200 fallback
-    } else {
-      mode_configuration.speed = 9;
-      U2BRG = uart_baud_to_brg(detected);
-    }
+  if (mode_configuration.speed >= sizeof(UART_PRESET_BAUD) / sizeof(UART_PRESET_BAUD[0]) ||
+      !uart_plan_baud(UART_PRESET_BAUD[mode_configuration.speed], &uart_settings.plan)) {
+    mode_configuration.command_error = YES;
+    return;
   }
-#endif /* BUSPIRATEV4 */
-
   uart2_set_single_wire(uart_settings.half_duplex == 1);
-  uart2_setup(mode_configuration.speed == 9
-                  ? U2BRG
-                  : UART_BRG_SPEED[mode_configuration.speed],
-              mode_configuration.high_impedance, uart_settings.receive_polarity,
-              uart_settings.databits_parity, uart_settings.stop_bits);
-
+  uart2_setup_plan(&uart_settings.plan, mode_configuration.high_impedance,
+                    uart_settings.receive_polarity, uart_settings.databits_parity,
+                    uart_settings.stop_bits);
   mode_configuration.numbits = uart_settings.databits_parity == UART2_9_N ? 9 : 8;
   mode_configuration.int16 = uart_settings.databits_parity == UART2_9_N;
-
   uart2_enable();
-
 #ifdef BUSPIRATEV3
-  if (U2BRG < U1BRG) {
-    MSG_UART_POSSIBLE_OVERFLOW;
-  }
-#endif /* BUSPIRATEV4 */
+  if (((uint32_t)U2BRG + 1) * (U2MODEbits.BRGH ? 4 : 16) <
+      ((uint32_t)U1BRG + 1) * 4) MSG_UART_POSSIBLE_OVERFLOW;
+#endif
 }
 
 inline void uart_cleanup(void) { uart2_disable(); }
 
 void uart_run_macro(const uint16_t macro) {
-  uint16_t overruns = uart2_rx_overrun_count();
-
   switch (macro) {
   case UART_MACRO_MENU:
-    MSG_UART_MACRO_MENU;
-    break;
-
-  case UART_MACRO_BRIDGE_WITH_FLOW_CONTROL:
-#ifdef BUSPIRATEV3
-    /* FTDI CTS and RTS setup. */
-    FTDI_CTS_DIR = OUTPUT;
-    FTDI_RTS_DIR = INPUT;
-
-    /* External CTS and RTS setup. */
-    BP_CS_DIR = INPUT;
-    BP_CLK_DIR = OUTPUT;
-#else
-/* Do nothing for v4? */
-#endif /* BUSPIRATEV3 */
-
-  /* Intentional fall-through. */
-
-  case UART_MACRO_TRANSPARENT_BRIDGE:
-    MSG_UART_BRIDGE;
-    MSG_UART_BRIDGE_EXIT;
-
-    if (!agree()) {
-      break;
-    }
-
-    /* Make terminal speed match target speed to avoid overruns? */
-
-    for (;;) {
+    bp_write_line("Terminal UART: 4=passive baud estimate. Raw bridge/monitor and ART1 removed.");
 #ifdef BUSPIRATEV4
-      if (BP_BUTTON_ISDOWN()) {
-        break;
-      }
-
-      if (uart2_rx_ready() && getInReady()) {
-        user_serial_transmit_character(uart2_rx());
-      }
-#else
-      if (uart2_rx_ready() && (U1STAbits.UTXBF == OFF)) {
-        U1TXREG = uart2_rx();
-      }
-#endif /* BUSPIRATEV4 */
-
-      if (user_serial_ready_to_read() && (U2STAbits.UTXBF == OFF)) {
-        uart2_tx(user_serial_read_byte());
-      }
-
-#ifdef BUSPIRATEV3
-      if (uart2_rx_overrun_count() != overruns || U1STAbits.OERR) {
-        U1STAbits.OERR = OFF;
-        overruns = uart2_rx_overrun_count();
-        bp_disable_mode_led();
-      }
-#else
-      if (uart2_rx_overrun_count() != overruns) {
-        overruns = uart2_rx_overrun_count();
-        bp_disable_mode_led();
-      }
-#endif /* BUSPIRATEV3 */
-
-#ifdef BUSPIRATEV3
-      if (macro == UART_MACRO_BRIDGE_WITH_FLOW_CONTROL) {
-        /* Relay flow control bits. */
-        BP_CLK = FTDI_RTS;
-        FTDI_CTS = BP_CS;
-      }
-#endif /* BUSPIRATEV3 */
-    }
+    bp_write_line("Programming owner: 5=full duplex, 6=single wire, 7=last status.");
+#endif
     break;
-
-  case UART_MACRO_RAW_UART:
-    MSG_UART_RAW_UART_INPUT;
-    MSG_ANY_KEY_TO_EXIT_PROMPT;
-
-    for (;;) {
-      if (uart2_rx_overrun_count() != overruns) {
-        overruns = uart2_rx_overrun_count();
-        bp_disable_mode_led();
-      }
+  case 1:
+  case 2:
+  case 3:
+    uart_cleanup();
+    bp_reset_board_state();
+    bp_write_line("Legacy UART programming path removed; board left in HiZ. Use the programming owner.");
+    break;
 #ifdef BUSPIRATEV4
-      if (BP_BUTTON_ISDOWN()) {
-        break;
-      }
-
-      if (uart2_rx_ready() && getInReady()) {
-        user_serial_transmit_character(uart2_rx());
-      }
-#else
-      if (uart2_rx_ready() && (U1STAbits.UTXBF == OFF)) {
-        U1TXREG = uart2_rx();
-      }
-#endif /* BUSPIRATEV4 */
-
-      if (user_serial_ready_to_read()) {
-        volatile uint16_t dummy;
-
-        dummy = user_serial_read_byte();
-        break;
-      }
-    }
+  case UART_MACRO_PROGRAMMING_BRIDGE:
+  case UART_MACRO_PROGRAMMING_SINGLE_WIRE:
+    uart_programming_run(macro == UART_MACRO_PROGRAMMING_SINGLE_WIRE);
     break;
-
+  case UART_MACRO_PROGRAMMING_STATUS:
+    uart_programming_report();
+    break;
+#endif
   case UART_MACRO_AUTO_BAUD_RATE_DETECTION: {
     bool enabled = U2MODEbits.UARTEN;
     uart2_disable();
     uart_get_baud_rate(false);
-    if (enabled) {
-      uart_setup_execute();
-    }
-#ifdef BUSPIRATEV3
-    if (U2BRG < U1BRG) {
-      MSG_UART_POSSIBLE_OVERFLOW;
-    }
-#endif /* BUSPIRATEV3 */
+    if (enabled) uart_setup_execute();
     break;
   }
-
   default:
     MSG_UNKNOWN_MACRO_ERROR;
     break;
@@ -721,234 +497,6 @@ done:
     }
   }
   return detected;
-}
-
-/*
-databits and parity (2bits)
-1. 8, NONE *default \x0D\x0A 2. 8, EVEN \x0D\x0A 3. 8, ODD \x0D\x0A 4. 9, NONE
-Stop bits:\x0D\x0A 1. 1 *default\x0D\x0A 2. 2 \x0D\x0A
-Receive polarity:\x0D\x0A 1. Idle 1 *default\x0D\x0A 2. Idle 0\x0D\x0A
-output type (hiz or regular
-peripheral settings
-
-# 00000000//reset to BBIO
-# 00000001 � mode version string (ART1)
-# 00000010 � UART start echo uart RX
-# 00000011 � UART stop echo uart RX
-# 00000111 - UART speed manual config, 2 bytes (BRGH, BRGL)
-# 00001111 - bridge mode (reset to exit)
-# 0001xxxx � Bulk transfer, send 1-16 bytes (0=1byte!)
-# 0100wxyz � Set peripheral w=power, x=pullups, y=AUX, z=CS
-# 0101wxyz � read peripherals
-# 0110xxxx - Set speed,0000=300,0001=1200,10=2400,4800,9600,19200,31250,
-38400,57600,1010=115200,
-# 0111xxxx - Read speed,
-# 100wxxyz � config, w=output type, xx=databits and parity, y=stop bits, z=rx
-polarity (default :00000)
-# 101wxxyz � read config
-*/
-
-static void uart_binary_service_rx(void) {
-  /* Bound service to this snapshot so continuous RX cannot starve commands.
-   * Keep RX output between commands, never inside a bulk command's ACKs. */
-  uint8_t pending = uart2_rx_pending();
-  while (pending--) {
-#ifdef BUSPIRATEV4
-    /* One ready write cannot block: SOF can only flush/reset the partial
-     * buffer before putc_cdc locks it, never fill it (core CDC contract). */
-    if (uart_settings.echo_uart && !getInReady()) {
-      break;
-    }
-#else
-    if (uart_settings.echo_uart && U1STAbits.UTXBF) {
-      break;
-    }
-#endif
-    uint16_t character = uart2_rx();
-    if (uart_settings.echo_uart) {
-      user_serial_transmit_character(character);
-    }
-  }
-}
-
-void binUART(void) {
-  uint16_t brg_value;
-
-  uart_settings.databits_parity = 0;
-  uart_settings.stop_bits = 0;
-  uart_settings.receive_polarity = 0;
-  mode_configuration.high_impedance = ON;
-  brg_value = UART_BRG_SPEED[0]; // start at 300bps
-  uart_settings.echo_uart = OFF;
-  uart_settings.half_duplex = 0; // binary UART stays full duplex
-  uart2_set_single_wire(false);  // (uart2_disable() also clears this)
-  uart2_setup(brg_value, mode_configuration.high_impedance,
-              uart_settings.receive_polarity, uart_settings.databits_parity,
-              uart_settings.stop_bits);
-  uart2_enable();
-  MSG_UART_MODE_IDENTIFIER;
-
-  for (;;) {
-    uint8_t input_byte;
-
-    uart_binary_service_rx();
-    
-    if (!user_serial_ready_to_read()) {
-      continue;
-    }
-
-    input_byte = user_serial_read_byte();
-
-    switch (input_byte & 0xF0) {
-    case 0:
-      switch (input_byte) {
-      case 0:
-        uart2_disable();
-        return;
-
-      case 1:
-        MSG_UART_MODE_IDENTIFIER;
-        break;
-        
-      case 2:
-        REPORT_IO_SUCCESS();
-        uart_settings.echo_uart = ON;
-        break;
-        
-      case 3:
-        uart_settings.echo_uart = OFF;
-        REPORT_IO_SUCCESS();
-        break;
-        
-      case 7:
-        REPORT_IO_SUCCESS();
-        uart2_disable();
-        brg_value = (uint16_t)user_serial_read_byte() << 8;
-        REPORT_IO_SUCCESS();
-        brg_value |= user_serial_read_byte();
-        uart2_setup(brg_value, mode_configuration.high_impedance,
-                    uart_settings.receive_polarity,
-                    uart_settings.databits_parity, uart_settings.stop_bits);
-        uart2_enable();
-        REPORT_IO_SUCCESS();
-        break;
-        
-      case 15: {
-        uint16_t overruns = uart2_rx_overrun_count();
-        REPORT_IO_SUCCESS();
-        for (;;) {
-          if (uart2_rx_overrun_count() != overruns) {
-            overruns = uart2_rx_overrun_count();
-            bp_disable_mode_led();
-          }
-
-#ifdef BUSPIRATEV4
-          /*
-           * Escape hatch, like the other bridge loops: the button leaves
-           * the bridge so the port can be recovered without a power cycle
-           * (this loop would otherwise forward every host byte to the UART
-           * forever, with no way out).
-           */
-          if (BP_BUTTON_ISDOWN()) {
-            break;
-          }
-
-          if (uart2_rx_ready() && getInReady()) {
-            user_serial_transmit_character(uart2_rx());
-          }
-#else
-          if (uart2_rx_ready() && (U1STAbits.UTXBF == 0)) {
-            U1TXREG = uart2_rx();
-          }
-#endif /* BUSPIRATEV4 */
-          
-          if (user_serial_ready_to_read() && (U2STAbits.UTXBF == 0)) {
-            uart2_tx(user_serial_read_byte());
-          }
-        }
-        break;
-      }
-        
-      default:
-        REPORT_IO_FAILURE();
-        break;
-      }
-      break;
-      
-    case 0b00010000: {
-      size_t counter;
-        
-      input_byte &= 0b00001111;
-      input_byte++;
-      REPORT_IO_SUCCESS();
-
-      for (counter = 0; counter < input_byte; counter++) {
-        uart2_tx(user_serial_read_byte());
-        REPORT_IO_SUCCESS();
-      }
-      break;
-    }
-      
-    case 0b01000000:
-      bp_binary_io_peripherals_set(input_byte);
-      REPORT_IO_SUCCESS();
-      break;
-
-#ifdef BUSPIRATEV4
-    case 0b01010000:
-      user_serial_transmit_character(bp_binary_io_pullup_control(input_byte));
-      break;
-#endif /* BUSPIRATEV4 */
-      
-    case 0b01100000:
-      input_byte &= 0b00001111;
-      if (input_byte >= sizeof(UART_BRG_SPEED) / sizeof(UART_BRG_SPEED[0])) {
-        REPORT_IO_FAILURE();
-        break;
-      }
-      brg_value = UART_BRG_SPEED[input_byte];
-      uart2_disable();
-      uart2_setup(brg_value, mode_configuration.high_impedance,
-                  uart_settings.receive_polarity, uart_settings.databits_parity,
-                  uart_settings.stop_bits);
-      uart2_enable();
-      REPORT_IO_SUCCESS();
-      break;
-      
-    case 0b10000000:
-    case 0b10010000:
-      uart_settings.databits_parity = 0;
-      uart_settings.stop_bits = 0;
-      uart_settings.receive_polarity = 0;
-      mode_configuration.high_impedance = OFF;
-      if (input_byte & 0b1000) {
-        uart_settings.databits_parity |= 0b10;
-      }
-      if (input_byte & 0b100) {
-        uart_settings.databits_parity |= 0b1;
-      }
-      if (input_byte & 0b10) {
-        uart_settings.stop_bits = 1;
-      }
-      if (input_byte & 0b1) {
-        uart_settings.receive_polarity = 1;
-      }
-      if ((input_byte & 0b10000) == 0) {
-        mode_configuration.high_impedance = ON;
-      }
-      uart2_disable();
-      uart2_setup(brg_value, mode_configuration.high_impedance,
-                  uart_settings.receive_polarity, uart_settings.databits_parity,
-                  uart_settings.stop_bits);
-      uart2_enable();
-      REPORT_IO_SUCCESS();
-      break;
-
-    default:
-      REPORT_IO_FAILURE();
-      break;
-    }
-  }
 }
 
 #endif /* BP_ENABLE_UART_SUPPORT */

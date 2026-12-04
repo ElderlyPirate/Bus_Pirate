@@ -15,6 +15,15 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#229 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #229. The notice above applies to inherited CC0 material.
+ * Original new contributions are licensed under Apache-2.0; see
+ * ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0 grants remain.
+ */
+
 #ifndef BP_UART2_H
 #define BP_UART2_H
 
@@ -24,6 +33,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "uart_baud.h"
 
 /**
  * @def UART2_POLARITY_INVERT_YES
@@ -121,9 +131,9 @@
 #define UART2_FULL_DUPLEX OFF
 
 /**
- * Selects half-duplex single-wire operation for subsequent uart2_setup()
+ * Selects half-duplex single-wire operation for subsequent uart2_setup_plan()
  * calls: the receiver input is mapped to the TX pin and the TX pin is
- * forced open-drain.  The selection persists across uart2_setup() calls
+ * forced open-drain.  The selection persists across uart2_setup_plan() calls
  * until uart2_disable() or another call here.
  *
  * @param[in] single_wire UART2_SINGLE_WIRE for a shared TX/RX wire,
@@ -134,36 +144,10 @@
  */
 void uart2_set_single_wire(const bool single_wire);
 
-/**
- * Sets up UART #2.
- *
- * @param[in] baud_rate_generator_prescaler the prescaler value for UART #2's
- * baud rate generator.
- * @param[in] open_drain_output UART2_OPEN_DRAIN if the output should be open
- * drain, UART2_PUSH_PULL if it should be working in push-pull mode.
- * @param[in] invert_polarity UART2_POLARITY_INVERT_YES if RX and TX idle states
- * are going to be inverted from what the RS232 standard mandates,
- * UART2_POLARITY_INVERT_NO if the port must follow RS232 specifications.
- * @param[in] databits_and_parity how many bits are going to be sent/received
- * per character and how parity bits should be handled - must be one of
- * UART2_9_N, UART2_8_O, UART2_8_E, or UART2_8_N.
- * @param[in] stop_bits how many stop bits need to be sent after each character,
- * UART2_1_S for one stop bit, UART2_2_S for two stop bits.
- *
- * @see UART2_POLARITY_INVERT_YES
- * @see UART2_POLARITY_INVERT_NO
- * @see UART2_OPEN_DRAIN
- * @see UART2_PUSH_PULL
- * @see UART2_9_N
- * @see UART2_8_O
- * @see UART2_8_E
- * @see UART2_8_N
- * @see UART2_1_S
- * @see UART2_2_S
- */
-void uart2_setup(const uint16_t baud_rate_generator_prescaler,
-                 const bool open_drain_output, const bool invert_polarity,
-                 const uint8_t databits_and_parity, const bool stop_bits);
+/* Apply both fields of a validated core plan while UART2 is disabled. */
+void uart2_setup_plan(const bp_uart_baud_result_t *plan,
+                     bool open_drain_output, bool invert_polarity,
+                     uint8_t databits_and_parity, bool stop_bits);
 
 /**
  * Enables the UART #2 port for normal RX/TX operations.
@@ -184,6 +168,33 @@ void uart2_disable(void);
  * @param[in] character the character to send.
  */
 void uart2_tx(const uint16_t character);
+
+/* Foreground nonblocking programming path. Complete includes the shift
+ * register and single-wire echo retirement, not just FIFO space. */
+bool uart2_try_tx(uint16_t character);
+/* Bounded foreground submission. Accepted bytes may still be queued; only
+ * uart2_tx_complete reports queue/FIFO/shift-register completion. */
+uint16_t uart2_tx_try_write(const uint8_t *data, uint16_t size);
+uint8_t uart2_tx_free(void);
+bool uart2_tx_complete(void);
+bool uart2_tx_fault(void);
+uint16_t uart2_tx_progress_count(void);
+#if defined(BUSPIRATEV4) && defined(BP_UART_OWNER_MEASUREMENT_ONLY)
+uint16_t uart2_tx_irq_starvation_count(void);
+uint16_t uart2_tx_idle_resume_count(void);
+uint16_t uart2_tx_queue_kick_count(void);
+uint16_t uart2_tx_irq_deadline_miss_count(void);
+uint16_t uart2_tx_max_irq_gap_ticks(void);
+#endif
+bool uart2_rx_idle(void);
+void uart2_set_break(bool asserted);
+/* Software-only retirement after core has already stopped UART2 and applied
+ * safe pins. Suitable for a programming lease's nonblocking abort callback. */
+void uart2_retire(void);
+#ifdef BP_UART_OWNER_MEASUREMENT_ONLY
+/* Lab TX-only policy: MISO is deliberately unconnected. Not an RX test. */
+void uart2_measurement_rx_retire(void);
+#endif
 
 /**
  * Checks if the UART #2 RX buffer is not empty.
@@ -238,6 +249,30 @@ uint8_t uart2_rx_flags(void);
  * @return the overrun count.
  */
 uint16_t uart2_rx_overrun_count(void);
+/* Checked owner fast path; flags are the OR of the consumed character flags. */
+uint16_t uart2_rx_try_read(uint8_t *data, uint16_t capacity, uint8_t *flags);
+void uart2_set_streaming_rx(bool enabled);
+/* Caller must own BP_RES_TIMER23; zero disables the high-rate combined service. */
+void uart2_set_duplex_service(uint16_t period_ticks);
+/* Checked8-bit HD owner: same leased timer, bounded FIFO/expected-echo engine. */
+void uart2_set_half_duplex_service(uint16_t period_ticks);
+#if defined(BUSPIRATEV4) && defined(BP_UART_OWNER_MEASUREMENT_ONLY)
+uint16_t uart2_rx_hardware_overrun_count(void);
+uint16_t uart2_rx_ring_drop_count(void);
+uint16_t uart2_rx_irq_count(void);
+uint16_t uart2_tx_irq_count(void);
+uint16_t uart2_tx_queue_rejoin_count(void);
+uint16_t uart2_service_period(void);
+uint16_t uart2_service_max_gap(void);
+uint16_t uart2_half_service_active(void);
+uint16_t uart2_half_echo_checked(void);
+uint16_t uart2_half_echo_pending(void);
+uint16_t uart2_half_echo_mismatches(void);
+uint16_t uart2_half_echo_missing(void);
+uint16_t uart2_half_echo_high_water(void);
+uint16_t uart2_half_starve_queued(void);
+void uart2_service_observe(void);
+#endif
 
 #endif /* BP_ENABLE_UART_SUPPORT */
 

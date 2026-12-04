@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Exercise the three production pin helpers with independent PORT/LAT storage.
 
 This checks register contracts, not electrical behavior or PIC24 instructions.
@@ -12,7 +14,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 PREFIX = r'''
 #include <assert.h>

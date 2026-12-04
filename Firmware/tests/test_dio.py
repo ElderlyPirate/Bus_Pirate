@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Native production-source DIO contracts, not an electrical/PIC24 simulator."""
 import argparse
 from pathlib import Path
@@ -6,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 BASE = r'''
 #ifndef FIXTURE_BASE_H

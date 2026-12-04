@@ -4,9 +4,9 @@
 <!--
   SPDX-FileCopyrightText: 2026 Bus Pirate contributors
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
-  Modified for the #209 core foundation, #229 UART, #232 SUMP and #234 PIC
-  source-list changes. Inherited project configuration retains its existing
-  terms; original new changes are Apache-2.0. See
+  Modified for the #209 core foundation, #229 UART, #232 SUMP, #234 PIC and
+  #235 keyboard source-list changes. Inherited project configuration retains
+  its existing terms; original new changes are Apache-2.0. See
   ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE. Existing CC0 grants
   remain.
 -->
@@ -54,7 +54,7 @@ portions retain their existing terms.
       <itemPath>../core_usb/descriptors.h</itemPath>
       <itemPath>../dio.h</itemPath>
       <itemPath>../hardwarev3.h</itemPath>
-      <itemPath>../pc_at_keyboard.h</itemPath>
+      <itemPath>../protocol_keyboard/pc_at_keyboard.h</itemPath>
       <itemPath>../programmer_pic/pic.h</itemPath>
       <itemPath>../core_usb/picusb.h</itemPath>
       <itemPath>../protocol_wire/raw2wire.h</itemPath>
@@ -123,7 +123,7 @@ portions retain their existing terms.
       <itemPath>../tool_xsvf/micro.c</itemPath>
       <itemPath>../tool_xsvf/ports.c</itemPath>
       <itemPath>../core_system/main.c</itemPath>
-      <itemPath>../pc_at_keyboard.c</itemPath>
+      <itemPath>../protocol_keyboard/pc_at_keyboard.c</itemPath>
       <itemPath>../programmer_pic/pic.c</itemPath>
       <itemPath>../protocol_wire/raw2wire.c</itemPath>
       <itemPath>../protocol_wire/raw3wire.c</itemPath>
@@ -377,7 +377,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -628,7 +628,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>

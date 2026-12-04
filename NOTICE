@@ -2,7 +2,8 @@ SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 SPDX-License-Identifier: Apache-2.0
 
 Bus Pirate V4 core foundation (#209), UART/HDUART personality (#229),
-enhanced logic analyzer (#232) and PIC ICSP programmer fixes (#234)
+enhanced logic analyzer (#232), PIC ICSP programmer fixes (#234) and
+PC AT keyboard fixes (#235)
 Copyright (c) 2026 Bus Pirate contributors
 
 SCOPE OF THE NEW GRANTS
@@ -118,6 +119,21 @@ inherited CC0 Firmware/pic.c and is marked "CC0-1.0 AND Apache-2.0" for that
 reason. Firmware/programmer_pic/pic.h is an unchanged CC0 move. Moving or
 modifying a file does not remove its provenance or its inherited notice. This
 family introduces no new third-party source tree.
+
+PC AT KEYBOARD (#235)
+
+Original new #235 contributions are licensed under the Apache License,
+Version 2.0. This covers the corrected host write loop, the defined no-frame
+read result and the original additions to inherited files identified by their
+scoped notices.
+
+Firmware/protocol_keyboard/pc_at_keyboard.c is not a wholly new work: it began
+as the inherited CC0 Firmware/pc_at_keyboard.c and is marked
+"CC0-1.0 AND Apache-2.0" for that reason. Firmware/protocol_keyboard/
+pc_at_keyboard.h is an unchanged CC0 move. Moving or modifying a file does not
+remove its provenance or its inherited notice. This family adds no standalone
+Apache-only source file; the scoped contribution notice is the Apache grant.
+No third-party source tree is introduced.
 
 PROVENANCE LIMITS
 

@@ -1,3 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0. See
+ * ../../LICENSES/Apache-2.0.txt and ../../NOTICE for terms and provenance.
+ */
+
 #include "base.h"
 #include "avrisp_mkii.c"
 #include "avrisp_v2.c"

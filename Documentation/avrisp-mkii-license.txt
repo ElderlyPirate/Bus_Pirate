@@ -1,8 +1,6 @@
 LUFA Library
-        Copyright (C) Dean Camera, 2021.
-
-     dean [at] fourwalledcubicle [dot] com
-                www.lufa-lib.org
+Copyright (C) Dean Camera, 2021.
+www.lufa-lib.org
 
 
 Permission to use, copy, modify, and distribute this software
@@ -23,15 +21,11 @@ in an action of contract, negligence or other tortious action,
 arising out of or in connection with the use or performance of
 this software.
 
-The Bus Pirate AVRISP-MKII personality (Firmware/avrisp_*.c,
-Firmware/avrisp_*.h) is a port of LUFA's AVRISP-MKII project and is
-distributed under the terms above.
-
 The AVRISP-MKII project source headers additionally carry this notice
 (including Jacob September's contribution to ISPProtocol.c):
 
-Copyright 2021 Dean Camera (dean [at] fourwalledcubicle [dot] com)
-Copyright 2019 Jacob September (jacobseptember [at] gmail [dot] com)
+Copyright 2021 Dean Camera
+Copyright 2019 Jacob September
 
 Permission to use, copy, modify, distribute, and sell this
 software and its documentation for any purpose is hereby granted
@@ -50,3 +44,15 @@ whatsoever resulting from loss of use, data or profits, whether
 in an action of contract, negligence or other tortious action,
 arising out of or in connection with the use or performance of
 this software.
+
+AVRISP-MKII PIC24 personality
+
+The Bus Pirate AVRISP-MKII personality (Firmware/programmer_avrisp/)
+is a port of LUFA's AVRISP-MKII project. LUFA-derived material remains
+under the MIT-style terms reproduced above; those terms are not
+replaced or withdrawn. Original PIC24 Bus Pirate port additions are
+licensed under the Apache License, Version 2.0, as identified in the
+files and in NOTICE. The combined firmware is not uniformly Apache-2.0.
+
+Vendor contact addresses are omitted from this copy. The copyright
+notices and permission terms are otherwise unchanged.

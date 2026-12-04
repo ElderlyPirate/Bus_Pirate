@@ -1,3 +1,11 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#240 AVRISP-MKII entry changes)
+SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+Original new #240 contributions are licensed under Apache-2.0. Inherited
+material retains its existing CC0 terms; see ../NOTICE and
+../LICENSES/Apache-2.0.txt. Existing grants are not withdrawn.
+-->
+
 Bitbang
 =======
 

@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #240 AVRISP-MKII documentation; see ../LICENSES/Apache-2.0.txt and
+../NOTICE for terms and provenance.
+-->
+
 # AVRISP-MKII Source Audit And Validation
 
 The original source audit was performed on 2026-10-28 against ffd7aa9.

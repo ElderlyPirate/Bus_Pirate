@@ -15,6 +15,17 @@
  * docs/programmers/avrisp/license.md).
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#240 PIC24 port additions)
+ * SPDX-License-Identifier: MIT AND Apache-2.0
+ *
+ * LUFA-derived material retains the MIT-style terms in
+ * Documentation/avrisp-mkii-license.txt. Original PIC24 Bus Pirate port
+ * additions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../../NOTICE. The combined firmware is not uniformly Apache-2.0.
+ */
+
+
 #include <stdbool.h>
 
 #include "base.h"

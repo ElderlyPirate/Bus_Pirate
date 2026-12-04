@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Check the real XC16 CDC translation unit, without injected feature defines.
 
 Usage: python tests/test_avrisp_cdc_gate.py [path/to/xc16-gcc.exe]
@@ -5,14 +7,13 @@ Native PHY mocks predefine the feature flags and cannot catch include-order
 bugs in this integration boundary.
 """
 from pathlib import Path
-import os
 import subprocess
 import sys
 
+from test_platform import find_xc16_gcc
+
 root = Path(__file__).resolve().parents[1]
-compiler = (sys.argv[1] if len(sys.argv) > 1 else str(Path(os.environ.get(
-    "XC16_DIR", "C:/Program Files (x86)/Microchip/MPLABXC16/v2.10")) /
-    "bin" / "xc16-gcc.exe"))
+compiler = sys.argv[1] if len(sys.argv) > 1 else str(find_xc16_gcc())
 result = subprocess.run(
     [compiler, "-mcpu=24FJ256GB106", "-std=gnu99", "-I", str(root), "-I", str(root / "core_system"),
      "-I", str(root / "core_bitbang"), "-I", str(root / "core_messages"),

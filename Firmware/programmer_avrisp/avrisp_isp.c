@@ -4,12 +4,23 @@
  * @brief AVRISP-MKII personality - ISP protocol handlers and physical layer.
  *
  * Port of LUFA's ISPProtocol.c / ISPTarget.c (Copyright (C) Dean Camera,
- * 2021; Copyright 2019 Jacob September (jacobseptember [at] gmail [dot] com);
- * MIT-style licence).  Hardware SPI runs through the PIC24 SPI
+ * 2021; Copyright 2019 Jacob September; MIT-style licence).  Hardware SPI runs
+ * through the PIC24 SPI
  * module with PPS routing; the slow end of the AVR069 speed ladder uses a
  * blocking software SPI.  The target reset line is the AUX pin and the
  * 4 MHz rescue clock is generated on the CS pin by output compare 5.
  */
+
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#240 PIC24 port additions)
+ * SPDX-License-Identifier: MIT AND Apache-2.0
+ *
+ * LUFA-derived material retains the MIT-style terms in
+ * Documentation/avrisp-mkii-license.txt. Original PIC24 Bus Pirate port
+ * additions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../../NOTICE. The combined firmware is not uniformly Apache-2.0.
+ */
+
 
 #include <stdbool.h>
 

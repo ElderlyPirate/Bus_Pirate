@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Native, hardware-free regression tests of the actual AVRISP C sources.
 
 Run with Python 3 and an existing GCC on PATH. Generated files stay in build/.

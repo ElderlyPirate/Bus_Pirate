@@ -28,20 +28,20 @@
  * protocol_wire/NOTICE.
  * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_jtag/NOTICE.
- * Scope: the #202 I2C, #204 SPI, #226 1-Wire/raw-wire and #227 JTAG/OpenOCD
- * mode dispatch integration only, not inherited core code.
+ * Scope: the #202 I2C, #204 SPI, #226 1-Wire/raw-wire, #227 JTAG/OpenOCD and
+ * #229 UART mode dispatch integration only, not inherited core code.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Modified for the #209 core foundation. The inherited notice above applies
- * to the pre-existing material. Original new contributions are licensed under
- * Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0
- * grants remain.
+ * Modified for the #209 core foundation and #229 UART source grouping. The
+ * inherited notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
  */
 
 #include "configuration.h"
@@ -55,7 +55,7 @@
 #endif /* BP_ENABLE_1WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_UART_SUPPORT
-#include "uart.h"
+#include "protocol_uart/uart.h"
 #endif /* BP_ENABLE_UART_SUPPORT */
 
 #ifdef BP_ENABLE_I2C_SUPPORT

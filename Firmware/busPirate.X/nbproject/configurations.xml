@@ -11,10 +11,13 @@
 
 <!--
 Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
 Original #202 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_i2c/NOTICE.
-Scope: the #202 I2C source grouping and include-path integration only, to the
-extent copyrightable.
+Original #204 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
+and ../../protocol_spi/NOTICE.
+Scope: the #202 I2C and #204 SPI source grouping and include-path integration
+only, to the extent copyrightable.
 Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
 portions retain their existing terms.
 -->
@@ -46,7 +49,7 @@ portions retain their existing terms.
       <itemPath>../protocol_i2c/i2c.h</itemPath>
       <itemPath>../configuration.h</itemPath>
       <itemPath>../hd44780.h</itemPath>
-      <itemPath>../spi.h</itemPath>
+      <itemPath>../protocol_spi/spi.h</itemPath>
       <itemPath>../uart.h</itemPath>
       <itemPath>../jtag.h</itemPath>
       <itemPath>../smps.h</itemPath>
@@ -110,7 +113,7 @@ portions retain their existing terms.
       <itemPath>../core_eeprom/onboard_eeprom.c</itemPath>
       <itemPath>../protocol_i2c/i2c.c</itemPath>
       <itemPath>../hd44780.c</itemPath>
-      <itemPath>../spi.c</itemPath>
+      <itemPath>../protocol_spi/spi.c</itemPath>
       <itemPath>../uart.c</itemPath>
       <itemPath>../openocd.c</itemPath>
       <itemPath>../openocd_asm.s</itemPath>

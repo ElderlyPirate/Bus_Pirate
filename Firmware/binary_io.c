@@ -17,9 +17,13 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_i2c/NOTICE.
- * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits only, not inherited binary I/O.
+ * Original #204 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_spi/NOTICE.
+ * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits,
+ * and the #204 SPI dispatch/CS integration, only; not inherited binary I/O.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -47,7 +51,7 @@
 #include "selftest.h"
 
 #ifdef BP_ENABLE_SPI_SUPPORT
-#include "spi.h"
+#include "protocol_spi/spi.h"
 #endif /* BP_ENABLE_SPI_SUPPORT */
 
 #ifdef BP_ENABLE_I2C_SUPPORT

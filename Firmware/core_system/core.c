@@ -17,9 +17,13 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_i2c/NOTICE.
- * Scope: the #202 I2C mode dispatch integration only, not inherited core code.
+ * Original #204 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_spi/NOTICE.
+ * Scope: the #202 I2C and #204 SPI mode dispatch integration only, not
+ * inherited core code.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -53,7 +57,7 @@
 #endif /* BP_ENABLE_I2C_SUPPORT */
 
 #ifdef BP_ENABLE_SPI_SUPPORT
-#include "spi.h"
+#include "protocol_spi/spi.h"
 #endif /* BP_ENABLE_SPI_SUPPORT */
 
 #ifdef BP_ENABLE_JTAG_SUPPORT

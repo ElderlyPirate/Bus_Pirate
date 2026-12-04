@@ -15,6 +15,14 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
+ * Original #204 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and NOTICE.
+ * Scope: the #204 SPI interface declarations only; inherited SPI code remains CC0.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #ifndef BP_SPI_H
 #define BP_SPI_H
 
@@ -36,7 +44,7 @@ void spi_enter_binary_io(void);
  *
  * @return the byte read from the bus after the data write.
  */
-//uint8_t spi_write_byte(const uint8_t value);
+uint8_t spi_write_byte(const uint8_t value);
 
 void spi_start(void);
 void spi_start_with_read(void);

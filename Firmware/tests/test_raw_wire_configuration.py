@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #226 native test; production code it extracts keeps its own terms.
+
 import ast
 from pathlib import Path
 import re

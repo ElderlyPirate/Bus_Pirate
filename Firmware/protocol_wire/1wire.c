@@ -20,6 +20,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
+ * Original #226 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and NOTICE.
+ * Scope: the #226 AN126 timing/overdrive changes, interrupt masking, latch-safe I/O and roster fixes only; the inherited Maxim-derived search code and its warning are not relicensed.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 modifications)
  * SPDX-License-Identifier: Apache-2.0
  *

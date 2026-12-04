@@ -68,6 +68,14 @@ Command Syntax
       * Read one bit with clock.
   * .
       * Read current data state setting from last - or _ command, no actual bus change.
+<!--
+Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
+Original #226 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+../Firmware/protocol_wire/NOTICE.
+Scope: only the added O command description below; earlier and later
+documentation is inherited and retains its existing terms.
+Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7.
+-->
   * O
       * Toggle the 1-Wire speed in place between standard (~16.3kbps) and overdrive (~160kbps) without turning off the power supplies or the pull-up resistors, and print the speed that is now active. This lets a device be put into overdrive with `0x3C` (Overdrive Skip ROM) at standard speed and then be driven at overdrive speed without leaving the mode. Only valid in 1-Wire mode.
 

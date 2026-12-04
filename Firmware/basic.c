@@ -19,6 +19,12 @@
  */
 
 /*
+ * Provenance: #218 mechanical include/extraction integration only. No new
+ * copyright is asserted in the inherited body; the inherited CC0 notice above
+ * remains. See ../protocol_binary/NOTICE for the #218 contribution boundary.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *

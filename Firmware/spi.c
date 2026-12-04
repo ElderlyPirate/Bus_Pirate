@@ -23,6 +23,7 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ *
  * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
  * Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
  * and protocol_binary/NOTICE.

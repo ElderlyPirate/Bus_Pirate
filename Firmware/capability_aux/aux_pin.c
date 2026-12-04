@@ -23,6 +23,7 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ *
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *

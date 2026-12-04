@@ -34,6 +34,12 @@ Original inherited material was also checked against ElderlyPirate upstream
 Git history/diffs at these fixed points define the contribution boundary;
 presence under a new directory is not evidence of original authorship.
 
+The family was later rebased onto core
+5c1c42642be7b06d651f4cb26c485033dac284f7, which adds the #209 notices, the
+root NOTICE, the root LICENSE paragraph and the portable test platform. That
+rebase does not change the #218 ownership boundary and does not relicense any
+inherited or #209 material.
+
 Original #218 work in inherited CC0 files:
 
 * protocol_binary/binary_io.c and binary_io.h: wait-for-edge implementation,
@@ -52,7 +58,8 @@ Original #218 work in inherited CC0 files:
   AUX1 release/drive initialization and shared-OC5 ownership changes.
 
 The two unchanged renamed headers capability_selftest/selftest.h and
-capability_smps/smps.h retain their original CC0 notices without a new grant.
+capability_smps/smps.h retain their original CC0 notices and gain only a
+provenance note, not a new grant.
 
 IMPORTANT: capability_adc/adc.c and adc.h are newly created PATHS, not wholly
 new original implementations. The three ADC function bodies and documented
@@ -96,7 +103,8 @@ Original changes within inherited integration/test files only:
 Mechanical include-path/extraction-only changes in basic.c, dio.c,
 core_system/base.c, core_system/main.c, core_system/proc_menu.c, openocd.c,
 pic.c and raw2wire.c carry no assertion of new copyright in their inherited
-bodies. Those files are intentionally not given new file-level license tags.
+bodies. Those files carry provenance-only notices and are intentionally not
+given new file-level license tags.
 
 PER-COMPONENT TERMS AND EXCLUSIONS
 
@@ -135,10 +143,17 @@ does not certify every binary redistribution right or hardware qualification.
 Lab evidence, images, tool binaries, build outputs and untracked Makefiles are
 not covered by the four test-script headers or included in this license commit.
 
-INTEGRATION WITH OTHER FAMILY NOTICES
+INTEGRATION WITH THE CORE AND OTHER FAMILY NOTICES
 
-This component notice uses the same contribution-only policy as #229. The
-shared LICENSES/Apache-2.0.txt is byte-identical to #229's text at
-5abbfc125513cbe57bf87eaf5f3d346df495bfec. The root LICENSE/NOTICE/README and
-#229-owned files are not changed by #218; a combined distribution must retain
-the applicable notices from BOTH families, not replace one with the other.
+The core commit 5c1c426 supplies the root NOTICE, the root LICENSE paragraph
+and LICENSES/Apache-2.0.txt. Those core-level terms remain in force and are
+not replaced by this component notice. #218 adds no second copy of the Apache
+text; the core-provided LICENSES/Apache-2.0.txt is byte-identical to #229's
+text at 5abbfc125513cbe57bf87eaf5f3d346df495bfec. The root LICENSE, root
+NOTICE, README and #229-owned files are not changed by #218.
+
+This component notice uses the same contribution-only policy as #229 and
+#209. A combined distribution must retain the core NOTICE, this #218 notice
+and the applicable notices from other families together; it must not replace
+one notice with another or describe the combined firmware as uniformly
+Apache-2.0.

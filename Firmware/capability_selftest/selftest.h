@@ -15,6 +15,12 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Provenance: #218 moved this header without changing its body. The inherited
+ * CC0 notice above applies; the move does not assert new copyright or an
+ * Apache-2.0 grant in the inherited declarations. See ../protocol_binary/NOTICE.
+ */
+
 #ifndef BP_SELFTEST_H
 #define BP_SELFTEST_H
 

@@ -15,6 +15,12 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Provenance: #218 mechanical include/extraction integration only. No new
+ * copyright is asserted in the inherited body; the inherited CC0 notice above
+ * remains. See ../protocol_binary/NOTICE for the #218 contribution boundary.
+ */
+
 #include "openocd.h"
 
 #ifdef BP_JTAG_OPENOCD_SUPPORT

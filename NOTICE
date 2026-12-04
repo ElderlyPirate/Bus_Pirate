@@ -1,0 +1,95 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate V4 core foundation (#209)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original new #209 core contributions are licensed under the Apache License,
+Version 2.0. The complete license is in LICENSES/Apache-2.0.txt. This covers
+the original programming resource ownership, UART baud planning, core USB/CDC
+session work, the new core tests and documentation, and the original additions
+to inherited files identified by their scoped notices. It does not grant rights
+in third-party material or withdraw earlier grants.
+
+Inherited source notices are retained. The SPDX expression
+"CC0-1.0 AND Apache-2.0" identifies files containing inherited CC0 portions
+and original new Apache-2.0 contributions; it is not an exclusive replacement
+license or an assertion that every portion is independently dual-licensed.
+Earlier contributions already released under CC0 retain those rights. Files
+derived from the V4 USB stack use "CC-BY-3.0 AND Apache-2.0" for the same
+reason; the inherited stack remains under CC BY 3.0. Scoped notices in
+inherited project configuration apply only to the original #209 changes, not
+all of the pre-existing material.
+
+Native test scripts may extract and compile production code. That extracted
+code retains its own terms; the test script's Apache notice does not relicense
+the resulting fixture or any imported upstream source.
+
+PER-COMPONENT TERMS
+
+* Upstream Bus Pirate: Dangerous Prototypes and Bus Pirate project material
+  carrying the CC0 dedication retains CC0. Examples include the original
+  bitbang, EEPROM, messages, system, protocol and hardware files. The root
+  LICENSE explicitly warns that not all files are public domain. Moving or
+  modifying a file does not remove its provenance or its inherited notices.
+
+* V4 USB/CDC: core_usb/cdc.c, cdc.h, usb_stack.c, usb_stack.h,
+  usb_stack_globals.h, descriptors.h, picusb.h and prj_usb_config.h retain
+  their Creative Commons Attribution 3.0 Unported notices and JTR credits.
+  See https://creativecommons.org/licenses/by/3.0/. The new core sessions,
+  descriptors and CDC data plane link this stack; they are not a relicensing
+  of that stack. CC BY is not CC BY-SA.
+
+* LUFA: the separate XM64 qualification peer uses LUFA and LUFA-derived
+  descriptors, Copyright Dean Camera, under the actual MIT-style license
+  shipped with LUFA. Its copyright, permission, disclaimer and supporting-
+  documentation/non-endorsement conditions must be retained when distributed.
+  LUFA is not the Bus Pirate V4 USB stack. The peer image and external LUFA
+  tree are not included in this PR's production source commit.
+
+* Microchip device support: the repository's PIC24 linker scripts and the
+  inspected XC16 device header carry BSD-style redistribution notices.
+  Retain their copyright, conditions and disclaimers; do not imply endorsement.
+  This permissive device-support notice is not the license for every linked
+  compiler/runtime component.
+
+* Vendor runtime: XC16 startup/C/math support objects can be linked into the
+  firmware. The installed XC16 agreement and individual runtime notices govern
+  them, including applicable Microchip/Painter device-use restrictions and
+  any open-source exceptions. This Apache grant does not replace those terms,
+  establish a linking exception, or certify an entire binary as GPL-compatible.
+  A binary distributor must check the actual linked objects and their terms.
+
+* Bootloaders and separate programs: the V3 ds30 loader has its GPL notice and
+  accompanying GPLv3 COPYING.txt. The STK500 alternate firmware has GPL notices
+  and a GPLv2 text. The V4 bootloader has its own CC0/CC BY USB components.
+  The pirate-loader host tool is a separate program with its own inherited
+  terms. These retain their own licenses; residing on the same board or
+  distributing separate host tools does not make every application file GPL.
+  Conversely, this notice does not relicense bootloaders, host tools or their
+  libraries.
+
+PROVENANCE LIMITS
+
+The core work was reviewed against the upstream baseline 1b40ebb2. Files that
+git reports as added but which retain an inherited CC0 or CC BY notice are
+treated as modified inherited files, not as wholly new Apache-2.0 works. The
+new core modules (programming resource ownership, UART baud planning, the new
+tests and documentation) are original contributions. This grant covers original
+contributions only, not any third-party text that might be identified later.
+
+Other pre-existing components still require provenance clearance for a full
+binary/source distribution. In particular, jtag/ports.c identifies Xilinx
+XAPP058 micro.c/lenval.c and notes the absence of a stated license; 1wire.c
+identifies Maxim-derived search code and warns of potentially different terms.
+Those statements and files are unchanged except for scoped #209 notices. This
+notice supplies no missing permission for them and does not resolve
+vendor-runtime redistribution terms.
+
+The combined firmware is NOT uniformly Apache-2.0, and this source-level
+license decision is not a declaration that all binary redistribution rights
+or production hardware/transport qualifications have been cleared. Build
+outputs and local test artifacts are excluded from this commit; they do not
+acquire an Apache license from this NOTICE.

@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART changes)
+<!--
+  SPDX-FileCopyrightText: 2026 Bus Pirate contributors
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
-  Modified for the #209 core foundation and #229 UART source-list/optimization
+  Modified for the #209 core foundation, #229 UART and #232 SUMP source-list
   changes. Inherited project configuration retains its existing terms; original
   new changes are Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and
   ../../../NOTICE. Existing CC0 grants remain.
@@ -58,7 +59,7 @@ portions retain their existing terms.
       <itemPath>../protocol_wire/raw2wire.h</itemPath>
       <itemPath>../protocol_wire/raw3wire.h</itemPath>
       <itemPath>../capability_selftest/selftest.h</itemPath>
-      <itemPath>../sump.h</itemPath>
+      <itemPath>../protocol_sump/sump.h</itemPath>
       <itemPath>../core_usb/usb_stack.h</itemPath>
       <itemPath>../core_usb/usb_stack_globals.h</itemPath>
       <itemPath>../core_usb/prj_usb_config.h</itemPath>
@@ -127,7 +128,7 @@ portions retain their existing terms.
       <itemPath>../protocol_wire/raw3wire.c</itemPath>
       <itemPath>../capability_selftest/selftest.c</itemPath>
       <itemPath>../capability_smps/smps.c</itemPath>
-      <itemPath>../sump.c</itemPath>
+      <itemPath>../protocol_sump/sump.c</itemPath>
       <itemPath>../core_usb/usb_stack.c</itemPath>
       <itemPath>../core_eeprom/onboard_eeprom.c</itemPath>
       <itemPath>../protocol_i2c/i2c.c</itemPath>
@@ -375,7 +376,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -626,7 +627,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>

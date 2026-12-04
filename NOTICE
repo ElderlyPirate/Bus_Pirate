@@ -1,7 +1,8 @@
 SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 SPDX-License-Identifier: Apache-2.0
 
-Bus Pirate V4 core foundation (#209) and UART/HDUART personality (#229)
+Bus Pirate V4 core foundation (#209), UART/HDUART personality (#229) and
+enhanced logic analyzer (#232)
 Copyright (c) 2026 Bus Pirate contributors
 
 SCOPE OF THE NEW GRANTS
@@ -17,8 +18,8 @@ Original new #229 UART/HDUART and programming-personality contributions are
 licensed under the Apache License, Version 2.0. This covers the original
 programming owner/personality, UART tests and documentation, and the original
 additions to inherited files identified by their scoped notices. The combined
-work therefore contains two families of Apache-2.0 contributions alongside the
-inherited CC0 and CC BY material documented below.
+work therefore contains several families of Apache-2.0 contributions alongside
+the inherited CC0 and CC BY material documented below.
 
 Inherited source notices are retained. The SPDX expression
 "CC0-1.0 AND Apache-2.0" identifies files containing inherited CC0 portions
@@ -87,6 +88,22 @@ identified in the reviewed PIC24 implementation. The #229 grant covers original
 contributions only, not any third-party text that might be identified later.
 ART1 and the legacy raw programming bridges were retired rather than
 relicensed; removed code is not distributed in this tree.
+
+ENHANCED LOGIC ANALYZER (#232)
+
+Original new #232 contributions are licensed under the Apache License,
+Version 2.0. This covers the enhanced SUMP engine, the 16 MHz capture paths,
+packed-buffer and trigger bookkeeping, the assembly sampler changes, the new
+native test and the original additions to inherited files identified by their
+scoped notices.
+
+Firmware/protocol_sump/sump.c is not a wholly new work: it began as the
+inherited CC0 Firmware/sump.c and is marked "CC0-1.0 AND Apache-2.0" for that
+reason. Firmware/protocol_sump/sump.h is an unchanged CC0 move. Moving or
+modifying a file does not remove its provenance or its inherited notice. This
+family introduces no new third-party source tree; any logic-analyzer protocol
+or hardware behavior inherited from the Bus Pirate project remains under its
+existing terms.
 
 PROVENANCE LIMITS
 

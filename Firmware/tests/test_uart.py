@@ -310,6 +310,15 @@ def source(path, revision):
     return (ROOT / "Firmware" / path).read_text(encoding="utf-8")
 
 
+def source_binary_io(revision):
+    for path in ("protocol_binary/binary_io.c", "binary_io.c"):
+        try:
+            return source(path, revision)
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            continue
+    raise RuntimeError("binary_io.c not found in the working tree or revision")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision")
@@ -348,7 +357,7 @@ def main():
             test = {"setup": SETUP_TEST, "binary": BINARY_TEST, "bridge": BRIDGE_TEST,
                      "common": COMMON_TEST, "restore": RESTORE_TEST, "detection": DETECTION_TEST, "baud": BAUD_TEST}[case]
             if case == "binary":
-                dispatch = source("binary_io.c", args.revision)
+                dispatch = source_binary_io(args.revision)
                 snippet = re.search(r"case BITBANG_COMMAND_UART:(.*?)break;", dispatch, re.S)[1] + "break;"
                 assert "binUART" not in uart and "binUART" not in dispatch and "getlong(" not in uart and "raw_brg" not in uart
                 test = test.replace("@UART_CASE@", snippet)

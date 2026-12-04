@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def source(name, revision=None):
-    for directory in ('core_bitbang/', ''):
+    for directory in ('core_bitbang/', 'protocol_binary/', ''):
         path='Firmware/'+directory+name
         if revision:
             r=subprocess.run(['git','show',revision+':'+path],cwd=ROOT,capture_output=True,text=True)

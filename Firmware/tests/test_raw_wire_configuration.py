@@ -13,12 +13,19 @@ from test_bitbang import PREFIX, ROOT, source
 
 
 revision = sys.argv[1] if len(sys.argv) > 1 else None
-if revision:
-    binary = subprocess.check_output(
-        ['git', 'show', revision + ':Firmware/binary_io.c'],
-        cwd=ROOT, text=True, encoding='utf-8')
+for path in ('protocol_binary/binary_io.c', 'binary_io.c'):
+    if revision:
+        result = subprocess.run(
+            ['git', 'show', revision + ':Firmware/' + path],
+            cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        if not result.returncode:
+            binary = result.stdout
+            break
+    elif (ROOT / 'Firmware' / path).exists():
+        binary = (ROOT / 'Firmware' / path).read_text(encoding='utf-8')
+        break
 else:
-    binary = (ROOT / 'Firmware/binary_io.c').read_text(encoding='utf-8')
+    raise RuntimeError('binary_io.c not found in the working tree or revision')
 
 
 def function(name):
@@ -26,12 +33,19 @@ def function(name):
     return binary[start:binary.index('\n}', start) + 2]
 
 
-host = ast.parse((ROOT / 'scripts/pyBusPirateLite/pyBusPirateLite/rawwire.py').read_text())
-config = next(node for node in host.body if isinstance(node, ast.ClassDef)
-              and node.name == 'RawWireCfg')
-constants = {node.targets[0].id: ast.literal_eval(node.value)
-             for node in config.body if isinstance(node, ast.Assign)}
-assert constants['OUTPUT'] == 8 and constants['_3WIRE'] == 4 and constants['LSB'] == 2
+host = ast.parse((ROOT / 'scripts/bp/src/bp/protocol/raw_wire.py').read_text())
+constants = {}
+for node in host.body:
+    if isinstance(node, ast.Assign) and len(node.targets) == 1 \
+            and isinstance(node.targets[0], ast.Name):
+        try:
+            constants[node.targets[0].id] = ast.literal_eval(node.value)
+        except ValueError:
+            pass
+assert constants['RAW_WIRE_CONFIG_OUTPUT'] == 0x00
+assert constants['RAW_WIRE_CONFIG_LSB_FIRST'] == 0x02
+assert constants['RAW_WIRE_CONFIG_THREE_WIRE'] == 0x04
+assert constants['RAW_WIRE_CONFIG_HIGH_IMPEDANCE'] == 0x08
 
 body = r'''
 #define YES 1
@@ -87,4 +101,4 @@ for board in ('v3', 'v4'):
         subprocess.run(['gcc', '-std=c99', '-O1', '-Wall', '-Werror',
                         str(path), '-o', str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print('PASS ' + board + ' board masks and bundled host OUTPUT=0x08', flush=True)
+    print('PASS ' + board + ' board masks and bundled host output=0x00/high-Z=0x08', flush=True)

@@ -1,10 +1,7 @@
 SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 SPDX-License-Identifier: Apache-2.0
 
-Bus Pirate V4 core foundation (#209), UART/HDUART personality (#229),
-enhanced logic analyzer (#232), PIC ICSP programmer fixes (#234), PC AT
-keyboard fixes (#235), the AVRISP-MKII programmer (#240) and DIO readback
-fixes (#242)
+Bus Pirate combined V3/V4 firmware and host tooling
 Copyright (c) 2026 Bus Pirate contributors
 
 SCOPE OF THE NEW GRANTS
@@ -22,6 +19,15 @@ programming owner/personality, UART tests and documentation, and the original
 additions to inherited files identified by their scoped notices. The combined
 work therefore contains several families of Apache-2.0 contributions alongside
 the inherited CC0 and CC BY material documented below.
+
+The combined composition also includes original Apache-2.0 contributions from
+the #202 I2C, #204 SPI, #212 BASIC/capability, #218 AUX/binary, #226
+1-Wire/raw-wire, #227 JTAG/XSVF/OpenOCD, #232 logic analyzer, #234 PIC ICSP,
+#235 PC AT keyboard, #240 AVRISP-MKII and #242 DIO families, plus the #203
+command-line firmware build and #214 bootloader work. The #245 host frontend,
+#233 legacy-alternate cleanup and #244 hardware asset integration are recorded
+in their component notices and license files. Original scopes are in the
+component records listed below; no Apache license text is duplicated.
 
 Inherited source notices are retained. The SPDX expression
 "CC0-1.0 AND Apache-2.0" identifies files containing inherited CC0 portions
@@ -77,13 +83,36 @@ PER-COMPONENT TERMS
   A binary distributor must check the actual linked objects and their terms.
 
 * Bootloaders and separate programs: the V3 ds30 loader has its GPL notice and
-  accompanying GPLv3 COPYING.txt. The STK500 alternate firmware has GPL notices
-  and a GPLv2 text. The V4 bootloader has its own CC0/CC BY USB components.
+  accompanying GPLv3 COPYING.txt. The V4 bootloader has its own CC0/CC BY USB
+  components. The retired STK500 alternate firmware remains in Git history
+  with its GPL notices and GPLv2 text but is not distributed in this tree.
   The pirate-loader host tool is a separate program with its own inherited
   terms. These retain their own licenses; residing on the same board or
   distributing separate host tools does not make every application file GPL.
   Conversely, this notice does not relicense bootloaders, host tools or their
   libraries.
+
+FAMILY COMPONENT RECORDS
+
+The following component notices are part of this combined record. Each grants
+Apache-2.0 only for the original contributions it identifies and refers to the
+single full license text in LICENSES/Apache-2.0.txt:
+
+* #202 I2C: Firmware/protocol_i2c/NOTICE
+* #204 SPI: Firmware/protocol_spi/NOTICE
+* #212 BASIC and capability integration: Firmware/tool_basic/NOTICE
+* #218 AUX/binary integration: Firmware/protocol_binary/NOTICE
+* #226 1-Wire/raw-wire: Firmware/protocol_wire/NOTICE
+* #227 JTAG/XSVF/OpenOCD: Firmware/protocol_jtag/NOTICE
+* #203 command-line firmware build: Firmware/NOTICE
+* #214 V3/V4 bootloaders and host loader: Bootloaders/NOTICE
+* #245 Python host frontend: scripts/bp/NOTICE
+
+The #229, #232, #234, #235, #240 and #242 scopes are recorded in this root
+NOTICE below. #233 removed obsolete alternate firmware and legacy host tools;
+#244 reorganized hardware assets and imported the original design files under
+hardware/COPYING.TXT. Neither #233 nor #244 adds Apache-only production code
+to the firmware image.
 
 UART/HDUART PROVENANCE
 
@@ -182,12 +211,12 @@ plus modifications to inherited files. These grants cover original
 contributions only, not any third-party text that might be identified later.
 
 Other pre-existing components still require provenance clearance for a full
-binary/source distribution. In particular, jtag/ports.c identifies Xilinx
-XAPP058 micro.c/lenval.c and notes the absence of a stated license; 1wire.c
-identifies Maxim-derived search code and warns of potentially different terms.
-Those statements and files are unchanged except for scoped #209/#229 notices.
-This notice supplies no missing permission for them and does not resolve
-vendor-runtime redistribution terms.
+binary/source distribution. In particular, tool_xsvf/ports.c identifies Xilinx
+XAPP058 tool_xsvf/micro.c and lenval.c and notes the absence of a stated
+license; protocol_wire/1wire.c identifies Maxim-derived search code and warns
+of potentially different terms. Those statements and files are unchanged
+except for scoped contribution notices. This notice supplies no missing
+permission for them and does not resolve vendor-runtime redistribution terms.
 
 The combined firmware is NOT uniformly Apache-2.0, and this source-level
 license decision is not a declaration that all binary redistribution rights

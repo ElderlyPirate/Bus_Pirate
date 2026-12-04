@@ -1,13 +1,19 @@
-# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
-# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
-# and ../tool_basic/NOTICE.
-# Scope: the #212 grouped capability source-discovery changes only, not inherited core helpers/tests.
-# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
-# portions retain their existing terms.
-
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
+# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../tool_basic/NOTICE.
+# Scope: the #212 grouped capability source-discovery changes only, not
+# inherited core helpers/tests.
+# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+# portions retain their existing terms.
+#
+# Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+# Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../protocol_binary/NOTICE.
+# Scope: the #218 grouped capability source-discovery changes only, not inherited core helpers/tests.
+# Boundary: core fa96f28d; all inherited portions retain their existing terms.
 """Compile actual core functions with deterministic I/O mocks; no PIC/SIE model.
 
 python Firmware/tests/test_core_system.py [--case name] [--revision commit]
@@ -26,13 +32,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def source(name, revision=None):
     if revision:
-        for directory in ("core_system/", "capability_aux/", "capability_adc/", "capability_smps/", "protocol_dio/", ""):
+        for directory in ("core_system/", "capability_aux/", "capability_adc/", "capability_smps/", "capability_selftest/", "protocol_dio/", ""):
             r = subprocess.run(["git", "show", revision + ":Firmware/" + directory + name], cwd=ROOT,
                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             if r.returncode == 0:
                 return r.stdout
         raise RuntimeError(name + " absent at " + revision)
-    for directory in ("core_system", "capability_aux", "capability_adc", "capability_smps", "protocol_dio", ""):
+    for directory in ("core_system", "capability_aux", "capability_adc", "capability_smps", "capability_selftest", "protocol_dio", ""):
         path = ROOT / "Firmware" / directory / name
         if path.exists(): return path.read_text()
     raise RuntimeError("Missing source: " + name)

@@ -16,14 +16,19 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212, #218 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Original #212 changes are licensed under Apache-2.0; the inherited
- * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
- * ../tool_basic/NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
- * are not relicensed.
- * Scope: the #212 feedback/lifecycle, scaling, sample snapshot/reset, AUX1 release/drive initialization and shared-OC5 ownership changes.
+ * Original #212 changes are licensed under Apache-2.0; the inherited CC0
+ * notice above applies to the pre-existing material. See
+ * ../../LICENSES/Apache-2.0.txt and ../tool_basic/NOTICE. Earlier CC0 grants
+ * remain; inherited core/third-party portions are not relicensed.
+ * Modified for #218. Only original #218 additions are licensed under
+ * Apache-2.0; earlier CC0 grants remain. See ../../LICENSES/Apache-2.0.txt
+ * and ../protocol_binary/NOTICE.
+ * Scope: the #212 feedback/lifecycle, scaling, sample snapshot/reset, AUX1
+ * release/drive initialization and shared-OC5 ownership changes, plus the
+ * #218 stale-feedback clearing and push-pull restoration.
  */
 
 #include "smps.h"
@@ -70,6 +75,8 @@ void smps_start(unsigned int requested_voltage) {
   IEC0bits.AD1IE = OFF;
   AD1CON1bits.ADON = OFF;
   AD1CON1bits.ASAM = OFF;
+  /* Do not expose a previous run's feedback before the first new conversion. */
+  smps_state.voltage_reading = 0;
   OC5CON1 = 0;
   /* A previous AUX0 PWM/servo must not mirror the SMPS OC5 waveform. */
   bp_aux_pin_reset_state();
@@ -84,6 +91,7 @@ void smps_start(unsigned int requested_voltage) {
 
   /* Assign the AUX pin to Output Compare 5 */
   BP_AUX1_LAT = LOW;
+  BP_AUX1_ODC = OFF;
   BP_AUX1_RPOUT = OC5_IO;
   BP_AUX1_DIR = OUTPUT;
 

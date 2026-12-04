@@ -15,14 +15,17 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212, #218 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Original #212 changes are licensed under Apache-2.0; the inherited
- * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
- * ../tool_basic/NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
- * are not relicensed.
- * Scope: the #212 LCD declarations only.
+ * Original #212 changes are licensed under Apache-2.0; the inherited CC0
+ * notice above applies to the pre-existing material. See
+ * ../../LICENSES/Apache-2.0.txt and ../tool_basic/NOTICE. Earlier CC0 grants
+ * remain; inherited core/third-party portions are not relicensed.
+ * Modified for #218. Only original #218 additions are licensed under
+ * Apache-2.0; earlier CC0 grants remain. See ../../LICENSES/Apache-2.0.txt
+ * and ../protocol_binary/NOTICE.
+ * Scope: the #212 LCD declarations and the #218 LCD/SPI setup integration.
  */
 
 #ifndef BP_HD44780_H

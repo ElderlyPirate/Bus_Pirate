@@ -116,6 +116,11 @@ Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
 ../Firmware/tool_basic/NOTICE.
 Scope: only the following wait-for-edge section, not preceding/following
 documentation.
+Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+and ../Firmware/protocol_binary/NOTICE.
+Scope: the following #218 01110000 wait-for-edge details, not
+preceding/following documentation.
 Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
 portions retain their existing terms.
 -->

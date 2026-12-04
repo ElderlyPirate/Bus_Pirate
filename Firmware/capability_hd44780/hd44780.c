@@ -42,6 +42,14 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ *
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #218. The notice above applies to inherited CC0 material.
+ * Only original #218 additions are licensed under Apache-2.0; earlier
+ * CC0 grants remain. Inherited core/third-party portions are not relicensed.
+ * See ../../LICENSES/Apache-2.0.txt and ../protocol_binary/NOTICE.
  */
 
 #include "hd44780.h"
@@ -203,12 +211,17 @@ void LCDstop(void)
 
 void LCDsetup(void)
 {       
-        mode_configuration.high_impedance=1;//yes, always HiZ
+        /* The shift-register adapter uses normal push-pull SPI outputs. */
+        mode_configuration.high_impedance=NO;
 }
 
 void LCDsetup_exc(void)
 {
         HD44780.RS=HD44780_DATA;
+
+        BP_MOSI_ODC=OFF;
+        BP_CLK_ODC=OFF;
+        BP_CS_ODC=OFF;
 
 		//PPS Setup
 		// Inputs
@@ -245,8 +258,7 @@ void LCDmacro(unsigned int c)
 
         cmdstart=(cmdstart+1)&CMDLENMSK;
         //cmdstart&=CMDLENMSK;
-        consumewhitechars();
-        input=getint();
+        input=getint_with_spaces();
         mode_configuration.command_error=false;
 
         switch(c)

@@ -16,14 +16,18 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212, #218 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Original #212 changes are licensed under Apache-2.0; the inherited
- * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
- * ../tool_basic/NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
- * are not relicensed.
- * Scope: the #212 wait-for-edge and related binary declarations only.
+ * Original #212 changes are licensed under Apache-2.0; the inherited CC0
+ * notice above applies to the pre-existing material. See
+ * ../../LICENSES/Apache-2.0.txt and ../tool_basic/NOTICE. Earlier CC0 grants
+ * remain; inherited core/third-party portions are not relicensed.
+ * Modified for #218. The notice above applies to inherited CC0 material. Only
+ * original #218 additions are licensed under Apache-2.0; earlier CC0 grants
+ * remain. See ../../LICENSES/Apache-2.0.txt and NOTICE.
+ * Scope: the #212 wait-for-edge declarations and the #218 wait-for-edge
+ * completion.
  */
 
 #ifndef BP_BINARY_IO_H

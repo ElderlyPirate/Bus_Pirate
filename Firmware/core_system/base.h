@@ -31,6 +31,12 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0
  * grants remain.
+ *
+ * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+ * Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../protocol_binary/NOTICE.
+ * Scope: the #218 ADC compatibility-prototype comment only, not inherited core APIs or ADC documentation.
+ * Boundary: core fa96f28d; all inherited portions retain their existing terms.
  */
 
 /**
@@ -217,6 +223,10 @@ bool bp_adc_foreground_available(void);
  */
 bool bp_adc_check_foreground(void);
 
+/* The ADC capability owns the implementation; capability_adc/adc.h carries
+ * the full documented declaration. Keep this prototype for translation units
+ * that only include base.h. */
+uint16_t bp_read_adc(const uint16_t channel);
 
 /**
  * @brief Prints the given value to the user terminal according to the format

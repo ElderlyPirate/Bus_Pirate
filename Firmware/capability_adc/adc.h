@@ -18,8 +18,9 @@
 /*
  * Provenance: the ADC implementation and declarations were extracted from
  * core_system/base.c/base.h at the #209 core boundary. The inherited CC0
- * notice above applies; the #212 path change does not assert new copyright
- * in the ADC algorithm, acquisition fixes or core documentation.
+ * notice above applies; the #212 and #218 path changes do not assert new
+ * copyright in the ADC algorithm, acquisition/ownership fixes or core
+ * documentation.
  */
 
 /**

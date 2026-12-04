@@ -17,8 +17,13 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
- * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
- * Scope: the #212 BASIC/capability mode-menu integration only, not inherited core menu code.
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * tool_basic/NOTICE.
+ * Scope: the #212 BASIC/capability mode-menu integration only, not inherited
+ * core menu code.
+ * Provenance: #218 mechanical include/extraction integration only. No new
+ * copyright is asserted in the inherited body; the inherited CC0 notice above
+ * remains. See ../protocol_binary/NOTICE for the #218 contribution boundary.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */

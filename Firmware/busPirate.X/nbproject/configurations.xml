@@ -13,19 +13,22 @@
 Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
 Original #202 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_i2c/NOTICE.
 Original #204 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_spi/NOTICE.
 Original #212 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../tool_basic/NOTICE.
+Original #218 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
+and ../../protocol_binary/NOTICE.
 Scope: the #202 I2C and #204 SPI source grouping and include-path integration,
-and the #212 grouped source/header paths and BASIC/capability include
-integration, only, to the extent copyrightable.
+the #212 grouped source/header paths and BASIC/capability include integration,
+and the #218 grouped paths and LCD include-directory integration, only, to the
+extent copyrightable.
 Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
 portions retain their existing terms.
 -->
-
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"

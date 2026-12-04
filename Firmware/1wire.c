@@ -36,6 +36,12 @@
  * have different terms, is retained. This notice does not relicense the
  * inherited portions.
  * See ../NOTICE for the core contribution split.
+ *
+ * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+ * Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+ * and protocol_binary/NOTICE.
+ * Scope: the #218 binary wait-command adapter and include path, not Maxim-derived search or inherited protocol code.
+ * Boundary: core fa96f28d; all inherited portions retain their existing terms.
  */
 
 /**

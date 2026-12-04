@@ -46,6 +46,14 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ *
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #218. The notice above applies to inherited CC0 material.
+ * Only original #218 additions are licensed under Apache-2.0; earlier
+ * CC0 grants remain. Inherited core/third-party portions are not relicensed.
+ * See ../../LICENSES/Apache-2.0.txt and NOTICE.
  */
 
 #include <stdbool.h>
@@ -1017,6 +1025,16 @@ void handle_wait_command(const uint8_t command) {
   uint32_t elapsed_ticks = 0;
 
   for (;;) {
+    const uint16_t now_ticks = TMR1;
+    elapsed_ticks += (uint16_t)(now_ticks - last_ticks);
+    last_ticks = now_ticks;
+
+    /* Expiry wins over a pending edge, including the zero-timeout arm window. */
+    if (elapsed_ticks >= timeout_ticks) {
+      level = bp_aux_pin_state_get();
+      break;
+    }
+
     if (IFS1bits.CNIF) {
       IFS1bits.CNIF = OFF;
 
@@ -1034,15 +1052,6 @@ void handle_wait_command(const uint8_t command) {
 
         level = next_level;
       }
-    }
-
-    const uint16_t now_ticks = TMR1;
-    elapsed_ticks += (uint16_t)(now_ticks - last_ticks);
-    last_ticks = now_ticks;
-
-    if (elapsed_ticks >= timeout_ticks) {
-      level = bp_aux_pin_state_get();
-      break;
     }
 
     bp_delay_us(BP_WAIT_POLL_TICK_US);
@@ -1074,7 +1083,7 @@ void handle_bulk_byte_transfer(const uint8_t command) {
       if (mode_configuration.little_endian == YES) {
         value = bp_reverse_integer(value, mode_configuration.numbits);
       }
-      bitbang_write_value(value & 0xFF, false);
+      user_serial_transmit_character(value & 0xFF);
     }
   }
 }

@@ -1,13 +1,19 @@
-# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
-# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
-# and ../tool_basic/NOTICE.
-# Scope: the #212 grouped ADC/SMPS lookup and capability lifecycle fixture adaptations only.
-# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
-# portions retain their existing terms.
-
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
+# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../tool_basic/NOTICE.
+# Scope: the #212 grouped ADC/SMPS lookup and capability lifecycle fixture
+# adaptations only.
+# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+# portions retain their existing terms.
+#
+# Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+# Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../protocol_binary/NOTICE.
+# Scope: the #218 grouped ADC/SMPS lookup and capability lifecycle fixture adaptations only.
+# Boundary: core fa96f28d; all inherited portions retain their existing terms.
 """Production core ADC rejection policy with register/command snapshots.
 
 Tests software ordering and observable refusal, not PIC24 timing or regulation.
@@ -59,7 +65,7 @@ static struct {
  struct { unsigned AD1IE; } ie;
  struct { unsigned AD1IF; } flags;
  uint16_t chs,buf,con2,con3,pwm,period,oc1,oc2,route;
-  unsigned pullup,vpu33,vpu50,psu,aux_dir,aux_lat;
+  unsigned pullup,vpu33,vpu50,psu,aux_dir,aux_lat,aux_odc;
 } hw;
 #define AD1CON1bits hw.con1
 #define IEC0bits hw.ie
@@ -73,6 +79,7 @@ static struct {
 #define BP_AUX1_RPOUT hw.route
 #define BP_AUX1_DIR hw.aux_dir
 #define BP_AUX1_LAT hw.aux_lat
+#define BP_AUX1_ODC hw.aux_odc
 static struct { unsigned command_error,high_impedance; } mode_configuration;
 static struct { unsigned bus_mode; } bus_pirate_configuration;
 static struct { uint16_t voltage_out,voltage_reading;uint8_t pwm_duty_cycle; } smps_state;

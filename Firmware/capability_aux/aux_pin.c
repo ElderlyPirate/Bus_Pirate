@@ -34,6 +34,14 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ *
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #218. The notice above applies to inherited CC0 material.
+ * Only original #218 additions are licensed under Apache-2.0; earlier
+ * CC0 grants remain. Inherited core/third-party portions are not relicensed.
+ * See ../../LICENSES/Apache-2.0.txt and ../protocol_binary/NOTICE.
  */
 
 /**
@@ -305,6 +313,7 @@ void bp_pwm_setup(void) {
   uint16_t pwm_frequency;
   uint16_t pwm_divisor;
   uint16_t pwm_duty;
+  uint16_t argument;
   bool valid_arguments;
 
   if (!bp_adc_check_foreground()) {
@@ -343,6 +352,12 @@ void bp_pwm_setup(void) {
   OC5CON = 0x0000;
 #endif /* BUSPIRATEV4 */
 
+  /* Look ahead without consuming the command; trailing spaces are not operands. */
+  argument = (cmdstart + 1) & CMDLENMSK;
+  while (cmdbuf[argument] == ' ') {
+    argument = (argument + 1) & CMDLENMSK;
+  }
+
   /* Stop PWM mode if it is engaged. */
   if (state.mode == AUX_MODE_PWM) {
     /* Detach AUX pin from output source. */
@@ -350,7 +365,7 @@ void bp_pwm_setup(void) {
     BPMSG1028;
     state.mode = AUX_MODE_IO;
 
-    if (cmdbuf[((cmdstart + 1) & CMDLENMSK)] == 0x00) {
+    if (cmdbuf[argument] == 0x00) {
       /* No arguments, quit. */
       return;
     }
@@ -358,10 +373,8 @@ void bp_pwm_setup(void) {
 
   /* Get parameters. */
   cmdstart = (cmdstart + 1) & CMDLENMSK;
-  consumewhitechars();
-  pwm_frequency = getint();
-  consumewhitechars();
-  pwm_duty = getint();
+  pwm_frequency = getint_with_spaces();
+  pwm_duty = getint_with_spaces();
 
   valid_arguments = !mode_configuration.command_error &&
                     ((pwm_frequency > 0) && (pwm_frequency <= 4000) &&
@@ -1173,6 +1186,7 @@ void bp_aux_pin_set_change_notification(const bool state) {
 void bp_servo_setup(void) {
   uint16_t period;
   uint16_t duty_cycle;
+  uint16_t argument;
   bool keep_asking;
   int16_t position;
 
@@ -1215,8 +1229,11 @@ void bp_servo_setup(void) {
   OC5CON = 0x0000;
 #endif /* BUSPIRATEV4 */
 
-  if ((state.mode == AUX_MODE_PWM) &&
-      (cmdbuf[((cmdstart + 1) & CMDLENMSK)] == 0x00)) {
+  argument = (cmdstart + 1) & CMDLENMSK;
+  while (cmdbuf[argument] == ' ') {
+    argument = (argument + 1) & CMDLENMSK;
+  }
+  if ((state.mode == AUX_MODE_PWM) && (cmdbuf[argument] == 0x00)) {
     AUXPIN_RPOUT = 0;
     BPMSG1028;
     state.mode = AUX_MODE_IO;
@@ -1226,8 +1243,7 @@ void bp_servo_setup(void) {
   keep_asking = false;
 
   cmdstart = (cmdstart + 1) & CMDLENMSK;
-  consumewhitechars();
-  position = getint();
+  position = getint_with_spaces();
   if ((mode_configuration.command_error == YES) || (position < 0) ||
       (position > 180)) {
     mode_configuration.command_error = NO;

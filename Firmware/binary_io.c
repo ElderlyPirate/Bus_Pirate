@@ -16,6 +16,15 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+ * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_i2c/NOTICE.
+ * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits only, not inherited binary I/O.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
@@ -42,7 +51,7 @@
 #endif /* BP_ENABLE_SPI_SUPPORT */
 
 #ifdef BP_ENABLE_I2C_SUPPORT
-#include "i2c.h"
+#include "protocol_i2c/i2c.h"
 #endif /* BP_ENABLE_I2C_SUPPORT */
 
 #ifdef BP_ENABLE_UART_SUPPORT

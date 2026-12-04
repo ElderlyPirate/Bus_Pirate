@@ -9,6 +9,16 @@
   Existing CC0 grants remain.
 -->
 
+<!--
+Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+Original #202 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
+and ../../protocol_i2c/NOTICE.
+Scope: the #202 I2C source grouping and include-path integration only, to the
+extent copyrightable.
+Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+portions retain their existing terms.
+-->
+
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"
@@ -33,7 +43,7 @@
       <itemPath>../core_usb/usb_stack_globals.h</itemPath>
       <itemPath>../core_usb/prj_usb_config.h</itemPath>
       <itemPath>../core_eeprom/onboard_eeprom.h</itemPath>
-      <itemPath>../i2c.h</itemPath>
+      <itemPath>../protocol_i2c/i2c.h</itemPath>
       <itemPath>../configuration.h</itemPath>
       <itemPath>../hd44780.h</itemPath>
       <itemPath>../spi.h</itemPath>
@@ -98,7 +108,7 @@
       <itemPath>../sump.c</itemPath>
       <itemPath>../core_usb/usb_stack.c</itemPath>
       <itemPath>../core_eeprom/onboard_eeprom.c</itemPath>
-      <itemPath>../i2c.c</itemPath>
+      <itemPath>../protocol_i2c/i2c.c</itemPath>
       <itemPath>../hd44780.c</itemPath>
       <itemPath>../spi.c</itemPath>
       <itemPath>../uart.c</itemPath>

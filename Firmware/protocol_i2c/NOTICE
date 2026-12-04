@@ -1,0 +1,100 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate I2C failure handling (#202)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original copyrightable #202 contributions are licensed under the Apache
+License, Version 2.0. The complete text is the core-provided
+LICENSES/Apache-2.0.txt; this component notice does not duplicate it.
+This grant covers only the original I2C changes identified below and by the
+scoped notices in the files. It does not relicense inherited core,
+other-family, vendor or third-party material, claim ownership of standard
+register/API sequences, or withdraw earlier grants. Earlier CC0 releases
+retain those rights.
+
+An inherited source file's expression "CC0-1.0 AND Apache-2.0" identifies
+inherited CC0 portions and original Apache-2.0 additions, not an exclusive
+replacement license or permission to treat every portion as independently
+dual-licensed. Other integration files carry contribution-only notices rather
+than a new whole-file license expression. Their pre-existing terms remain.
+The protocol_i2c/i2c.c and i2c.h files are moved inherited CC0 sources with
+original #202 changes; the move alone is not an Apache relicensing.
+
+The new original test harnesses carry Apache-2.0 SPDX headers. Production
+code they import, extract or compile retains its own terms; a test script's
+notice does not relicense generated fixtures or firmware images.
+
+PROVENANCE BOUNDARY
+
+The comparison point for #202 ownership is core
+5c1c42642be7b06d651f4cb26c485033dac284f7, which includes the #209 core
+notices and portable test platform. The original family work was developed
+against the earlier core base fa96f28d7d225612e752ab45e627dfdf2e6edcde; the
+rebase does not change the contribution boundary.
+
+Original #202 work:
+
+* protocol_i2c/i2c.c and i2c.h: software clock stretching and bounded
+  high-phase waits; hardware master-sequence polling and fault recovery;
+  binary START/STOP/ACK/NACK status replies; combined-transfer refusal and
+  deferred-read handling; scanner/sniffer state handling; and the associated
+  comments and documentation. The inherited I2C implementation and its CC0
+  notice remain.
+* protocol_i2c/README.md: original #202 timing, recovery and pull-up notes.
+* tests/test_i2c_binary_aux.py and scripts/test_i2ceepromwin.py: original
+  native host/tool harnesses.
+* scripts/I2CEEPROMWIN.c: original #202 write-retry bounding, read-length and
+  byte validation, serial timeout handling and host-framing fixes. The tool's
+  inherited WTF notice and author credit remain in the file.
+* binary_io.c and core_system/core.c: #202 dispatch/include integration only,
+  not the inherited binary or core implementations.
+* busPirate.X/nbproject/configurations.xml: #202 grouped source/header paths
+  and include integration only, to the extent copyrightable.
+
+PER-COMPONENT TERMS AND EXCLUSIONS
+
+Upstream Dangerous Prototypes/Bus Pirate code carrying a CC0 dedication retains
+CC0. Moving, fixing or building it does not erase its provenance or notices.
+Other pre-existing core/other-family code and tests keep their existing terms;
+this family decision supplies no missing license for an unnoted portion.
+
+V4 USB/CDC files retain the Creative Commons Attribution 3.0 Unported notices
+and JTR credits in core_usb/. CC BY is not CC BY-SA. This grant does not change
+that stack, its descriptors, or the attribution required for its distribution.
+
+LUFA and LUFA-derived material, where separately distributed, retain their
+actual MIT-style notices and Dean Camera credits, including permission,
+disclaimer and supporting-documentation/non-endorsement conditions. LUFA is
+not the Bus Pirate V4 USB stack. No external qualification-peer/LUFA source is
+included or relicensed by this #202 notice.
+
+Microchip device headers/linker scripts retain their BSD-style redistribution
+conditions and disclaimers. The installed XC16 agreement and the individual
+startup/C/math runtime notices also govern linked objects, including applicable
+Microchip/Painter device-use restrictions and open-source exceptions. This
+grant is not a vendor-runtime redistribution clearance or a linking exception.
+
+The V3 ds30 bootloader retains its GPL notice and GPLv3 COPYING.txt; the
+STK500 alternate firmware retains its GPL notices/GPLv2 text. V4 bootloader
+components, separate tools, hardware and documentation retain their own terms.
+No bootloader, vendor file or separate workstream is relicensed here.
+
+Existing provenance warnings, including Maxim-derived 1-Wire search and the
+Xilinx/XAPP058 JTAG code's stated licensing uncertainty, remain unresolved by
+this Apache grant. A distributor must check the actual linked/copied material.
+
+The combined firmware is NOT uniformly Apache-2.0. This source-level notice
+does not certify every binary redistribution right or hardware qualification.
+Lab evidence, images, tool binaries, build outputs and untracked Makefiles are
+not covered by the new test-script headers or included in this license update.
+
+INTEGRATION WITH THE CORE NOTICE
+
+The core commit 5c1c426 supplies the root NOTICE, LICENSE paragraph and
+LICENSES/Apache-2.0.txt. Those core-level terms remain in force and are not
+replaced or duplicated by this component notice. A combined distribution must
+retain the core NOTICE and this #202 notice together, and the combined
+firmware is not claimed to be uniformly Apache-2.0.

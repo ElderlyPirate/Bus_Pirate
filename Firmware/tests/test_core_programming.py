@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Compile the complete programming resource module with deterministic MMIO.
 
 Tests resource/safe-state ordering and DISI budget logic, not pad voltages or
@@ -10,7 +13,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 FW = ROOT / "Firmware"
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 BASE = r'''
 #ifndef TEST_BASE_H

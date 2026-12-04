@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Full production CDC + resource module + actual USB lifecycle/control paths.
 
 Fake BDs model host ACK/backpressure and EP0 completion, not the physical SIE.

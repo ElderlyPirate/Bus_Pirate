@@ -1,3 +1,12 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 message additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Generated catalog. Inherited message content retains CC0; original new
+ * #209 additions are Apache-2.0. See LICENSES/Apache-2.0.txt and NOTICE at
+ * the repository root. Existing CC0 grants remain.
+ */
+
 #ifndef BP_MESSAGES_V3_H
 #define BP_MESSAGES_V3_H
 

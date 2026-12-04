@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Terminal raw-BRG policy and real confirmation/rollback control flow.
 
 Host serial/timer mocks verify logic, not a physical V3 UART baud transition.
@@ -12,7 +15,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 PREFIX = r'''
 #include <assert.h>

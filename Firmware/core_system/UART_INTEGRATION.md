@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Fixed-clock UART integration contract
 
 This is the core API handoff, not a UART personality or target programmer.

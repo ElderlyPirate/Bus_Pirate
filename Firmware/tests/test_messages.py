@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Native tests of the actual packed-message reader on both address models.
 
 Only PIC24 table reads and serial output are mocked. Test artifacts stay in

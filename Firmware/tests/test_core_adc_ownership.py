@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Production core ADC rejection policy with register/command snapshots.
 
 Tests software ordering and observable refusal, not PIC24 timing or regulation.
@@ -12,7 +15,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 PREFIX = r'''
 #include <assert.h>

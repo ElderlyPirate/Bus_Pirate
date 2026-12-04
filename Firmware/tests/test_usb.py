@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Host-compile production USB functions with fake BDs; not an SIE simulator.
 
 python Firmware/tests/test_usb.py [--revision ebefa34]
@@ -8,6 +11,8 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+
+from test_platform import TEMP
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -461,7 +466,7 @@ int main(void) {
 
 
 def compile_run(prefix, body, tests, name):
-    tmpbase = Path(tempfile.gettempdir()) / "opencode"
+    tmpbase = TEMP
     tmpbase.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="bp-usb-", dir=tmpbase) as tmp:
         c = Path(tmp) / (name + ".c")

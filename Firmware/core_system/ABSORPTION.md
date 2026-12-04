@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Option A - accepted core content inventory
 
 Owner direction, 2026-11-04: the core starter carries the accepted core

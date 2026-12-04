@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Core system - core starter Part 2
 
 Owns board/console initialization, shared mode state and dispatch, terminal

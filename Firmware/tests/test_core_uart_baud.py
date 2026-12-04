@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Full production baud module vs independent exhaustive rational oracles.
 
 No PIC registers, floating point or loopback assumptions. Covers the complete
@@ -9,7 +12,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 TEST = r'''
 #include <assert.h>

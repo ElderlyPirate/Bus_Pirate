@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Core DIO dispatch/park tests, not DIO-family or electrical tests.
 
 MinGW PE weak static initializers do not model XC16 ELF weak linkage. Compile
@@ -13,7 +16,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 BASE = r'''
 #ifndef FIXTURE_BASE_H

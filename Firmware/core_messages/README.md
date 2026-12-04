@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Core messages - core starter Part 4
 
 Owns `messages.c/h`, `messages_v3.h/s` and `messages_v4.h/s`: the per-board

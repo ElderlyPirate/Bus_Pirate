@@ -11,6 +11,16 @@ or send a letter to
         USA.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited CC BY 3.0 notice above
+ * applies to the pre-existing USB stack material. Original new contributions
+ * are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../../NOTICE. The inherited grant is not replaced or withdrawn.
+ */
+
 #ifndef __USB_STACK_H__
 #define __USB_STACK_H__
 #include <stdint.h>

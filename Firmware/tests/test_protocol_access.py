@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Native checks for the live protocol descriptor accessors (no board I/O)."""
 from pathlib import Path
 import re

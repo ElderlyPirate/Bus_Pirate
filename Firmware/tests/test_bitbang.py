@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Native production-source/MMIO contracts, not a PIC24 simulator.
 
 python Firmware/tests/test_bitbang.py [--revision 237d175] [--case name]
@@ -7,6 +10,8 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+
+from test_platform import TEMP
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -149,7 +154,7 @@ def main():
     src=re.sub(r'^#include[^\n]*','',src,flags=re.M)
     for name,body in CASES.items():
         if args.case and args.case!=name: continue
-        with tempfile.TemporaryDirectory(prefix='bp-bitbang-',dir=Path.home()/'AppData/Local/Temp/opencode') as tmp:
+        with tempfile.TemporaryDirectory(prefix='bp-bitbang-',dir=TEMP) as tmp:
             path=Path(tmp)/'test.c';exe=Path(tmp)/'test.exe'
             path.write_text(PREFIX+header+'\n'+src+'\n'+body,encoding='utf-8')
             subprocess.run(['gcc','-std=c99','-O1','-Wall','-Werror',str(path),'-o',str(exe)],check=True)

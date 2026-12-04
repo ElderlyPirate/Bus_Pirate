@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Exhaustive output and parser checks against the available production APIs.
 
 Supports the generic formatter, the #237 prerequisite, and the shared

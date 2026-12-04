@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Core bitbang - core starter Part 3
 
 Shared software GPIO bus engine: `bitbang.c/h`. Protocol engines, SPI and the

@@ -19,6 +19,17 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 modifications)
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Only the original #209 changes are new contributions under Apache-2.0.
+ * The inherited notice above, including its warning that some material may
+ * have different terms, is retained. This notice does not relicense the
+ * inherited portions.
+ * See ../NOTICE for the core contribution split.
+ */
+
 /**
  * @file 1wire.c
  *

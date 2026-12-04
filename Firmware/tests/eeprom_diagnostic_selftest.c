@@ -1,3 +1,11 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Licensed under the Apache License, Version 2.0. See
+ * ../../LICENSES/Apache-2.0.txt and ../../NOTICE for terms and provenance.
+ */
+
 /* Test-image replacement for the board selftest, never a production source.
  * Exercises the real EEPROM API without driving the attached external rig. */
 #include "base.h"

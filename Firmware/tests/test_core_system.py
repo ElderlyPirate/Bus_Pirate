@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Compile actual core functions with deterministic I/O mocks; no PIC/SIE model.
 
 python Firmware/tests/test_core_system.py [--case name] [--revision commit]
@@ -7,6 +10,8 @@ import argparse
 import re
 import subprocess
 import tempfile
+
+from test_platform import TEMP
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -417,7 +422,7 @@ def run_case(name, revision):
         body = re.sub(r"^int getint", "static int getint", body, flags=re.M)
     if "getnumber" in names:
         body = re.sub(r"^int getnumber", "static int getnumber", body, flags=re.M)
-    tmpbase = Path(tempfile.gettempdir()) / "opencode"
+    tmpbase = TEMP
     tmpbase.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="core-test-", dir=tmpbase) as tmp:
         c=Path(tmp)/"test.c"; exe=c.with_suffix(".exe")

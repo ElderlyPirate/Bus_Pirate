@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+# SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+#
+# Modified for the #209 core foundation. Inherited portions retain CC0;
+# original new contributions are Apache-2.0. See ../../LICENSES/Apache-2.0.txt
+# and ../../NOTICE. Existing CC0 grants remain.
 
 import argparse
 import csv
@@ -122,7 +128,30 @@ parser.add_argument('guard', metavar='GUARD', type=str,
 args = parser.parse_args()
 lines = get_messages(args.source)
 
+# The generated catalogs mix inherited message content (CC0) with original
+# #209 additions. Keep the scoped notice in the artifacts so regenerating them
+# does not silently drop the provenance statement.
+ASSEMBLY_NOTICE = (
+    '\t; SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 message additions)\n'
+    '\t; SPDX-License-Identifier: CC0-1.0 AND Apache-2.0\n'
+    '\t;\n'
+    '\t; Generated catalog. Inherited message content retains CC0; original new\n'
+    '\t; #209 additions are Apache-2.0. See LICENSES/Apache-2.0.txt and NOTICE at\n'
+    '\t; the repository root. Existing CC0 grants remain.\n\n'
+)
+HEADER_NOTICE = (
+    '/*\n'
+    ' * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 message additions)\n'
+    ' * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0\n'
+    ' *\n'
+    ' * Generated catalog. Inherited message content retains CC0; original new\n'
+    ' * #209 additions are Apache-2.0. See LICENSES/Apache-2.0.txt and NOTICE at\n'
+    ' * the repository root. Existing CC0 grants remain.\n'
+    ' */\n\n'
+)
+
 with open(args.outbase + '.s', 'w', encoding='utf-8', newline='\n') as assembly_output:
+    assembly_output.write(ASSEMBLY_NOTICE)
     for row_index, row in enumerate(sorted(lines)):
         assembly_output.write('\t; %s\n' % row[0])
         assembly_output.write('\t.section .text.%s, code\n' % row[0])
@@ -147,6 +176,7 @@ BUFFER_WRITE_CALL = 'bp_message_write_buffer'
 LINE_WRITE_CALL = 'bp_message_write_line'
 
 with open(args.outbase + '.h', 'w', encoding='utf-8', newline='\n') as header_output:
+    header_output.write(HEADER_NOTICE)
     header_output.write('#ifndef BP_MESSAGES_%s_H\n' % args.guard.upper())
     header_output.write('#define BP_MESSAGES_%s_H\n\n' % args.guard.upper())
 

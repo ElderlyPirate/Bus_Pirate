@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Production Timer1 snapshot with rollover/ISR injection at every read boundary."""
 import argparse
 from pathlib import Path
@@ -7,7 +10,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 PREFIX = r'''
 #include <assert.h>
 #include <stdbool.h>

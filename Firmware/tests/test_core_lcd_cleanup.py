@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Core LCD cleanup dispatch/park checks, not LCD-family or electrical tests.
 
 As with the DIO fixture, normalize weak linkage for MinGW PE. Actual weak vs
@@ -12,7 +15,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 BASE = r'''
 #ifndef FIXTURE_BASE_H

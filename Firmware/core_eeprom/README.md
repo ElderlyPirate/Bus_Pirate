@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #209 core documentation; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE
+for terms and provenance.
+-->
+
 # Core EEPROM - core starter Part 5
 
 Owns `onboard_eeprom.c/h`, the BPv4 internal-bus 24xx64 storage and its

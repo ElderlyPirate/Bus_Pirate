@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Production EEPROM driver with deterministic register/device fixtures, not a PIC simulator."""
 import argparse
 from pathlib import Path
@@ -7,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[2]
-TEMP=Path.home()/'AppData/Local/Temp/opencode'
+from test_platform import TEMP
 
 
 def source(name,revision=None):

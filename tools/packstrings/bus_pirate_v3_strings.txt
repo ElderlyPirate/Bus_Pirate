@@ -1,3 +1,10 @@
+// SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+// SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+//
+// Modified for the #209 core foundation. Inherited message content retains
+// CC0; original new contributions are Apache-2.0. See
+// ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0 grants remain.
+
 // Strings file for Bus Pirate v3 firmware.
 
 // The format for this file is fairly simple:

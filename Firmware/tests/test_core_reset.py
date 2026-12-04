@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Hardware-free checks of the production reset and SMPS stop bodies.
 
 Register fixtures verify state/order, not PIC24 timing or electrical HiZ.
@@ -11,7 +14,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 
 def source(path, revision):

@@ -16,13 +16,13 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #232 SUMP additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Modified for the #209 core foundation. The inherited notice above applies
- * to the pre-existing material. Original new contributions are licensed under
- * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
- * grants remain.
+ * Modified for the #209 core foundation and #232 enhanced logic analyzer. The
+ * inherited notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
  */
 
 #include <stdbool.h>

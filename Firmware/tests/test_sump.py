@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Exercise production SUMP C with PIC-width integers and deterministic I/O.
 
 The assembly samplers alone are replaced by bounds-checked sample sources.

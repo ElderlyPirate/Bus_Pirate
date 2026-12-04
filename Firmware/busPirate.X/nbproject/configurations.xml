@@ -14,6 +14,7 @@ Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
 Original #202 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_i2c/NOTICE.
 Original #204 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
@@ -22,19 +23,23 @@ Original #212 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../tool_basic/NOTICE.
 Original #218 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_binary/NOTICE.
+Original #226 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
+and ../../protocol_wire/NOTICE.
 Scope: the #202 I2C and #204 SPI source grouping and include-path integration,
 the #212 grouped source/header paths and BASIC/capability include integration,
-and the #218 grouped paths and LCD include-directory integration, only, to the
+the #218 grouped paths and LCD include-directory integration, and the #226 wire
+source grouping and include-path integration, only, to the
 extent copyrightable.
 Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
 portions retain their existing terms.
 -->
+
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <itemPath>../1wire.h</itemPath>
+      <itemPath>../protocol_wire/1wire.h</itemPath>
       <itemPath>../core_system/base.h</itemPath>
       <itemPath>../tool_basic/basic.h</itemPath>
       <itemPath>../core_bitbang/bitbang.h</itemPath>
@@ -46,8 +51,8 @@ portions retain their existing terms.
       <itemPath>../pc_at_keyboard.h</itemPath>
       <itemPath>../pic.h</itemPath>
       <itemPath>../core_usb/picusb.h</itemPath>
-      <itemPath>../raw2wire.h</itemPath>
-      <itemPath>../raw3wire.h</itemPath>
+      <itemPath>../protocol_wire/raw2wire.h</itemPath>
+      <itemPath>../protocol_wire/raw3wire.h</itemPath>
       <itemPath>../capability_selftest/selftest.h</itemPath>
       <itemPath>../sump.h</itemPath>
       <itemPath>../core_usb/usb_stack.h</itemPath>
@@ -72,7 +77,7 @@ portions retain their existing terms.
       <itemPath>../core_system/uart_baud.h</itemPath>
       <itemPath>../uart2.h</itemPath>
       <itemPath>../capability_aux/aux_pin.h</itemPath>
-      <itemPath>../raw_common.h</itemPath>
+      <itemPath>../protocol_wire/raw_common.h</itemPath>
       <itemPath>../types.h</itemPath>
       <itemPath>../hardware.h</itemPath>
       <itemPath>../hardwarev4.h</itemPath>
@@ -99,7 +104,7 @@ portions retain their existing terms.
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>../1wire.c</itemPath>
+      <itemPath>../protocol_wire/1wire.c</itemPath>
       <itemPath>../core_system/base.c</itemPath>
       <itemPath>../tool_basic/basic.c</itemPath>
       <itemPath>../core_bitbang/bitbang.c</itemPath>
@@ -113,8 +118,8 @@ portions retain their existing terms.
       <itemPath>../core_system/main.c</itemPath>
       <itemPath>../pc_at_keyboard.c</itemPath>
       <itemPath>../pic.c</itemPath>
-      <itemPath>../raw2wire.c</itemPath>
-      <itemPath>../raw3wire.c</itemPath>
+      <itemPath>../protocol_wire/raw2wire.c</itemPath>
+      <itemPath>../protocol_wire/raw3wire.c</itemPath>
       <itemPath>../capability_selftest/selftest.c</itemPath>
       <itemPath>../capability_smps/smps.c</itemPath>
       <itemPath>../sump.c</itemPath>

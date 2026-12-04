@@ -18,12 +18,15 @@
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
  * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_i2c/NOTICE.
  * Original #204 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_spi/NOTICE.
- * Scope: the #202 I2C and #204 SPI mode dispatch integration only, not
- * inherited core code.
+ * Original #226 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_wire/NOTICE.
+ * Scope: the #202 I2C, #204 SPI and #226 1-Wire/raw-wire mode dispatch
+ * integration only, not inherited core code.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -45,7 +48,7 @@
 #include "bitbang.h"
 
 #ifdef BP_ENABLE_1WIRE_SUPPORT
-#include "1wire.h"
+#include "protocol_wire/1wire.h"
 #endif /* BP_ENABLE_1WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_UART_SUPPORT
@@ -65,11 +68,11 @@
 #endif /* BP_ENABLE_JTAG_SUPPORT */
 
 #ifdef BP_ENABLE_RAW_2WIRE_SUPPORT
-#include "raw2wire.h"
+#include "protocol_wire/raw2wire.h"
 #endif /* BP_ENABLE_RAW_2WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_RAW_3WIRE_SUPPORT
-#include "raw3wire.h"
+#include "protocol_wire/raw3wire.h"
 #endif /* BP_ENABLE_RAW_3WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_PC_AT_KEYBOARD_SUPPORT
@@ -89,7 +92,7 @@
 #endif /* BP_ENABLE_DIO_SUPPORT */
 
 #if defined(BP_ENABLE_RAW_2WIRE_SUPPORT) || defined(BP_ENABLE_RAW_3WIRE_SUPPORT)
-#include "raw_common.h"
+#include "protocol_wire/raw_common.h"
 #endif /* BP_ENABLE_RAW_2WIRE_SUPPORT || BP_ENABLE_RAW_3WIRE_SUPPORT */
 
 /**

@@ -15,6 +15,14 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
+ * Original #226 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and NOTICE.
+ * Scope: the #226 raw 3-wire interface declarations only; inherited code remains CC0.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #ifndef BP_RAW3WIRE_H
 #define BP_RAW3WIRE_H
 

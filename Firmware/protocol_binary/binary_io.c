@@ -20,6 +20,7 @@
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
  *
  * Original #202 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * ../protocol_i2c/NOTICE.
@@ -29,11 +30,13 @@
  * notice above applies to the pre-existing material. See
  * ../../LICENSES/Apache-2.0.txt and ../tool_basic/NOTICE. Earlier CC0 grants
  * remain; inherited core/third-party portions are not relicensed.
+ * Original #226 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../protocol_wire/NOTICE.
  * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits,
- * the #204 SPI dispatch/CS integration, and the #212 wait-for-edge
- * implementation, latch-safe output, ADC/SMPS ownership/refusal, PWM setup and
- * three-wire bulk-reply repairs; the inherited binary layer and PIC engines
- * remain CC0.
+ * the #204 SPI dispatch/CS integration, the #212 wait-for-edge implementation,
+ * latch-safe output, ADC/SMPS ownership/refusal, PWM setup and three-wire
+ * bulk-reply repairs, and the #226 raw-wire binary dispatch integration only;
+ * the inherited binary layer and PIC engines remain CC0.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -82,7 +85,7 @@
 #endif /* BP_ENABLE_UART_SUPPORT */
 
 #ifdef BP_ENABLE_1WIRE_SUPPORT
-#include "1wire.h"
+#include "protocol_wire/1wire.h"
 #endif /* BP_ENABLE_1WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_PIC_SUPPORT
@@ -729,6 +732,10 @@ void binary_io_raw_wire_mode_handler(void) {
   io_state.pic_mode = PIC_MODE_614;
 
   bitbang_setup(2, BITBANG_SPEED_MAXIMUM);
+  /* Latch-safe idle levels (see raw3wire_setup_execute(): a PORTD bit
+     write is a read-modify-write whose read side returns the pin
+     levels, so it must not be used to preset the outputs). */
+  IOLAT &= ~(MOSI | CLK);    /* first bit gets a rising edge, MOSI idles low */
   R3WMOSI_TRIS = OUTPUT;
   R3WCLK_TRIS = OUTPUT;
   R3WMISO_TRIS = INPUT;
@@ -1128,7 +1135,7 @@ void handle_set_speed(const uint8_t command) {
 }
 
 void handle_configuration(const uint8_t command) {
-  mode_configuration.high_impedance = (command & 0b00001000) ? YES : NO;
+  mode_configuration.high_impedance = (command & 0b00001000) ? NO : YES;
   io_state.wires =
       (command & 0b00000100) ? BINARY_IO_3_WIRES : BINARY_IO_2_WIRES;
   mode_configuration.little_endian = (command & 0b00000010) ? YES : NO;

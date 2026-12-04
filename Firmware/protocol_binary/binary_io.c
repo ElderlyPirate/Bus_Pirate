@@ -16,7 +16,6 @@
  */
 
 /*
-/*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)

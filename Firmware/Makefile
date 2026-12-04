@@ -78,45 +78,56 @@ BIN2HEX := $(TOOLCHAIN)bin2hex
 # -----------------------------------------------------------------------------
 
 SOURCES := \
-	1wire.c \
-	aux_pin.c \
-	base.c \
-	basic.c \
-	binary_io.c \
-	bitbang.c \
-	core.c \
-	dio.c \
-	hd44780.c \
-	i2c.c \
-	jtag.c \
-	jtag/lenval.c \
-	jtag/micro.c \
-	jtag/ports.c \
-	main.c \
-	messages.c \
-	openocd.c \
-	pc_at_keyboard.c \
-	pic.c \
-	proc_menu.c \
-	raw2wire.c \
-	raw3wire.c \
-	selftest.c \
-	smps.c \
-	spi.c \
-	sump.c \
-	uart.c \
-	uart2.c
+	protocol_wire/1wire.c \
+	capability_aux/aux_pin.c \
+	programmer_avrisp/avrisp_isp.c \
+	programmer_avrisp/avrisp_mkii.c \
+	programmer_avrisp/avrisp_nvm_pdi.c \
+	programmer_avrisp/avrisp_nvm_tpi.c \
+	programmer_avrisp/avrisp_v2.c \
+	programmer_avrisp/avrisp_xprog.c \
+	core_system/base.c \
+	capability_adc/adc.c \
+	tool_basic/basic.c \
+	protocol_binary/binary_io.c \
+	core_bitbang/bitbang.c \
+	core_system/core.c \
+	protocol_dio/dio.c \
+	capability_hd44780/hd44780.c \
+	protocol_i2c/i2c.c \
+	protocol_jtag/jtag.c \
+	tool_xsvf/lenval.c \
+	tool_xsvf/micro.c \
+	tool_xsvf/ports.c \
+	core_system/main.c \
+	core_messages/messages.c \
+	tool_openocd/openocd.c \
+	protocol_keyboard/pc_at_keyboard.c \
+	programmer_pic/pic.c \
+	core_system/proc_menu.c \
+	core_system/programming.c \
+	core_system/uart_baud.c \
+	protocol_wire/raw2wire.c \
+	protocol_wire/raw3wire.c \
+	capability_selftest/selftest.c \
+	capability_smps/smps.c \
+	protocol_spi/spi.c \
+	protocol_sump/sump.c \
+	protocol_uart/uart.c \
+	protocol_uart/uart2.c \
+	protocol_uart/uart_personality.c \
+	protocol_uart/uart_programming.c
 
 ifeq ($(BP_VERSION),V4)
 SOURCES += \
-	dp_usb/cdc.c \
-	dp_usb/usb_stack.c \
-	onboard_eeprom.c \
-	messages_v4.s
+	core_usb/cdc.c \
+	core_usb/usb_stack.c \
+	core_eeprom/onboard_eeprom.c \
+	core_messages/messages_v4.s
 else
 SOURCES += \
-	messages_v3.s \
-	openocd_asm.s
+	core_messages/messages_v3.s \
+	tool_openocd/openocd_asm.s
 endif
 
 # Object files live in a per-target directory: the v3 and v4 builds compile
@@ -144,8 +155,15 @@ CFLAGS := \
 	-mcpu=$(MACHINE) \
 	$(OPT) \
 	-finline \
+	-ffunction-sections \
+	-fdata-sections \
 	-std=gnu99 \
-	-I. \
+	-I. -Icore_system -Icore_bitbang -Icore_messages -Icore_eeprom \
+	-Icapability_hd44780 -Itool_basic -Iprotocol_sump -Icapability_aux \
+	-Iprotocol_i2c -Iprotocol_spi -Iprotocol_uart -Iprotocol_wire \
+	-Iprotocol_jtag -Itool_openocd -Itool_xsvf -Iprogrammer_pic \
+	-Iprogrammer_avrisp -Icapability_adc -Icapability_smps \
+	-Icapability_selftest -Iprotocol_binary -Iprotocol_keyboard -Iprotocol_dio \
 	-Wall \
 	-MMD -MP \
 	-DVERSION=$(VERSION)

@@ -1,3 +1,11 @@
+# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../tool_basic/NOTICE.
+# Scope: the grouped capability_selftest source lookup only, not inherited
+# core test bodies.
+# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+# portions retain their existing terms.
+
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
@@ -96,10 +104,21 @@ def main():
     args = parser.parse_args()
 
     def source(path):
-        if args.revision:
-            return subprocess.check_output(["git", "show", args.revision + ":Firmware/" + path],
-                                           cwd=ROOT, text=True, encoding="utf-8")
-        return (ROOT / "Firmware" / path).read_text(encoding="utf-8")
+        candidates = [path]
+        if path == "selftest.c":
+            candidates.insert(0, "capability_selftest/selftest.c")
+        for candidate in candidates:
+            if args.revision:
+                try:
+                    return subprocess.check_output(
+                        ["git", "show", args.revision + ":Firmware/" + candidate],
+                        cwd=ROOT, text=True, encoding="utf-8", stderr=subprocess.DEVNULL)
+                except subprocess.CalledProcessError:
+                    continue
+            candidate_path = ROOT / "Firmware" / candidate
+            if candidate_path.is_file():
+                return candidate_path.read_text(encoding="utf-8")
+        raise FileNotFoundError(path)
 
     hardware = source("hardware.h")
     enable = hardware if "static inline void bp_enable_pullup(void)" in hardware else source("core_system/base.c")

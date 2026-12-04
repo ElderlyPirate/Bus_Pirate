@@ -19,6 +19,17 @@
  */
 
 /*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Original #212 changes are licensed under Apache-2.0; the inherited
+ * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
+ * NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
+ * are not relicensed.
+ * Scope: the #212 BASIC interpreter robustness, parsing, storage, TIME/MODE/RESTORE and control-flow changes; the inherited 2010 interpreter remains CC0.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *

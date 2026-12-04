@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #212 BASIC review notes; see ../tool_basic/NOTICE for scope.
+-->
+
 # BASIC family review
 
 Scope: `tool_basic/basic.c/.h`, plus the MODE, TIME and raw ADC call fronts.

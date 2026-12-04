@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #212 native test; production code it extracts keeps its own terms.
+
 """Production capability functions with deterministic host register mocks.
 
 Uses the existing native-function fixture convention; this is not an electrical
@@ -13,7 +17,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 
 def source(path, revision):

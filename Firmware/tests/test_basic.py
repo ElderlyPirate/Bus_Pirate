@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #212 native test; production code it extracts keeps its own terms.
+
 """Run production BASIC tokenizer/interpreter with deterministic hardware stubs.
 
 Like the core fixtures, this compiles the actual C, not a Python interpreter.
@@ -10,7 +14,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path.home() / "AppData/Local/Temp/opencode"
+from test_platform import TEMP
 
 PREFIX = r'''
 #include <assert.h>

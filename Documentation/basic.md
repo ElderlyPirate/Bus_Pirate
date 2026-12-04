@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #212 BASIC documentation; see ../Firmware/tool_basic/NOTICE for
+scope and provenance.
+-->
+
 # BASIC interpreter
 
 The Bus Pirate firmware contains a small BASIC interpreter so that a script

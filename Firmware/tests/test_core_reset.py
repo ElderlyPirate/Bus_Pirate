@@ -1,3 +1,10 @@
+# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../tool_basic/NOTICE.
+# Scope: the #212 grouped SMPS lookup/fixture adaptation only.
+# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+# portions retain their existing terms.
+
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 

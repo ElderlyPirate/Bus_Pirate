@@ -1,3 +1,7 @@
+# Copyright (c) 2026 Bus Pirate contributors (#214 changes only).
+# Original #214 ignore-rule changes only: Apache-2.0; see ../NOTICE.
+# Inherited ignore rules retain their existing terms.
+
 # CMake output
 /CMakeCache.txt
 /CMakeFiles/

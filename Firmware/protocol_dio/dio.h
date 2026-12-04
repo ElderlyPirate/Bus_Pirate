@@ -15,13 +15,13 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #242 DIO additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Modified for the #209 core foundation. The inherited notice above applies
- * to the pre-existing material. Original new contributions are licensed under
- * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
- * grants remain.
+ * Modified for the #209 core foundation and #242 DIO source grouping. The
+ * inherited notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
  */
 
 #ifndef BP_DIO_H
@@ -38,11 +38,12 @@
  */
 unsigned int dio_read(void);
 void dio_setup_prepare(void);
+void dio_cleanup(void);
 
 /**
  * Writes a value to the device.
  * 
- * The given value can be either a state or direction.  If bit #9 is set, then
+ * The given value can be either a state or direction.  If bit 7 (0x80) is set, then
  * the value will be interpreted as a state change mask, otherwise it will be
  * interpreted as a direction change mask.
  * 

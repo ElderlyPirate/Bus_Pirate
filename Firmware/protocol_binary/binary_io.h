@@ -16,7 +16,7 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212, #218 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212, #218, #242 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
  * Original #212 changes are licensed under Apache-2.0; the inherited CC0
@@ -26,8 +26,10 @@
  * Modified for #218. The notice above applies to inherited CC0 material. Only
  * original #218 additions are licensed under Apache-2.0; earlier CC0 grants
  * remain. See ../../LICENSES/Apache-2.0.txt and NOTICE.
- * Scope: the #212 wait-for-edge declarations and the #218 wait-for-edge
- * completion.
+ * Modified for the #242 DIO binary commands. Only original #242 additions are
+ * licensed under Apache-2.0; earlier CC0 grants remain.
+ * Scope: the #212 and #218 wait-for-edge declarations and the #242 DIO binary
+ * commands.
  */
 
 #ifndef BP_BINARY_IO_H
@@ -66,6 +68,16 @@
   } while (0)
 
 void enter_binary_bitbang_mode(void);
+
+/**
+ * Reads the current state of the I/O pins.
+ *
+ * The value is in the same format the pin update commands answer with:
+ * AUX0/MOSI/CLK/MISO/CS on bits 4..0.
+ *
+ * @return the current state of the pins.
+ */
+uint8_t bitbang_pin_state_get(void);
 
 /**
  * Sets the direction of the various I/O pins.

@@ -20,6 +20,7 @@
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#242 additions only).
  * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_i2c/NOTICE.
  * Original #204 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
@@ -28,8 +29,11 @@
  * protocol_wire/NOTICE.
  * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
  * protocol_jtag/NOTICE.
- * Scope: the #202 I2C, #204 SPI, #226 1-Wire/raw-wire, #227 JTAG/OpenOCD and
- * #229 UART mode dispatch integration only, not inherited core code.
+ * Original #242 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_dio/NOTICE.
+ * Scope: the #202 I2C, #204 SPI, #226 1-Wire/raw-wire, #227 JTAG/OpenOCD,
+ * #229 UART and #242 DIO mode dispatch integration only, not inherited core
+ * code.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -91,7 +95,7 @@
 #endif /* BP_ENABLE_PIC_SUPPORT */
 
 #ifdef BP_ENABLE_DIO_SUPPORT
-#include "dio.h"
+#include "protocol_dio/dio.h"
 #endif /* BP_ENABLE_DIO_SUPPORT */
 
 #if defined(BP_ENABLE_RAW_2WIRE_SUPPORT) || defined(BP_ENABLE_RAW_3WIRE_SUPPORT)

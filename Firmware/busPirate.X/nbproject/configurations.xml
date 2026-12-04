@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-<!--
   SPDX-FileCopyrightText: 2026 Bus Pirate contributors
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
   Modified for the #209 core foundation, #229 UART, #232 SUMP, #234 PIC, #235
-  keyboard and #240 AVRISP-MKII source-list changes. Inherited project
-  configuration retains its existing terms; original new changes are
+  keyboard, #240 AVRISP-MKII and #242 DIO source-list changes. Inherited
+  project configuration retains its existing terms; original new changes are
   Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE.
   Existing CC0 grants remain.
 -->
@@ -55,7 +54,7 @@ portions retain their existing terms.
       <itemPath>../capability_adc/adc.h</itemPath>
       <itemPath>../core_usb/cdc.h</itemPath>
       <itemPath>../core_usb/descriptors.h</itemPath>
-      <itemPath>../dio.h</itemPath>
+      <itemPath>../protocol_dio/dio.h</itemPath>
       <itemPath>../hardwarev3.h</itemPath>
       <itemPath>../protocol_keyboard/pc_at_keyboard.h</itemPath>
       <itemPath>../programmer_pic/pic.h</itemPath>
@@ -126,8 +125,8 @@ portions retain their existing terms.
       <itemPath>../core_bitbang/bitbang.c</itemPath>
       <itemPath>../capability_adc/adc.c</itemPath>
       <itemPath>../core_usb/cdc.c</itemPath>
-      <itemPath>../dio.c</itemPath>
-<itemPath>../protocol_jtag/jtag.c</itemPath>
+      <itemPath>../protocol_dio/dio.c</itemPath>
+      <itemPath>../protocol_jtag/jtag.c</itemPath>
       <itemPath>../tool_xsvf/lenval.c</itemPath>
       <itemPath>../tool_xsvf/micro.c</itemPath>
       <itemPath>../tool_xsvf/ports.c</itemPath>

@@ -8,8 +8,8 @@ Code, code modifications, and hardware created by Dangerous Prototypes are relea
 
 This source may also include files from other authors which have other licenses, for example GPL, or other open but restrictive licenses.
 
-Original new contributions for the V4 core foundation (#209) are licensed
-under the Apache License, Version 2.0, where identified in the files. See
-LICENSES/Apache-2.0.txt and NOTICE for the per-component split. This does not
-replace inherited notices, revoke existing CC0 grants, or license the combined
-firmware uniformly under Apache-2.0.
+Original new contributions for the V4 core foundation (#209) and the PC AT
+keyboard fixes (#235) are licensed under the Apache License, Version 2.0, where
+identified in the files. See LICENSES/Apache-2.0.txt and NOTICE for the
+per-component split. This does not replace inherited notices, revoke existing
+CC0 grants, or license the combined firmware uniformly under Apache-2.0.

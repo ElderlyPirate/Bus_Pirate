@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core changes)
+  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #235 keyboard changes)
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
-  Modified for the #209 core foundation. Inherited project configuration
-  retains its existing terms; original new source-list changes are Apache-2.0.
-  See ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE.
-  Existing CC0 grants remain.
+  Modified for the #209 core foundation and #235 keyboard source grouping.
+  Inherited project configuration retains its existing terms; original new
+  source-list changes are Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and
+  ../../../NOTICE. Existing CC0 grants remain.
 -->
 
 <configurationDescriptor version="65">

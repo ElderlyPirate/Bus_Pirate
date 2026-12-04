@@ -49,8 +49,9 @@ Original #226 work:
 * protocol_wire/raw_common.h: shared raw-wire helper and timing changes.
 * tests/test_raw2wire_atr.py and tests/test_raw_wire_configuration.py:
   original native production-source harnesses.
-* Documentation/1-wire.md: only the added O (speed toggle) description; the
-  rest of the inherited document keeps its existing terms.
+* docs/protocol/wire/1wire/entry-and-speed.md: only the added O (speed
+  toggle) description; the rest of the inherited document keeps its existing
+  terms.
 * binary_io.c and core_system/core.c: #226 dispatch/include integration only,
   not the inherited binary or core implementations.
 * busPirate.X/nbproject/configurations.xml: #226 grouped source/header paths

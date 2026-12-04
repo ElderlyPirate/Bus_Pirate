@@ -56,8 +56,8 @@ Original #212 work:
 * protocol_binary/binary_io.c and binary_io.h: the wait-for-edge command,
   latch-safe output, ADC/SMPS ownership/refusal, PWM setup and three-wire
   bulk-reply repairs. The inherited binary layer and PIC engines remain CC0.
-* Documentation/basic.md and Documentation/bitbang.md: original BASIC
-  documentation and the added wait-for-edge section only.
+* docs/tools/basic/README.md and docs/protocol/binary/commands.md: original
+  BASIC documentation and the added wait-for-edge section only.
 * tests/BASIC-REVIEW.md, tests/test_basic.py and
   tests/test_binary_capabilities.py: original review notes and native
   harnesses.

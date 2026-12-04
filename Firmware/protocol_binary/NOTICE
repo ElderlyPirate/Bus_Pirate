@@ -97,7 +97,7 @@ Original changes within inherited integration/test files only:
   expectations only, not the inherited core settle policy or original model.
 * tests/test_core_reset.py: grouped SMPS lookup/fixture adaptation only.
 * tests/test_core_system.py: grouped capability source discovery only.
-* ../../Documentation/bitbang.md: only the added "01110000 - Wait for an
+* ../../docs/protocol/binary/commands.md: only the added "01110000 - Wait for an
   edge on the AUX pin" section; earlier/following documentation is excluded.
 
 Mechanical include-path/extraction-only changes in basic.c, dio.c,

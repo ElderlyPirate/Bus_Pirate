@@ -891,11 +891,16 @@ The binary protocol bytes follow the Bus Pirate v2.3+ binary I/O contract:
   and leave with `0xFF`; ADC uses `0x14` and returns two big-endian bytes; PWM
   setup/clear use `0x12`/`0x13`.
 - Enter raw-wire with `0x05` and require `RAW1`; configuration uses
-  `0x80 | cfg` (bit 3 high-impedance, bit 2 three-wire, bit 1 LSB-first),
+  `0x80 | cfg` (bit 3 normal 3.3 V output; clear = open drain, bit 2 three-wire,
+  bit 1 LSB-first),
   speed `0x60 | code`, CS `0x04`/`0x05`, start/stop `0x02`/`0x03`, read
   byte/bit/peek `0x06`/`0x07`/`0x08`, clock tick/low/high `0x09`/`0x0A`/`0x0B`,
   data low/high `0x0C`/`0x0D`, bulk bytes `0x10 | (count - 1)`, and bulk clock
   `0x20 | (count - 1)`.
+  Older affected ElderlyPirate firmware/host pairs inverted raw-wire bit 3;
+  update both together. `RAW1` has no polarity negotiation or configuration
+  read-back. The CLI's `--output normal` / `--output open-drain` intent and
+  defaults are unchanged; default normal 3-wire MSB-first now sends `0x8C`.
 - Enter I2C with `0x02` and require `I2C1`; configure power and pull-ups with
   `0x40 | flags` (`0x4C` for EEPROM sessions, `0x44` for the generic CLI
   default); speed uses `0x60 | code` (0-3).
@@ -939,13 +944,13 @@ Authority and source material used by this package:
 | pyserial 3.5 `serial.tools.list_ports` | Port enumeration and the external `ListPortInfo` objects narrowed by `bp/ports.py`. |
 | `git history:scripts/pyBusPirateLite/i2c-test.py`, `thermometer.py` | I2C register/word helper usage reference. |
 | `git history:scripts/pyBusPirateLite/MicroWire.py`, `shtxx.py` | Raw-wire 3-wire and 2-wire usage reference. |
-| [`tools/qt_gui/GUI/BinMode.cpp`](../../tools/qt_gui/GUI/BinMode.cpp), [`tools/qt_gui/GUI/Interface_rawtext.cpp`](../../tools/qt_gui/GUI/Interface_rawtext.cpp) | BBIO settings and Raw Text ASCII-hex behavior reference. |
-| [`Documentation/bitbang.md`](../../Documentation/bitbang.md) | Binary bitbang terminal behavior and reset. |
-| [`Documentation/i2c.md`](../../Documentation/i2c.md), [`Documentation/raw_2-wire.md`](../../Documentation/raw_2-wire.md), [`Documentation/raw_3-wire.md`](../../Documentation/raw_3-wire.md) | I2C and raw-wire terminal semantics and ACK behavior. |
-| [`Documentation/spi.md`](../../Documentation/spi.md), [`Documentation/uart.md`](../../Documentation/uart.md), [`Documentation/1-wire.md`](../../Documentation/1-wire.md) | SPI, UART, and 1-Wire terminal semantics. |
-| [`Firmware/binary_io.c`](../../Firmware/binary_io.c), [`Firmware/bitbang.c`](../../Firmware/bitbang.c), [`Firmware/i2c.c`](../../Firmware/i2c.c), [`Firmware/spi.c`](../../Firmware/spi.c), [`Firmware/uart.c`](../../Firmware/uart.c), [`Firmware/1wire.c`](../../Firmware/1wire.c) | Exact binary status bytes, framing, command maps, limits, and mode behavior used by the tests. |
-| [`Firmware/jtag.c`](../../Firmware/jtag.c), [`Firmware/jtag/ports.c`](../../Firmware/jtag/ports.c), [`Firmware/jtag/micro.c`](../../Firmware/jtag/micro.c) | XSVF player commands, chunk buffer, XSVF 5.01 command set, and result bytes. |
-| `docs/combined-sweep:docs/protocol/jtag/xsvf.md`, `docs/combined-sweep:docs/tools/xsvf/*` | Authoritative XSVF protocol, host options, native output, limits, and exit semantics used to build the replacement. These pages live on the docs branch, are not present here, and were not edited by this change. |
+| `git history:tools/qt_gui/GUI/BinMode.cpp`, `git history:tools/qt_gui/GUI/Interface_rawtext.cpp` | BBIO settings and Raw Text ASCII-hex behavior reference; removed. |
+| [`docs/core/bitbang.md`](../../docs/core/bitbang.md) | Binary bitbang terminal behavior and reset. |
+| [`docs/protocol/i2c/README.md`](../../docs/protocol/i2c/README.md), [`docs/protocol/wire/2wire/README.md`](../../docs/protocol/wire/2wire/README.md), [`docs/protocol/wire/3wire/README.md`](../../docs/protocol/wire/3wire/README.md) | I2C and raw-wire terminal semantics and ACK behavior. |
+| [`docs/protocol/spi/README.md`](../../docs/protocol/spi/README.md), [`docs/protocol/uart/README.md`](../../docs/protocol/uart/README.md), [`docs/protocol/wire/1wire/README.md`](../../docs/protocol/wire/1wire/README.md) | SPI, UART, and 1-Wire terminal semantics. |
+| [`Firmware/protocol_binary/binary_io.c`](../../Firmware/protocol_binary/binary_io.c), [`Firmware/core_bitbang/bitbang.c`](../../Firmware/core_bitbang/bitbang.c), [`Firmware/protocol_i2c/i2c.c`](../../Firmware/protocol_i2c/i2c.c), [`Firmware/protocol_spi/spi.c`](../../Firmware/protocol_spi/spi.c), [`Firmware/protocol_uart/uart.c`](../../Firmware/protocol_uart/uart.c), [`Firmware/protocol_wire/1wire.c`](../../Firmware/protocol_wire/1wire.c) | Exact binary status bytes, framing, command maps, limits, and mode behavior used by the tests. |
+| [`Firmware/protocol_jtag/jtag.c`](../../Firmware/protocol_jtag/jtag.c), [`Firmware/tool_xsvf/ports.c`](../../Firmware/tool_xsvf/ports.c), [`Firmware/tool_xsvf/micro.c`](../../Firmware/tool_xsvf/micro.c) | XSVF player commands, chunk buffer, XSVF 5.01 command set, and result bytes. |
+| [`docs/protocol/jtag/xsvf.md`](../../docs/protocol/jtag/xsvf.md), [`docs/tools/xsvf/`](../../docs/tools/xsvf/) | Authoritative XSVF protocol, host options, native output, limits, and exit semantics used to build the replacement. These pages are part of this tree. |
 | [`tests/`](tests/) | Executable contract for files, protocol sequences, XSVF chunk/result handling, and CLI exits. |
 
 ## Deviations and decisions
@@ -1197,9 +1202,8 @@ by `requires-python` and the Pyright target version, not by a 3.12 runtime run.
 
 ## Documentation impact
 
-The XSVF documentation on the `docs/combined-sweep` branch still describes the
-removed C host tools. This branch intentionally does not edit `docs/`, so the
-following updates are required when the branches are combined:
+The XSVF documentation in `docs/` was updated when the host frontend and
+documentation branches were combined. The following changes were applied:
 
 | Document | Required change |
 |---|---|
@@ -1210,16 +1214,16 @@ following updates are required when the branches are combined:
 | `docs/protocol/jtag/xsvf.md` | Point the host workflow at `bp xsvf`; the in-mode protocol, result codes, and firmware limits are unchanged. Note that `--leave` reuses the existing `0x0F` pair and `0x01` reset acknowledgement. |
 | `docs/tools/xsvf/converter.md` | Keep the external Xilinx conversion material, but remove folder paths that pointed inside the deleted C trees. |
 | `docs/tools/xsvf/player.md` | Firmware-side content remains valid; check any host-tool cross-references. |
-| Any `docs/` page that lists `scripts/pyBusPirateLite/` or its examples | Replace the host-library reference with the relevant `bp bbio`, `bp raw-wire`, `bp i2c`, `bp spi`, `bp uart`, `bp onewire`, or `bp script` section; state that the GPLv3 tree was removed. Exact page paths are on the docs branch and were not inspected on this branch; this is `Requires verification`. |
+| Any `docs/` page that lists `scripts/pyBusPirateLite/` or its examples | Replace the host-library reference with the relevant `bp bbio`, `bp raw-wire`, `bp i2c`, `bp spi`, `bp uart`, `bp onewire`, or `bp script` section; state that the GPLv3 tree was removed. |
 | Any `docs/` page that documents host port discovery or port selection | Add `bp ports` as the list-only helper; state that it prints device, VID:PID, description, and likely-device markers but never connects or chooses a port. Include the `04D8:FB00`, `04D8:FAFF`, and `0403:6001` meanings. |
 | Any `docs/` command index, installation page, or quick-start page | Add `bp ports` and the `bp xsvf --leave` terminal-return example; keep the default XSVF exit-state warning. |
 | `docs/` protocol pages that document binary host framing | Add the 21-byte binary entry sequence, the new mode command bytes, and the v9 firmware I2C `0x00` bus-control reply variance. |
 | `docs/` tooling pages that mention the old Qt Raw Text tab | Point the ASCII-hex workflow at `bp script` / `bp raw-script`; note the package accepts strict ASCII hex rather than the GUI's base-0 parser. |
 | `docs/` pages describing BBIO speed set/read | Remove or mark unsupported for the v9 firmware; speed is per-mode. |
 
-The current-branch `Documentation/jtag.md` also marks the XSVF player as a
-deprecated TODO. That note is stale for the v4 firmware player and is outside
-this package's edit scope.
+The current-branch [`docs/protocol/jtag/xsvf.md`](../../docs/protocol/jtag/xsvf.md)
+also marks the XSVF player as a deprecated TODO. That note is stale for the v4
+firmware player and is outside this package's edit scope.
 
 ## License
 

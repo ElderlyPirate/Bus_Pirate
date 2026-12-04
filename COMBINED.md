@@ -1,22 +1,25 @@
 # Combined V3/V4 firmware composition
 
 This file is the composition record for the rebuilt `flash/combined-final`
-branch. It records the exact base, family and integration inputs, the merge
-order, the license policy, the build/test state and the deliberately deferred
-documentation step.
+branch and the final documentation head of PR #215 (`docs/flashing-firmware`).
+It records the exact base, family and integration inputs, the merge order, the
+license policy, the build/test state and the image-ready documentation step.
 
 ## Status
 
-- Branch: `flash/combined-final`, rebuilt in place (no new branch, no new PR).
+- Branch: `flash/combined-final` and `docs/flashing-firmware` at the same final
+  head (no new branch, no new PR; both existing branches were updated in place).
 - Base core: `fix/cdc-volatile` at
   `5c1c42642be7b06d651f4cb26c485033dac284f7`.
 - Combined head: the commit that contains this file. Use
   `git rev-parse flash/combined-final` for the immutable hash.
-- Documentation PR #215 (`docs/combined-sweep`) is **not merged**. This
-  composition stops before the documentation unit.
+- Documentation PR #215 (`docs/flashing-firmware`) is **merged into this
+  combined head** as the last unit. Its rebuilt `docs/` tree is preserved,
+  `Documentation/` is removed, and no old combined code commit was replayed.
 - The V3 and V4 firmware images and both bootloader images were built locally
-  at this composition. **No combined image has been pushed or published**, and
-  no production/hardware qualification is claimed.
+  at this final head. **The combined image is ready**; the HEX files are local
+  build products, not committed or published binaries. No production or
+  hardware qualification is claimed.
 - No GitHub comments or PR-body updates were made by this composition.
 
 ## Merge order
@@ -38,11 +41,10 @@ documentation step.
 | 11 | #240 | `feat/avrisp-mkii` | `69210fba73bb91098e772e114e4f77c913d5b513` | `05e2f0d4` |
 | 12 | #242 | `fix/dio-readback` | `a9ab3c3fa7584ed433b6cdbf0e41f74824bb6713` | `739d593e` |
 
-### Integration branches
+### Integration branches and documentation
 
-The written integration order is #233 -> #245 -> #214 -> #215 (docs last).
-#203 and #244 are detailed units included before docs. This rebuild therefore
-merged them in the order below.
+The final composition order is **core -> family branches -> #233 -> #245 ->
+#203 -> #214 -> #244 -> #215 (docs last)**.
 
 | Order | PR | Branch / source | Source head | Combined merge commit |
 | ---: | ---: | --- | --- | --- |
@@ -51,11 +53,13 @@ merged them in the order below.
 | 15 | #203 | `origin/build/cli-makefile` (PR/remote head) | `e6ffe7c3cbe6f6c8c4edf6f95836e58c01c28d84` | `9f888631` |
 | 16 | #214 | `bootloader/bpv4-4.13` | `5714d0812b0d53accc2cb1c710a86e5f24b6d071` | `d578d9a8` |
 | 17 | #244 | `hardware/assets` | `981f465ae52fd6533d0a13aa09bba9ed71b84356` | `30920074` |
+| 18 | #215 | `docs/flashing-firmware` | `dfaad58ed290c2c8463a1886ec3a3f8572b2387f` (replay base) | final head containing this file |
 
 The local `build/cli-makefile` branch was stale at `36cc3051`; this composition
 used the PR/remote head `e6ffe7c3` as required. The merge history is linear on
 the first parent after the core reset, so the order above is the actual
-composition order.
+composition order. #215 contributes only the rebuilt `docs/` tree and the root
+`README.md`; the new combined code is retained unchanged.
 
 ## Conflict resolution summary
 
@@ -98,18 +102,28 @@ and the resulting notices.
   bootloader image tests were rebuilt from the new V3/V4 loader sources.
 - **#244:** the hardware asset reorganisation merged cleanly; no firmware
   source behavior changed.
+- **#215 docs replay:** only the documentation commits were replayed onto the
+  new combined tree. The rebuilt `docs/` tree and the new root `README.md` were
+  kept, `Documentation/` was removed, and the inherited LUFA licence copy was
+  preserved under `docs/programmers/avrisp/lufa-license.txt`. No old combined
+  code commit from the earlier docs history was replayed; the new combined
+  code, notices and build files are the #244/#214/#203/#245/#233 result.
 - **License/NOTICE:** the repeated family conflicts were consolidated into one
   root `LICENSE`/`NOTICE` plus the per-component `NOTICE` files. The full
   Apache-2.0 text exists once in `LICENSES/Apache-2.0.txt`; component notices
-  refer to it instead of duplicating it. No personal email address was added.
+  refer to it instead of duplicating it. The documentation scope is recorded in
+  `docs/NOTICE`. No personal email address was added to the code or doc
+  notices; vendor contact addresses are omitted from the preserved LUFA copy.
 
 ## Apache-2.0 per-component policy
 
 The combined tree is **not uniformly Apache-2.0**. The policy is:
 
-- Original new contributions from the #209 core and the #202, #203, #204,
-  #212, #214, #218, #226, #227, #229, #232, #234, #235, #240 and #242 families
-  are Apache-2.0 only where identified by their scoped notices.
+- Original new contributions from the #209 core, the #202, #203, #204, #212,
+  #214, #218, #226, #227, #229, #232, #234, #235, #240 and #242 families, and
+  the #215 documentation rebuild are Apache-2.0 only where identified by their
+  scoped notices. This is a per-component policy, not a claim that the combined
+  firmware or the whole repository is uniformly Apache-2.0.
 - Inherited CC0 Dangerous Prototypes material remains CC0. The V4 USB/CDC
   stack remains CC BY 3.0. The ds30 V3 bootloader remains GPL-3.0-or-later;
   the retired STK500 alternate remains in history under GPL but is not
@@ -119,39 +133,49 @@ The combined tree is **not uniformly Apache-2.0**. The policy is:
   `Firmware/protocol_i2c/NOTICE`, `Firmware/protocol_spi/NOTICE`,
   `Firmware/tool_basic/NOTICE`, `Firmware/protocol_binary/NOTICE`,
   `Firmware/protocol_wire/NOTICE`, `Firmware/protocol_jtag/NOTICE`,
-  `Firmware/NOTICE`, `Bootloaders/NOTICE` and `scripts/bp/NOTICE`. The #229,
-  #232, #234, #235, #240 and #242 scopes are in the root `NOTICE`.
-- `Documentation/avrisp-mkii-license.txt` is the inherited LUFA license copy,
+  `Firmware/NOTICE`, `Bootloaders/NOTICE`, `scripts/bp/NOTICE` and
+  `docs/NOTICE`. The #229, #232, #234, #235, #240 and #242 scopes are in the
+  root `NOTICE`.
+- `docs/programmers/avrisp/lufa-license.txt` is the inherited LUFA license copy
+  (vendor contact addresses omitted; copyright and permission terms unchanged),
   and `hardware/COPYING.TXT` covers the imported hardware design files.
 
-## Builds at this composition
+## Builds at this head
 
 Toolchain: Microchip XC16 2.10, GNU Make, Python 3.13. Builds were clean
 (`make ... clean` first) and used the #203 `Firmware/Makefile` with
 `XC16_DIR` pointing at the installed XC16 v2.10 tree.
+
+The stack figures below are the linker's **maximum dynamic memory capacity**,
+not a measured worst-case stack depth. The image has not been instrumented for
+stack high-water marks or runtime load.
 
 ### V3 (`BP_VERSION=V3`)
 
 - Result: **success**, `Firmware/bpv3.hex` produced.
 - Program memory: `0xF789` = 63,369 bytes (99% of the linker region).
 - Data memory: `0x11A0` = 4,512 bytes (55%).
-- Maximum dynamic memory (stack): `0xE5A` = 3,674 bytes.
+- Maximum dynamic memory (stack capacity): `0xE5A` = 3,674 bytes.
 - V3 is intentionally built with `-ffunction-sections -fdata-sections` so
   `--gc-sections` can discard unreferenced helpers. This is required for the
-  combined feature set; the resulting image is tight on program flash.
-- Output size: `bpv3.hex` 266,008 bytes, `bpv3.elf` 317,901 bytes.
+  combined feature set; **V3 is near its program-flash limit**, so further
+  growth needs a deliberate feature or optimization decision.
+- Output: `bpv3.hex` 266,008 bytes; the ELF and map are local build products
+  whose debug-metadata size depends on the build path.
 
 ### V4 (`BP_VERSION=V4`)
 
 - Result: **success**, `Firmware/bpv4.hex` produced.
 - Program memory: `0x1AF1F` = 110,367 bytes (44%).
 - Data memory: `0x384C` = 14,412 bytes (87%).
-- Maximum dynamic memory (stack): `0x7AC` = 1,964 bytes.
-- Output size: `bpv4.hex` 433,103 bytes, `bpv4.elf` 381,375 bytes.
+- Maximum dynamic memory (stack capacity): `0x7AC` = 1,964 bytes.
+- Output: `bpv4.hex` 433,103 bytes; the ELF and map are local build products
+  whose debug-metadata size depends on the build path.
 
 Both builds are reproducible from the source commit containing this file; the
 `bpv3`/`bpv4` objects and images are ignored build products and are not
-committed. No combined image is pushed.
+committed. The built HEX files are the image-ready V3/V4 artifacts; no image
+binary is pushed to the repository.
 
 ### Bootloaders
 
@@ -160,27 +184,32 @@ toolchain. It produced `Bootloaders/v3/build/bpv3-bootloader.hex` and
 `Bootloaders/v4/build/bpv4-bootloader.hex`; these are local build products,
 not a published release.
 
-## Native tests at this composition
+## Tests and documentation check at this head
 
 - `Firmware/tests`: **50/50 scripts passed**. This includes the core, binary,
   I2C, SPI, 1-Wire/raw-wire, JTAG/XSVF/OpenOCD, UART/HDUART, SUMP, DIO,
   BASIC, AVRISP-MKII, PIC, keyboard and message-catalog native harnesses.
+  The two AVRISP XC16 gates were run with the XC16 2.10 compiler.
 - `Bootloaders/tests`: **8/8 tests passed** after building both loader images
   (`python -m unittest discover -s Bootloaders/tests -p 'test_*.py'`).
 - `scripts/bp/tests`: **491 passed** under the project's pytest configuration
   (temporary venv with `scripts/bp/requirements-dev.txt`).
+- Documentation: **205 Markdown pages / 2,473 local links** checked across
+  `docs/`, the root README, `COMBINED.md` and the `bp` README, with **0 broken
+  targets and 0 broken anchors**. No documentation generator is configured in
+  the tree; the check is the tracked Markdown link structure itself.
 
 These are host/native and image-structure tests. They do not perform electrical
 validation, USB enumeration, target-device programming or bench qualification.
 
 ## Deferred and unresolved
 
-- **Docs #215 (`docs/combined-sweep`) is deliberately not merged.** It is the
-  next unit after this composition.
+- **The final image is built and ready** at the head containing this file:
+  V3 and V4 application images (v9.0) and both 5.0 bootloader images. The
+  images are not hardware-qualified, and no bench or electrical claim is made.
 - The V3 image is at 99% of program flash. Further V3-only growth is likely to
   require a deliberate feature/optimisation decision rather than another
   source merge.
-- The combined image is not pushed, released or hardware-qualified. The
-  remaining provenance limits (XAPP058, Maxim-derived 1-Wire search code,
+- The remaining provenance limits (XAPP058, Maxim-derived 1-Wire search code,
   vendor XC16 runtime terms, LUFA/XM64 peer) are documented in `NOTICE`.
 - No new branch, no new PR, no GitHub comment and no PR-body update was made.

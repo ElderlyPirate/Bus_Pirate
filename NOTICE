@@ -64,7 +64,7 @@ PER-COMPONENT TERMS
   MIT-style license shipped with LUFA. The copyright, permission, disclaimer
   and supporting-documentation/non-endorsement conditions must be retained
   when distributed. The full inherited text is in
-  Documentation/avrisp-mkii-license.txt. LUFA is not the Bus Pirate V4 USB
+  docs/programmers/avrisp/lufa-license.txt. LUFA is not the Bus Pirate V4 USB
   stack. The XM64 peer image and external LUFA tree are not included in this
   production source commit; the AVRISP-MKII PIC24 port source is included and
   keeps its MIT terms plus scoped Apache-2.0 notices for original additions.
@@ -107,12 +107,14 @@ single full license text in LICENSES/Apache-2.0.txt:
 * #203 command-line firmware build: Firmware/NOTICE
 * #214 V3/V4 bootloaders and host loader: Bootloaders/NOTICE
 * #245 Python host frontend: scripts/bp/NOTICE
+* #215 documentation rebuild: docs/NOTICE
 
 The #229, #232, #234, #235, #240 and #242 scopes are recorded in this root
 NOTICE below. #233 removed obsolete alternate firmware and legacy host tools;
 #244 reorganized hardware assets and imported the original design files under
 hardware/COPYING.TXT. Neither #233 nor #244 adds Apache-only production code
-to the firmware image.
+to the firmware image. #215 contributes original documentation text under the
+scoped grant in docs/NOTICE and does not change the firmware license.
 
 UART/HDUART PROVENANCE
 
@@ -177,7 +179,7 @@ additions to inherited files identified by their scoped notices.
 
 Firmware/programmer_avrisp/ is a port of LUFA's AVRISP-MKII project. The
 LUFA-derived material retains the MIT-style terms reproduced in
-Documentation/avrisp-mkii-license.txt and the vendor copyright notices in the
+docs/programmers/avrisp/lufa-license.txt and the vendor copyright notices in the
 source headers. Files containing both inherited LUFA material and original
 PIC24 port additions use "MIT AND Apache-2.0"; that expression is not an
 exclusive replacement license. Vendor contact addresses are omitted from the

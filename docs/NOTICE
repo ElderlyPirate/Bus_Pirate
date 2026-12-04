@@ -1,0 +1,43 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate v3/v4 documentation
+
+SCOPE OF THE DOCUMENTATION GRANT
+
+Original documentation text authored for the rebuilt docs/ tree is licensed
+under the Apache License, Version 2.0. The complete license is in
+LICENSES/Apache-2.0.txt. This scoped grant covers the original text in
+docs/SPEC.md, docs/TEMPLATE.md, docs/generic/, docs/protocol/, docs/tools/,
+docs/capabilities/, docs/programmers/ (except the inherited material listed
+below), docs/core/, docs/dev/ and the documentation portions of the root
+README.md.
+
+This is not a claim that the combined firmware or the whole repository is
+uniformly Apache-2.0. The firmware, bootloaders, host frontend and hardware
+files retain the per-component terms recorded in COMBINED.md, the root NOTICE
+and the component NOTICE files. Where a documentation change touches an
+inherited file, only the original added text is covered by this grant; the
+inherited document and its terms are unchanged.
+
+INHERITED MATERIAL IN docs/
+
+- docs/programmers/avrisp/lufa-license.txt preserves the inherited LUFA and
+  AVRISP-MKII MIT-style terms, including the Dean Camera and Jacob September
+  copyright notices, with vendor contact addresses omitted. Those terms are
+  not replaced or withdrawn. docs/programmers/avrisp/license.md is the
+  documentation summary.
+- docs/refcard/bp-sheetsheet-safe-GPL.txt and docs/refcard/
+  bp-sheetsheet-safe.svg carry inherited GPL terms as stated in the files and
+  are not relicensed by this notice.
+- The other docs/refcard sources and rendered files retain the terms stated in
+  their own headers or source references.
+- Hardware design material referenced from the documentation lives under
+  hardware/ and is covered by hardware/COPYING.TXT (CC BY-SA 3.0).
+- Inherited Dangerous Prototypes and Bus Pirate material remains CC0 where it
+  carries that dedication; other pre-existing files keep their own notices.
+  Documentation that describes firmware under CC0, CC BY 3.0, GPL or MIT does
+  not relicense that firmware.
+
+No personal email address is included in this notice or in the added
+documentation.

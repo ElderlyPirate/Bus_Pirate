@@ -1,6 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
+# Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+# Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../protocol_binary/NOTICE.
+# Scope: the #218 grouped lookup and expanded boundary/fault expectations only, not the core settle policy/model.
+# Boundary: core fa96f28d; all inherited portions retain their existing terms.
 """Core pull-up enable settling and the production self-test HIGH check.
 
 Deterministic delayed-rise GPIO model, not measured v3.a/v3.5 RC timing or

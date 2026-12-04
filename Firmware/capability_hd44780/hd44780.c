@@ -23,6 +23,13 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #218. The notice above applies to inherited CC0 material.
+ * Only original #218 additions are licensed under Apache-2.0; earlier
+ * CC0 grants remain. Inherited core/third-party portions are not relicensed.
+ * See ../../LICENSES/Apache-2.0.txt and ../protocol_binary/NOTICE.
  */
 
 #include "hd44780.h"

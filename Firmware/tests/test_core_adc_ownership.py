@@ -1,6 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
+# Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+# Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../protocol_binary/NOTICE.
+# Scope: the #218 grouped ADC/SMPS lookup and capability lifecycle fixture adaptations only.
+# Boundary: core fa96f28d; all inherited portions retain their existing terms.
 """Production core ADC rejection policy with register/command snapshots.
 
 Tests software ordering and observable refusal, not PIC24 timing or regulation.

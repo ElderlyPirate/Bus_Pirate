@@ -15,6 +15,16 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#218 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #218. The notice above applies to inherited CC0 material.
+ * Only original #218 additions are licensed under Apache-2.0; earlier
+ * CC0 grants remain. Inherited core/third-party portions are not relicensed.
+ * See ../../LICENSES/Apache-2.0.txt and NOTICE.
+ */
+
 #ifndef BP_BINARY_IO_H
 #define BP_BINARY_IO_H
 

@@ -23,6 +23,11 @@
  * to the pre-existing material. Original new contributions are licensed under
  * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
  * grants remain.
+ * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+ * Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+ * and protocol_binary/NOTICE.
+ * Scope: the #218 bus-LAT/CN alias additions and their comments, not inherited board/core definitions.
+ * Boundary: core fa96f28d; all inherited portions retain their existing terms.
  */
 
 #ifndef BP_HARDWAREV4_H

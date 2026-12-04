@@ -110,6 +110,14 @@ The lower 7bits of the command byte control the Bus Pirate pins and peripherals.
   
 The Bus pirate responds to each update with a byte in the same format that shows the current state of the pins.
 
+<!--
+Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+and ../Firmware/protocol_binary/NOTICE.
+Scope: only the following #218 01110000 wait-for-edge section, not preceding/following documentation.
+Boundary: core fa96f28d; all inherited portions retain their existing terms.
+-->
+
 ### 01110000 - Wait for an edge on the AUX pin (returns 2 bytes)
 
 Waits for an edge on the AUX pin - the same pin the AUX commands and the `010xxxxx` / `1xxxxxxx` commands address - or until a timeout expires. This command is available in **all binary protocol modes**: raw bitbang, SPI, I2C, UART, 1-Wire and raw-wire.

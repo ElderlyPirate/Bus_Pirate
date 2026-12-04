@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Exercise the production raw-wire bulk handler with native serial/wire mocks."""
 import argparse
 from pathlib import Path

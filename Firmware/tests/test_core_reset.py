@@ -1,6 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
+# Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+# Original #218 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../protocol_binary/NOTICE.
+# Scope: the #218 grouped SMPS source lookup and capability fixture adaptations only.
+# Boundary: core fa96f28d; all inherited portions retain their existing terms.
 """Hardware-free checks of the production reset and SMPS stop bodies.
 
 Register fixtures verify state/order, not PIC24 timing or electrical HiZ.

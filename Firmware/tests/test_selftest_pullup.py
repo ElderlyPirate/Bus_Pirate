@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Run the production self-test with the real core pull-up enable/disable bodies.
 
 GPIO/ADC/console mocks isolate delayed and stuck-low PULLUP H failures. Neither

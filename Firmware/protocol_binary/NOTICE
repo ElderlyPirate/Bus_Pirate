@@ -1,0 +1,144 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate BINARY and capabilities (#218)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original copyrightable #218 contributions are licensed under the Apache
+License, Version 2.0. The complete text is ../../LICENSES/Apache-2.0.txt.
+This grant covers only original additions identified below and by scoped
+notices in the files. It does not relicense inherited core, other-family,
+vendor or third-party material, claim ownership of standard register/API
+sequences, or withdraw earlier grants. Earlier CC0 releases retain those rights.
+
+An inherited source file's expression "CC0-1.0 AND Apache-2.0" identifies
+inherited CC0 portions and original Apache-2.0 additions, not an exclusive
+replacement license or permission to treat every portion as independently
+dual-licensed. Other integration files carry contribution-only notices rather
+than a new whole-file license expression. Their pre-existing terms remain.
+
+The four new original test harnesses carry Apache-2.0 SPDX headers. Production
+code they import, extract or compile retains its own terms; a test script's
+notice does not relicense generated fixtures or firmware images.
+
+PROVENANCE BOUNDARY
+
+The comparison point for #218 ownership is core fa96f28d7d225612e752ab45e627dfdf2e6edcde,
+which contains ed6d9555 and the earlier core settle, timer, ADC and USB work.
+The reviewed pre-notice family head is 7d891875e05c6b6f7e72ce3ddc28e74b6b06be42.
+Original inherited material was also checked against ElderlyPirate upstream
+44574ce2ea1eec4632ed2efaf06ae99ffe426fe6 and Dangerous Prototypes upstream
+2188001d0e4c572d955a987290226a698d7bbb18, allowing for historical source moves.
+Git history/diffs at these fixed points define the contribution boundary;
+presence under a new directory is not evidence of original authorship.
+
+Original #218 work in inherited CC0 files:
+
+* protocol_binary/binary_io.c and binary_io.h: wait-for-edge implementation,
+  declarations and dispatch; latch-safe output, ADC/SMPS ownership/refusal,
+  PWM setup and three-wire bulk-reply repairs. The upstream binary layer,
+  PIC engines and other existing code retain their inherited notices.
+* capability_aux/aux_pin.c and aux_pin.h: AUX state/CN helpers, fixed-point
+  PWM/servo and period-capture changes, output initialization, shared-owner
+  checks, duty encoding, whitespace/argument handling and associated comments.
+* capability_hd44780/hd44780.c and hd44780.h: cleanup/local SPI completion,
+  inline macro handling, latch-safe strobe, pin reporting and output-mode
+  initialization. The pre-existing LCD implementation remains inherited CC0.
+* capability_selftest/selftest.c: latch-safe AUX/LED writes and ADC-owner
+  refusal. The core-owned pull-up settle and original self-test are excluded.
+* capability_smps/smps.c: feedback/lifecycle, scaling, sample snapshot/reset,
+  AUX1 release/drive initialization and shared-OC5 ownership changes.
+
+The two unchanged renamed headers capability_selftest/selftest.h and
+capability_smps/smps.h retain their original CC0 notices without a new grant.
+
+IMPORTANT: capability_adc/adc.c and adc.h are newly created PATHS, not wholly
+new original implementations. The three ADC function bodies and documented
+declarations were extracted unchanged from core_system/base.c/base.h at the
+core boundary above. Their inherited CC0 notices remain; this notice does not
+claim Apache ownership of the ADC algorithm, acquisition/ownership fixes or
+core documentation. Pure relocation and trivial wrapper/include mechanics
+do not establish new copyright in those portions.
+
+New original #218 test files (all paths relative to Firmware/):
+
+* tests/test_binary_bulk_transfer.py
+* tests/test_binary_capabilities.py
+* tests/test_capability_inline_parse.py
+* tests/test_selftest_pullup.py
+
+Original changes within inherited integration/test files only:
+
+* 1wire.c, i2c.c, spi.c, uart.c: #218 include/ADC-capability integration and
+  0x70 wait-command dispatch only. No grant is asserted for those protocol
+  implementations. In particular 1wire.c's Maxim-derived search warning and
+  other inherited notices are preserved, not replaced with a blanket SPDX tag.
+* hardwarev3.h and hardwarev4.h: #218 bus-LAT/CN alias additions and their
+  comments only, not the pre-existing board definitions or core hardening.
+* core_system/base.h: the #218 ADC compatibility-prototype comment only,
+  not the inherited core API, declarations or ADC documentation.
+* busPirate.X/nbproject/configurations.xml: #218 grouped source/header paths
+  and LCD include-directory integration only, to the extent copyrightable.
+* tests/test_core_adc.py: grouped ADC source lookup only.
+* tests/test_core_adc_ownership.py: grouped ADC/SMPS lookup and capability
+  lifecycle/register fixture adaptations only.
+* tests/test_core_config_words.py: retained fixture/launch-diagnostic changes
+  only, not the inherited config-address/flash-read tests.
+* tests/test_core_pullup.py: grouped source lookup and expanded boundary/fault
+  expectations only, not the inherited core settle policy or original model.
+* tests/test_core_reset.py: grouped SMPS lookup/fixture adaptation only.
+* tests/test_core_system.py: grouped capability source discovery only.
+* ../../Documentation/bitbang.md: only the added "01110000 - Wait for an
+  edge on the AUX pin" section; earlier/following documentation is excluded.
+
+Mechanical include-path/extraction-only changes in basic.c, dio.c,
+core_system/base.c, core_system/main.c, core_system/proc_menu.c, openocd.c,
+pic.c and raw2wire.c carry no assertion of new copyright in their inherited
+bodies. Those files are intentionally not given new file-level license tags.
+
+PER-COMPONENT TERMS AND EXCLUSIONS
+
+Upstream Dangerous Prototypes/Bus Pirate code carrying a CC0 dedication retains
+CC0. Moving, fixing or building it does not erase its provenance or notices.
+Other pre-existing core/other-family code and tests keep their existing terms;
+this family decision supplies no missing license for an unnoted portion.
+
+V4 USB/CDC files retain the Creative Commons Attribution 3.0 Unported notices
+and JTR credits in core_usb/. CC BY is not CC BY-SA. This grant does not change
+that stack, its descriptors, or the attribution required for its distribution.
+
+LUFA and LUFA-derived material, where separately distributed, retain their
+actual MIT-style notices and Dean Camera credits, including permission,
+disclaimer and supporting-documentation/non-endorsement conditions. LUFA is
+not the Bus Pirate V4 USB stack. No external qualification-peer/LUFA source is
+included or relicensed by this #218 notice.
+
+Microchip device headers/linker scripts retain their BSD-style redistribution
+conditions and disclaimers. The installed XC16 agreement and the individual
+startup/C/math runtime notices also govern linked objects, including applicable
+Microchip/Painter device-use restrictions and open-source exceptions. This
+grant is not a vendor-runtime redistribution clearance or a linking exception.
+
+The V3 ds30 bootloader retains its GPL notice and GPLv3 COPYING.txt; the
+STK500 alternate firmware retains its GPL notices/GPLv2 text. V4 bootloader
+components, separate tools, hardware and documentation retain their own terms.
+No bootloader, vendor file or separate workstream is relicensed here.
+
+Existing provenance warnings, including Maxim-derived 1-Wire search and the
+Xilinx/XAPP058 JTAG code's stated licensing uncertainty, remain unresolved by
+this Apache grant. A distributor must check the actual linked/copied material.
+
+The combined firmware is NOT uniformly Apache-2.0. This source-level notice
+does not certify every binary redistribution right or hardware qualification.
+Lab evidence, images, tool binaries, build outputs and untracked Makefiles are
+not covered by the four test-script headers or included in this license commit.
+
+INTEGRATION WITH OTHER FAMILY NOTICES
+
+This component notice uses the same contribution-only policy as #229. The
+shared LICENSES/Apache-2.0.txt is byte-identical to #229's text at
+5abbfc125513cbe57bf87eaf5f3d346df495bfec. The root LICENSE/NOTICE/README and
+#229-owned files are not changed by #218; a combined distribution must retain
+the applicable notices from BOTH families, not replace one with the other.

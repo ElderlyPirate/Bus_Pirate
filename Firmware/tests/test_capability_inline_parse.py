@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Actual AUX/LCD consumers plus the core parser, with native hardware mocks."""
 import argparse
 from pathlib import Path

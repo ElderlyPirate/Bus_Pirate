@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Production capability functions with deterministic host register mocks.
 
 Uses the existing native-function fixture convention; this is not an electrical

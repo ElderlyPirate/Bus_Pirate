@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Native checks for the PIC ICSP mode (no board I/O).
 
 Compiles functions extracted from Firmware/programmer_pic/pic.c against

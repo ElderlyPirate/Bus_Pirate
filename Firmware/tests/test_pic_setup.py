@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Focused #237 setup equivalence and RA-19 missing-operand regression."""
 from pathlib import Path
 import re

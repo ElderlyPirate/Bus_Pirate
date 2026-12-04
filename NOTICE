@@ -2,6 +2,7 @@ SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 SPDX-License-Identifier: Apache-2.0
 
 Bus Pirate V4 core foundation (#209)
+and PIC ICSP programmer fixes (#234)
 Copyright (c) 2026 Bus Pirate contributors
 
 SCOPE OF THE NEW GRANT
@@ -70,6 +71,20 @@ PER-COMPONENT TERMS
   distributing separate host tools does not make every application file GPL.
   Conversely, this notice does not relicense bootloaders, host tools or their
   libraries.
+
+PIC ICSP PROGRAMMER (#234)
+
+Original new #234 contributions are licensed under the Apache License,
+Version 2.0. This covers the corrected LSB-first device-ID read, the full
+16-bit write mask, the prompt/setup behavior, the grouped programmer files,
+the new native tests and the original additions to inherited files identified
+by their scoped notices.
+
+Firmware/programmer_pic/pic.c is not a wholly new work: it began as the
+inherited CC0 Firmware/pic.c and is marked "CC0-1.0 AND Apache-2.0" for that
+reason. Firmware/programmer_pic/pic.h is an unchanged CC0 move. Moving or
+modifying a file does not remove its provenance or its inherited notice. This
+family introduces no new third-party source tree.
 
 PROVENANCE LIMITS
 

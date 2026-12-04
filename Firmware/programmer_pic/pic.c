@@ -17,6 +17,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#234 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #234 PIC ICSP fixes and source grouping. The inherited
+ * notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
+ */
+
 #include "pic.h"
 
 #ifdef BP_ENABLE_PIC_SUPPORT

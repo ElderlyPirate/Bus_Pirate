@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #214 host-tool documentation; see ../NOTICE and
+../../LICENSES/Apache-2.0.txt. Inherited pirate-loader terms remain.
+-->
+
 # pirate-loader
 
 Shared source-built host tool for the v3 ds30 and v4 CDC loaders. Supports the

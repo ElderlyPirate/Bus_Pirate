@@ -1,4 +1,12 @@
 /* PIC24F USB definitions derived from Honken/JTR, CC BY 3.0. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 register/abstraction rewrite only is an Apache-2.0
+ * contribution; the inherited Honken/JTR material retains CC BY 3.0. See
+ * ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+ */
 #ifndef PICUSB_H
 #define PICUSB_H
 #include <xc.h>

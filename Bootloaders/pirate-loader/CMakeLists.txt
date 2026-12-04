@@ -12,6 +12,10 @@
 # This program is distributed in the hope that it will be useful,
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+# Copyright (c) 2026 Bus Pirate contributors (#214 additions only).
+# Original #214 build changes only: Apache-2.0; see ../NOTICE and
+# ../../LICENSES/Apache-2.0.txt. The inherited CC0 portions retain CC0.
 
 cmake_minimum_required(VERSION 3.15)
 project(pirate-loader C)

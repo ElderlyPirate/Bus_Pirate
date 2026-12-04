@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #214 V4 bootloader documentation; see ../NOTICE and
+../../LICENSES/Apache-2.0.txt. The inherited USB/CDC stack remains CC BY 3.0.
+-->
+
 # Bus Pirate v4 USB Bootloader
 
 PIC24FJ256GB106, USB CDC `04D8:FAFF`, loader 5.0. One source set; no

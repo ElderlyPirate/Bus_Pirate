@@ -1,4 +1,12 @@
 /* ds30-compatible Bus Pirate v4 loader. GPL, as the original loader. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: GPL-3.0-or-later AND Apache-2.0
+ *
+ * Original #214 interface rewrite only is an Apache-2.0 contribution; the
+ * inherited ds30 loader remains GPL (see ../v3/COPYING.txt). See ../NOTICE
+ * and ../../LICENSES/Apache-2.0.txt.
+ */
 #ifndef BOOTLOADER_H
 #define BOOTLOADER_H
 #include <stdint.h>

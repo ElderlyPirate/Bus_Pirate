@@ -1,4 +1,10 @@
-/* Bus Pirate v3 configuration; CC0. Kept in C for current XC16 support. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Original #214 Bus Pirate v3 configuration, kept in C for current XC16
+ * support. See ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+ */
 #include <xc.h>
 #pragma config FNOSC = FRCPLL
 #pragma config OSCIOFNC = ON

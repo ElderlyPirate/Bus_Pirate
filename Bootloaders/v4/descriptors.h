@@ -1,4 +1,12 @@
 /* Derived from Honken/JTR descriptors, CC BY 3.0; see COPYING-USB.txt. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 descriptor rewrite only is an Apache-2.0 contribution; the
+ * inherited Honken/JTR descriptors retain CC BY 3.0. See ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt.
+ */
 #ifndef DESCRIPTORS_H
 #define DESCRIPTORS_H
 #include "usb_stack.h"

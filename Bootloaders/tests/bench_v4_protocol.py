@@ -1,9 +1,12 @@
-"""Opt-in v4 serial regression, not an installer. CC0.
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Opt-in v4 serial regression, not an installer.
 
 Requires a resident loader with an ERASED application entry. The optional
 --scratch-pattern step erases/writes application page 0x2400; never run it
 on an application that must be preserved. Use pirate-loader for app installs
-and the existing XM64 picprog.py for independent readback.
+and the existing XM64 picprog.py for independent readback. Original #214 bench
+harness; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
 """
 import argparse
 import datetime

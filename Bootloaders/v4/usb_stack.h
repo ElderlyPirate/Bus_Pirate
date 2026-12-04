@@ -1,4 +1,12 @@
 /* Honken/JTR-derived USB device support, CC BY 3.0. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 interface rewrite only is an Apache-2.0 contribution; the
+ * inherited Honken/JTR material retains CC BY 3.0. See ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt.
+ */
 #ifndef USB_STACK_H
 #define USB_STACK_H
 #include "picusb.h"

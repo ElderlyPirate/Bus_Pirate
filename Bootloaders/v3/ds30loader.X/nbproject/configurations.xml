@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+  SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+  Modified for the #214 V3 bootloader source layout. The inherited MPLAB X
+  project configuration retains its existing terms; original changes are
+  Apache-2.0. See ../../../NOTICE and
+  ../../../../LICENSES/Apache-2.0.txt. Existing CC0 grants remain.
+-->
+
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"

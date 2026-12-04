@@ -1,4 +1,19 @@
-/* CC0. Pure host-tool units: never open a serial port. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Original #214 host-tool units: never open a serial port. The imported
+ * pirate-loader source keeps its own inherited terms; see ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt.
+ */
+/*
+ * Expose POSIX declarations (struct timespec, clock_gettime and
+ * CLOCK_MONOTONIC) to strict -std=c99 builds. This only selects existing
+ * platform declarations and does not change loader behavior.
+ */
+#if !defined(_WIN32) && !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE 1
+#endif
 #include <assert.h>
 #define main pirate_loader_main
 #include "../pirate-loader/pirate-loader.c"

@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #214 bootloader build-output rules; see NOTICE.
+
 **/build/
 v4/baseline/
 **/dist/

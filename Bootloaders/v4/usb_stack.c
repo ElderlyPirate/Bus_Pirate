@@ -2,6 +2,15 @@
  * Polled device-only stack: EP0 control, EP1 notification, EP2 CDC bulk.
  * Hardware contracts: DS39897C 18.2, 18.3.1 and registers 18-1..18-21.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 polled USB state-machine rewrite only is an Apache-2.0
+ * contribution; the inherited Honken/JTR stack retains CC BY 3.0. See
+ * ../NOTICE and ../../LICENSES/Apache-2.0.txt. This notice does not
+ * relicense the inherited portions.
+ */
 #include <string.h>
 #include "usb_stack.h"
 #include "descriptors.h"

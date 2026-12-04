@@ -3,6 +3,11 @@
 ; Reworked for bounded framing, strict RTSP geometry and reset-safe entry.
 ; DS39881E 4.3, 5.2, 5.5, 7.2, 9.4 and 16; DS70000157G TBLRD/TBLWT,
 ; DISI, CP and BTSS/BTSC. Addresses below are PIC program addresses.
+;
+; Copyright (c) 2026 Bus Pirate contributors (#214 changes only).
+; Original #214 framing/geometry/entry changes only: Apache-2.0; see
+; ../NOTICE and ../../LICENSES/Apache-2.0.txt. The inherited ds30 loader
+; remains GPL; see COPYING.txt. This notice does not relicense it.
         .include "settings.inc"
         .global __reset, __DefaultInterrupt, loader_end
         .equ DOERASE, W1

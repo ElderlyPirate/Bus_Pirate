@@ -1,3 +1,13 @@
+/*
+ * Derived from the Honken/JTR Bus Pirate boot configuration, CC BY 3.0;
+ * see COPYING-USB.txt.
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 configuration rewrite only is an Apache-2.0 contribution;
+ * the inherited material retains CC BY 3.0. See ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt.
+ */
 #ifndef BOOT_CONFIG_H
 #define BOOT_CONFIG_H
 #define USB_VID 0x04D8u

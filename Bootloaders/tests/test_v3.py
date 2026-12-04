@@ -1,7 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
 """Execute the production v3 command path's PIC24 instructions.
 
 This deliberately small interpreter covers framing/guards/latch order, not
-silicon timing, UART hardware, NVM physics, or the reset entry path. CC0.
+silicon timing, UART hardware, NVM physics, or the reset entry path. Original
+#214 harness; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
 """
 from pathlib import Path
 import re

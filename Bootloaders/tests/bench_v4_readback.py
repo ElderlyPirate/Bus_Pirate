@@ -1,8 +1,12 @@
-"""Opt-in independent ICSP readback using the existing XM64 host API. CC0.
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Opt-in independent ICSP readback using the existing XM64 host API.
 
 Does not erase or write flash. ICSP reads reset the target. No fixture
 workaround runs by default; --release-with-linecheck explicitly requests
 the existing programmer's reset/release operation when currently needed.
+Original #214 bench harness; see ../NOTICE and
+../../LICENSES/Apache-2.0.txt.
 """
 import argparse
 import hashlib

@@ -1,4 +1,9 @@
-"""Opt-in software entry/restart regression; no ICSP or physical actions. CC0."""
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Opt-in software entry/restart regression; no ICSP or physical actions.
+
+Original #214 bench harness; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+"""
 import argparse
 import json
 from pathlib import Path

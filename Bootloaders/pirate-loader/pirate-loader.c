@@ -61,6 +61,13 @@
 
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#214 additions only).
+ * Original #214 host-tool changes only: Apache-2.0; see ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt. The inherited pirate-loader code retains
+ * its existing terms; this notice does not relicense the inherited portions.
+ */
+
 #ifdef _MSC_VER
 /* Use the ISO C stdio/string API rather than MSVC-only *_s variants. */
 #define _CRT_SECURE_NO_WARNINGS

@@ -1,4 +1,9 @@
-"""Build/run native tests; no port opens, no programmer access. CC0."""
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Build/run native tests; no port opens, no programmer access.
+
+Original #214 test runner; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+"""
 import os
 from pathlib import Path
 import shutil
@@ -15,7 +20,8 @@ class NativeTests(unittest.TestCase):
         build = ROOT / "tests" / "build"
         build.mkdir(exist_ok=True)
         exe = build / (name + (".exe" if os.name == "nt" else ""))
-        subprocess.run([cc, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+        subprocess.run([cc, "-std=c99", "-D_DEFAULT_SOURCE", "-O2",
+                        "-Wall", "-Wextra", "-Werror",
                         "-I" + str(ROOT / "tests" / "mock"),
                         str(ROOT / "tests" / (name + ".c")), "-o", str(exe)], check=True)
         return exe

@@ -1,4 +1,9 @@
-"""Check the linked Intel HEX images, not just source constants. CC0."""
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Check the linked Intel HEX images, not just source constants.
+
+Original #214 image checks; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+"""
 from pathlib import Path
 import unittest
 

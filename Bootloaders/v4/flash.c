@@ -1,4 +1,12 @@
-/* PIC24FJ256GB106 RTSP, DS39897C 5.6.1, examples 5-1 through 5-6. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Original #214 PIC24FJ256GB106 RTSP implementation, written against
+ * DS39897C 5.6.1 and examples 5-1 through 5-6. See ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt. The datasheet sequences and XC16 runtime
+ * retain their own vendor terms.
+ */
 #include <xc.h>
 #include "bootloader.h"
 

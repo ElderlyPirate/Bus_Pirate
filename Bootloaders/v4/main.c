@@ -1,4 +1,12 @@
 /* Bus Pirate project, CC0. Board entry and reset contract. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Original #214 board-entry and reset-contract changes only are an
+ * Apache-2.0 contribution; the inherited CC0 material retains CC0. See
+ * ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+ */
 #include <xc.h>
 #include <stdbool.h>
 #include <stdint.h>

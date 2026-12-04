@@ -1,4 +1,13 @@
 /* Derived from Honken/JTR CDC, CC BY 3.0; see COPYING-USB.txt. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#214 changes only)
+ * SPDX-License-Identifier: CC-BY-3.0 AND Apache-2.0
+ *
+ * Original #214 CDC rewrite only is an Apache-2.0 contribution; the
+ * inherited Honken/JTR CDC stack retains CC BY 3.0. See ../NOTICE and
+ * ../../LICENSES/Apache-2.0.txt. This notice does not relicense the
+ * inherited portions.
+ */
 #include <string.h>
 #include "usb_stack.h"
 #include "cdc.h"

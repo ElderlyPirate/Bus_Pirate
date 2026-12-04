@@ -1,4 +1,11 @@
-/* CC0. Execute the production parser/CDC/EP0 state machines natively. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Original #214 native harness: execute the production parser/CDC/EP0 state
+ * machines without hardware. The imported loader source keeps its inherited
+ * terms; see ../NOTICE and ../../LICENSES/Apache-2.0.txt.
+ */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>

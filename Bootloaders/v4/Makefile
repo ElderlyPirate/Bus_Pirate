@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #214 V4 bootloader build; see ../NOTICE and
+# ../../LICENSES/Apache-2.0.txt. The inherited USB/CDC stack remains CC BY 3.0.
+
 XC16 ?= xc16-
 CFLAGS = -mcpu=24FJ256GB106 -O1 -msmall-code -Wall -Wextra -Werror -std=gnu99
 SOURCES = bootloader.c flash.c cdc.c main.c usb_stack.c

@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #214 V3 bootloader build; see ../NOTICE and
+# ../../LICENSES/Apache-2.0.txt.
+
 XC16 ?= xc16-
 .PHONY: all clean
 all: build/bpv3-bootloader.hex

@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #214 bootloader documentation; see NOTICE and
+../LICENSES/Apache-2.0.txt. Inherited loader terms remain.
+-->
+
 # Bus Pirate Bootloaders
 
 Only two board revisions are maintained here:
@@ -16,6 +23,15 @@ Historical v4.1/v4.3 ds30 sources, v1/v2 board pin maps, self-upgraders,
 alternate applications, GUI binaries and duplicate host binaries are removed.
 They remain available in Git history. Build bootloader images from source;
 do not distribute an old HEX under a new version's name.
+
+## Licensing
+
+Original #214 bootloader contributions are Apache-2.0 where marked. The
+inherited ds30 GPL, Honken/JTR CC BY 3.0, Dangerous Prototypes CC0, Microchip
+BSD-style and XC16 vendor terms remain. The combined firmware and bootloader
+images are not uniformly Apache-2.0. See `NOTICE` and
+`../LICENSES/Apache-2.0.txt`; retained loader-specific license files are
+`v3/COPYING.txt` and `v4/COPYING-USB.txt`.
 
 ## Build And Test
 

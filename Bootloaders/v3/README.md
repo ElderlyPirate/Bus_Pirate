@@ -1,3 +1,10 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #214 V3 bootloader documentation; see ../NOTICE and
+../../LICENSES/Apache-2.0.txt. The inherited ds30 loader remains GPL.
+-->
+
 # Bus Pirate v3 ds30 Loader
 
 PIC24FJ64GA002 only; bootloader 5.0, one retained source set, UART1 RP5 RX / RP4 TX.

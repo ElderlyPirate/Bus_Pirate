@@ -1,4 +1,9 @@
-/* Native-test SFR stand-ins. This is not a hardware/USB bus simulator. */
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+ * SPDX-License-Identifier: Apache-2.0
+ * Original #214 native-test SFR stand-ins; see ../../NOTICE.
+ * This is not a hardware/USB bus simulator.
+ */
 #ifndef TEST_XC_H
 #define TEST_XC_H
 #include <stdint.h>

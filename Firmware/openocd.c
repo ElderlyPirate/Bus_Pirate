@@ -15,12 +15,19 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Provenance: #218 mechanical include/extraction integration only. No new
+ * copyright is asserted in the inherited body; the inherited CC0 notice above
+ * remains. See ../protocol_binary/NOTICE for the #218 contribution boundary.
+ */
+
 #include "openocd.h"
 
 #ifdef BP_JTAG_OPENOCD_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "capability_adc/adc.h"
+#include "protocol_binary/binary_io.h"
 #include "core.h"
 
 extern mode_configuration_t mode_configuration;

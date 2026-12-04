@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "raw3wire.h"
 
 #ifdef BP_ENABLE_RAW_3WIRE_SUPPORT
@@ -30,7 +40,6 @@
 #define R3WMISO_TRIS BP_MISO_DIR
 
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 
 /**
  * Raw 3 Wire mode chip select initial line state.
@@ -114,6 +123,14 @@ void raw3wire_setup_prepare(void) {
 
   mode_configuration.write_with_read = NO;
   mode_configuration.int16 = NO;
+
+  /*
+   * Apply the timing profile here as well: the interactive flow only runs
+   * setup_execute() on the first power-on request (`W`), so a mode that is
+   * never powered would otherwise clock with the previous mode's profile.
+   * The pins themselves are still configured by setup_execute().
+   */
+  bitbang_setup(3, mode_configuration.speed);
 }
 
 void raw3wire_setup_execute(void) {

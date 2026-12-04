@@ -15,17 +15,32 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ *
+ * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+ * Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+ * and protocol_binary/NOTICE.
+ * Scope: the #218 binary wait-command adapter and include path, not inherited UART or #229 work.
+ * Boundary: core fa96f28d; all inherited portions retain their existing terms.
+ */
+
 #include "uart.h"
 
 #ifdef BP_ENABLE_UART_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "protocol_binary/binary_io.h"
 #include "proc_menu.h"
 #include "uart2.h"
 
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 
 #define UART_COMMON_BAUD_RATES_COUNT 15
 #define UART_BAUD_RATE_CALCULATION_SAMPLES 25
@@ -135,6 +150,9 @@ void UARTsettings(void) {
   bp_write_dec_byte(uart_settings.receive_polarity);
   bpSP;
   bp_write_dec_byte(mode_configuration.high_impedance);
+  bpSP;
+  /* This standalone UART is full-duplex; match the shared seven-field header. */
+  bp_write_dec_byte(0);
   MSG_MODE_HEADER_END;
 }
 
@@ -822,6 +840,10 @@ void binUART(void) {
       break;
 #endif /* BUSPIRATEV4 */
       
+    case 0b01110000: // wait for an edge on the AUX pin
+      handle_wait_command(input_byte);
+      break;
+
     case 0b01100000:
       input_byte &= 0b00001111;
       if (input_byte > 0b1010) {

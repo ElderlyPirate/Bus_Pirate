@@ -1,8 +1,18 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 modifications)
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Only the original #209 changes are new contributions under Apache-2.0.
+ * The inherited XAPP058 material retains its existing terms and is not
+ * relicensed by this notice.
+ * See ../../NOTICE for the core contribution split.
+ */
+
 //these are the functions we need to provide for XAPP58
 #ifndef xsvf_ports_h
 #define xsvf_ports_h
 
-#include "../base.h"
+#include "base.h"
 
 #ifdef BP_ENABLE_JTAG_SUPPORT
 

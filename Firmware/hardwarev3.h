@@ -15,6 +15,22 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ *
+ * Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
+ * Original #218 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt
+ * and protocol_binary/NOTICE.
+ * Scope: the #218 bus-LAT/CN alias additions and their comments, not inherited board/core definitions.
+ * Boundary: core fa96f28d; all inherited portions retain their existing terms.
+ */
+
 #ifndef BP_HARDWAREV3_H
 #define BP_HARDWAREV3_H
 
@@ -56,9 +72,25 @@
 #define BP_MISO PORTBbits.RB7
 #define BP_CS PORTBbits.RB6
 #define BP_AUX0 PORTBbits.RB10   // moved pin5 (AUX) to RB10
+
+/*
+ * Latch aliases for driving the bus pins.  A write through the PORTx
+ * macros is a read-modify-write whose read side returns the pin levels
+ * (DS39897C 10.1), so consecutive pin writes re-latch each other with
+ * stale levels; outputs are driven through the latches instead.  Reads
+ * keep using the PORTx macros above.
+ */
+#define BP_MOSI_LAT LATBbits.LATB9
+#define BP_CLK_LAT LATBbits.LATB8
+#define BP_MISO_LAT LATBbits.LATB7
+#define BP_CS_LAT LATBbits.LATB6
+#define BP_AUX0_LAT LATBbits.LATB10
 #define BP_LEDMODE PORTAbits.RA1 // single MODE led on v2a
 #define BP_VREGEN PORTAbits.RA0  // single vreg enable pin on v2a
 #define BP_PULLUP PORTBbits.RB11 // Pull-up pin on V2a
+#define BP_VREGEN_LAT LATAbits.LATA0
+#define BP_PULLUP_LAT LATBbits.LATB11
+#define BP_LEDMODE_LAT LATAbits.LATA1
 #define BP_PGD PORTBbits.RB0     // PGD pin on programming header
 
 // these macros set the direction registers for each IO pin
@@ -82,6 +114,14 @@
 // Change notice assignment
 #define BP_MOSI_CN CNEN2bits.CN21IE
 #define BP_CLK_CN CNEN2bits.CN22IE
+
+/*
+ * Change notice assignments for the pins bp_aux_pin_read() can select. The
+ * device pin table maps RB10 to CN16 and RB6 to CN24, and RB9/RB8 to
+ * CN21/CN22 as used above.
+ */
+#define BP_AUX0_CN CNEN2bits.CN16IE
+#define BP_CS_CN CNEN2bits.CN24IE
 
 // ADC assignment
 #define BP_ADC_PROBE 12
@@ -114,7 +154,7 @@
 #define BP_AUX_RPIN 10
 #define BP_AUX_RPOUT RPOR5bits.RP10R
 #define BP_CS_RPIN 6
-#define BP_CS_RPOUT RPOR5bits.RP6R
+#define BP_CS_RPOUT RPOR3bits.RP6R
 
 // define the PPS input/output for CLK pin
 #define BP_CLK_RPIN 8

@@ -80,7 +80,6 @@ PER-COMPONENT TERMS
   Conversely, this notice does not relicense bootloaders, host tools or their
   libraries.
 
-<<<<<<< HEAD
 UART/HDUART PROVENANCE
 
 The original HDUART commit 06a703d3 records BusPirate5-firmware hwhduart (MIT)

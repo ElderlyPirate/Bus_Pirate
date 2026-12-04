@@ -4,11 +4,11 @@
 <!--
   SPDX-FileCopyrightText: 2026 Bus Pirate contributors
   SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
-  Modified for the #209 core foundation, #229 UART, #232 SUMP, #234 PIC and
-  #235 keyboard source-list changes. Inherited project configuration retains
-  its existing terms; original new changes are Apache-2.0. See
-  ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE. Existing CC0 grants
-  remain.
+  Modified for the #209 core foundation, #229 UART, #232 SUMP, #234 PIC, #235
+  keyboard and #240 AVRISP-MKII source-list changes. Inherited project
+  configuration retains its existing terms; original new changes are
+  Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and ../../../NOTICE.
+  Existing CC0 grants remain.
 -->
 
 <!--
@@ -46,6 +46,9 @@ portions retain their existing terms.
                    displayName="Header Files"
                    projectFiles="true">
       <itemPath>../protocol_wire/1wire.h</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_mkii.h</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_v2.h</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_xprog.h</itemPath>
       <itemPath>../core_system/base.h</itemPath>
       <itemPath>../tool_basic/basic.h</itemPath>
       <itemPath>../core_bitbang/bitbang.h</itemPath>
@@ -112,6 +115,12 @@ portions retain their existing terms.
                    displayName="Source Files"
                    projectFiles="true">
       <itemPath>../protocol_wire/1wire.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_isp.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_mkii.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_nvm_pdi.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_nvm_tpi.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_v2.c</itemPath>
+      <itemPath>../programmer_avrisp/avrisp_xprog.c</itemPath>
       <itemPath>../core_system/base.c</itemPath>
       <itemPath>../tool_basic/basic.c</itemPath>
       <itemPath>../core_bitbang/bitbang.c</itemPath>

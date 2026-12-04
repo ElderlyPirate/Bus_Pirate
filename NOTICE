@@ -2,8 +2,8 @@ SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 SPDX-License-Identifier: Apache-2.0
 
 Bus Pirate V4 core foundation (#209), UART/HDUART personality (#229),
-enhanced logic analyzer (#232), PIC ICSP programmer fixes (#234) and
-PC AT keyboard fixes (#235)
+enhanced logic analyzer (#232), PIC ICSP programmer fixes (#234), PC AT
+keyboard fixes (#235) and the AVRISP-MKII programmer (#240)
 Copyright (c) 2026 Bus Pirate contributors
 
 SCOPE OF THE NEW GRANTS
@@ -52,12 +52,15 @@ PER-COMPONENT TERMS
   this stack and use its descriptors. They are not a relicensing of that
   stack. CC BY is not CC BY-SA.
 
-* LUFA: the separate XM64 qualification peer uses LUFA and LUFA-derived
-  descriptors, Copyright Dean Camera, under the actual MIT-style license
-  shipped with LUFA. Its copyright, permission, disclaimer and supporting-
-  documentation/non-endorsement conditions must be retained when distributed.
-  LUFA is not the Bus Pirate V4 USB stack. The peer image and external LUFA
-  tree are not included in this PR's production source commit.
+* LUFA: the separate XM64 qualification peer and the #240 AVRISP-MKII port use
+  LUFA and LUFA-derived material, Copyright Dean Camera, under the actual
+  MIT-style license shipped with LUFA. The copyright, permission, disclaimer
+  and supporting-documentation/non-endorsement conditions must be retained
+  when distributed. The full inherited text is in
+  Documentation/avrisp-mkii-license.txt. LUFA is not the Bus Pirate V4 USB
+  stack. The XM64 peer image and external LUFA tree are not included in this
+  production source commit; the AVRISP-MKII PIC24 port source is included and
+  keeps its MIT terms plus scoped Apache-2.0 notices for original additions.
 
 * Microchip device support: the repository's PIC24 linker scripts and the
   inspected XC16 device header carry BSD-style redistribution notices.
@@ -134,6 +137,23 @@ pc_at_keyboard.h is an unchanged CC0 move. Moving or modifying a file does not
 remove its provenance or its inherited notice. This family adds no standalone
 Apache-only source file; the scoped contribution notice is the Apache grant.
 No third-party source tree is introduced.
+
+AVRISP-MKII PROGRAMMER (#240)
+
+Original new #240 contributions are licensed under the Apache License,
+Version 2.0. This covers the PIC24 transport, feature gate and dispatch,
+protocol-engine adaptation, native tests and documentation, and the original
+additions to inherited files identified by their scoped notices.
+
+Firmware/programmer_avrisp/ is a port of LUFA's AVRISP-MKII project. The
+LUFA-derived material retains the MIT-style terms reproduced in
+Documentation/avrisp-mkii-license.txt and the vendor copyright notices in the
+source headers. Files containing both inherited LUFA material and original
+PIC24 port additions use "MIT AND Apache-2.0"; that expression is not an
+exclusive replacement license. Vendor contact addresses are omitted from the
+license copy, but the copyright notices and permission terms are unchanged.
+No external LUFA source tree is vendored into this branch. The combined
+firmware is not uniformly Apache-2.0.
 
 PROVENANCE LIMITS
 

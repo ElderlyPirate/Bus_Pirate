@@ -16,12 +16,14 @@
  */
 
 /*
+/*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
  * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#240 additions only).
  *
  * Original #202 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * ../protocol_i2c/NOTICE.
@@ -35,12 +37,15 @@
  * ../protocol_wire/NOTICE.
  * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * ../protocol_jtag/NOTICE.
+ * Original #240 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../NOTICE.
  * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits,
  * the #204 SPI dispatch/CS integration, the #212 wait-for-edge implementation,
  * latch-safe output, ADC/SMPS ownership/refusal, PWM setup and three-wire
- * bulk-reply repairs, the #226 raw-wire binary dispatch integration, and the
- * #227 JTAG/XSVF/OpenOCD binary dispatch integration only; the inherited
- * binary layer and PIC engines remain CC0.
+ * bulk-reply repairs, the #226 raw-wire binary dispatch integration, the #227
+ * JTAG/XSVF/OpenOCD binary dispatch integration and the #240 AVRISP-MKII
+ * dispatch integration only; the inherited binary layer, PIC engines and
+ * inherited LUFA material retain their existing terms.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -115,6 +120,10 @@
 #ifdef BP_ENABLE_SMPS_SUPPORT
 #include "capability_smps/smps.h"
 #endif /* BP_ENABLE_SMPS_SUPPORT */
+
+#ifdef BP_ENABLE_AVRISP_MKII_SUPPORT
+#include "programmer_avrisp/avrisp_mkii.h"
+#endif /* BP_ENABLE_AVRISP_MKII_SUPPORT */
 
 extern mode_configuration_t mode_configuration;
 extern bus_pirate_configuration_t bus_pirate_configuration;
@@ -202,6 +211,8 @@ typedef enum {
   BITBANG_COMMAND_RAW_WIRE,
   BITBANG_COMMAND_OPENOCD,
   BITBANG_COMMAND_PIC,
+  BITBANG_COMMAND_AVRISP_MKII_USB = 0x08,
+  BITBANG_COMMAND_AVRISP_MKII_SERIAL = 0x09,
   BITBANG_COMMAND_RETURN_TO_TERMINAL = 0x0F,
   BITBANG_COMMAND_SHORT_SELF_TEST,
   BITBANG_COMMAND_FULL_SELF_TEST,
@@ -508,6 +519,28 @@ int handle_bitbang_command(const bitbang_command command) {
     reset_state();
     binary_io_enter_pic_mode();
 #endif /* BP_ENABLE_PIC_SUPPORT */
+    reset_state();
+    send_binary_io_mode_identifier();
+    break;
+
+  case BITBANG_COMMAND_AVRISP_MKII_USB:
+#if defined(BP_ENABLE_AVRISP_MKII_SUPPORT) && defined(BUSPIRATEV4)
+    reset_state();
+    avrisp_mkii_enter(AVRISP_TRANSPORT_USB);
+#else
+    REPORT_IO_FAILURE();
+#endif /* BP_ENABLE_AVRISP_MKII_SUPPORT && BUSPIRATEV4 */
+    reset_state();
+    send_binary_io_mode_identifier();
+    break;
+
+  case BITBANG_COMMAND_AVRISP_MKII_SERIAL:
+#if defined(BP_ENABLE_AVRISP_MKII_SUPPORT)
+    reset_state();
+    avrisp_mkii_enter(AVRISP_TRANSPORT_SERIAL);
+#else
+    REPORT_IO_FAILURE();
+#endif /* BP_ENABLE_AVRISP_MKII_SUPPORT */
     reset_state();
     send_binary_io_mode_identifier();
     break;

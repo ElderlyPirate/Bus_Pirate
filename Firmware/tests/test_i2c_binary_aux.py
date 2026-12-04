@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #202 native test; production code it extracts keeps its own terms.
+
 """RA-11: extracted I2C 0x09 replies and unchanged terminal AUX helpers."""
 from pathlib import Path
 import re

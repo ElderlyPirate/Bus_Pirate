@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #202 I2C documentation; see NOTICE for scope and provenance.
+-->
+
 # I2C failure handling
 
 Software I2C releases SCL, waits for the wire to rise, then runs its full

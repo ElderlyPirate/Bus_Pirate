@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #202 host test; the production tool it builds keeps its own terms.
+
 """Build I2CEEPROMWIN with MinGW and exercise its actual main with Win32 I/O mocks."""
 from pathlib import Path
 import os

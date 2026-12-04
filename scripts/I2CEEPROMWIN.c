@@ -12,6 +12,15 @@
  * FF AA BB
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+ * Original #202 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * ../Firmware/protocol_i2c/NOTICE.
+ * Scope: the #202 EEPROM write retry bounding, read-length/byte validation and serial timeout changes only; the inherited WTF-licensed tool remains under its original terms.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

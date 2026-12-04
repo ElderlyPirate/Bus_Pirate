@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #227 native test; production code it extracts keeps its own terms.
+
 """Production OpenOCD reset-latch and delay contracts; no electrical simulation.
 
 python Firmware/tests/test_openocd.py [--revision commit] [--case gpio|delay|asm]
@@ -11,7 +15,7 @@ import tempfile
 from test_core_system import function
 
 ROOT = Path(__file__).resolve().parents[2]
-TEMP = Path(tempfile.gettempdir()) / 'opencode'
+from test_platform import TEMP
 
 PREFIX = r'''
 #include <cassert>

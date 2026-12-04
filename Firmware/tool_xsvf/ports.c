@@ -5,6 +5,14 @@
 // IT doesn't have a stated license so we're hesitant to include it in SVN
 // Get it here: http://www.xilinx.com/support/documentation/application_notes/xapp058.zip
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../protocol_jtag/NOTICE.
+ * Scope: the #227 stalled-stream bound, escapeable waits and latch-safe JTAG pin changes only; the inherited CC-0 XAPP058 ports implementation remains under its original terms.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #include "../configuration.h"
 
 #ifdef BP_ENABLE_JTAG_SUPPORT

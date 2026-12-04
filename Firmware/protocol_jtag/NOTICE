@@ -1,0 +1,112 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate JTAG, XSVF and OpenOCD repairs (#227)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original copyrightable #227 contributions are licensed under the Apache
+License, Version 2.0. The complete text is the core-provided
+LICENSES/Apache-2.0.txt; this component notice does not duplicate it.
+This grant covers only the original JTAG/XSVF/OpenOCD changes identified
+below and by the scoped notices in the files. It does not relicense inherited
+core, other-family, vendor or third-party material, claim ownership of
+standard register/API sequences, or withdraw earlier grants. Earlier CC0
+releases retain those rights.
+
+An inherited source file's expression "CC0-1.0 AND Apache-2.0" identifies
+inherited CC0 portions and original Apache-2.0 additions, not an exclusive
+replacement license or permission to treat every portion as independently
+dual-licensed. Other integration files carry contribution-only notices rather
+than a new whole-file license expression. Their pre-existing terms remain.
+The protocol_jtag/, tool_openocd/ and tool_xsvf/ files are moved inherited
+sources with original #227 changes; the move alone is not an Apache
+relicensing. In particular, the XAPP058-derived lenval.c/micro.c and the
+CC-0 ports.c retain their inherited statements and stated licensing
+uncertainty.
+
+The new original test harnesses carry Apache-2.0 SPDX headers. Production
+code they import, extract or build retains its own terms; a test script's
+notice does not relicense generated fixtures, host binaries or firmware
+images.
+
+PROVENANCE BOUNDARY
+
+The comparison point for #227 ownership is core
+5c1c42642be7b06d651f4cb26c485033dac284f7, which includes the #209 core
+notices and portable test platform. The original family work was developed
+against the earlier core base fa96f28d7d225612e752ab45e627dfdf2e6edcde; the
+rebase does not change the contribution boundary.
+
+Original #227 work:
+
+* protocol_jtag/jtag.c and jtag.h: JTAG/XSVF dispatch bounds, zero-bit
+  TAP_SHIFT handling, chain-scan completion and the 0x0F player exit.
+* tool_openocd/openocd.c, openocd.h and openocd_asm.s: latch-safe
+  reset/TMS/TDI/TRST writes, saturated JTAG delays and the zero-bit assembly
+  guard. The inherited hackaday/CC0 JTAG implementation retains its notice.
+* tool_xsvf/ports.c: stalled-host-stream bound, escapeable waits and
+  latch-safe pin updates. The inherited CC-0 XAPP058 ports implementation
+  retains its statement.
+* tool_xsvf/lenval.c/h and micro.c/h: bounded XSDRSIZE/lenVal handling,
+  XCOMMENT/XWAIT error propagation, bounded chain scans and escapeable waits.
+  The inherited XAPP058 code has no stated license in this repository; this
+  notice supplies no missing permission and does not claim that code.
+* tool_xsvf/ports.h: #227 stalled-stream/player declarations.
+* tests/test_jtag_xsvf_contracts.py, tests/test_openocd.py and
+  scripts/tests/test_xsvf_players.py: original native source/host harnesses.
+* scripts/BP4_XSVFplayer_Win/main.c, scripts/BPXSVFPlayer/main.c,
+  buspirate.c and buspirate.h: original #227 host streaming, EOF/setup
+  handling, result propagation, bounded waits and input validation. The
+  inherited host tools retain their existing terms.
+* binary_io.c, core_system/core.c, configuration.h and hardwarev3.h: #227
+  dispatch, availability-note and ODC-alias integration only, not the
+  inherited implementations.
+* busPirate.X/nbproject/configurations.xml: #227 grouped source/header paths
+  and include integration only, to the extent copyrightable.
+
+PER-COMPONENT TERMS AND EXCLUSIONS
+
+Upstream Dangerous Prototypes/Bus Pirate code carrying a CC0 dedication retains
+CC0. Moving, fixing or building it does not erase its provenance or notices.
+Other pre-existing core/other-family code and tests keep their existing terms;
+this family decision supplies no missing license for an unnoted portion.
+
+V4 USB/CDC files retain the Creative Commons Attribution 3.0 Unported notices
+and JTR credits in core_usb/. CC BY is not CC BY-SA. This grant does not change
+that stack, its descriptors, or the attribution required for its distribution.
+
+LUFA and LUFA-derived material, where separately distributed, retain their
+actual MIT-style notices and Dean Camera credits, including permission,
+disclaimer and supporting-documentation/non-endorsement conditions. LUFA is
+not the Bus Pirate V4 USB stack. No external qualification-peer/LUFA source is
+included or relicensed by this #227 notice.
+
+Microchip device headers/linker scripts retain their BSD-style redistribution
+conditions and disclaimers. The installed XC16 agreement and the individual
+startup/C/math runtime notices also govern linked objects, including applicable
+Microchip/Painter device-use restrictions and open-source exceptions. This
+grant is not a vendor-runtime redistribution clearance or a linking exception.
+
+The V3 ds30 bootloader retains its GPL notice and GPLv3 COPYING.txt; the
+STK500 alternate firmware retains its GPL notices/GPLv2 text. V4 bootloader
+components, separate tools, hardware and documentation retain their own terms.
+No bootloader, vendor file or separate workstream is relicensed here.
+
+The Xilinx/XAPP058 JTAG code's stated licensing uncertainty and the
+Maxim-derived 1-Wire search warning remain unresolved by this Apache grant.
+A distributor must check the actual linked/copied material.
+
+The combined firmware is NOT uniformly Apache-2.0. This source-level notice
+does not certify every binary redistribution right or hardware qualification.
+Lab evidence, images, tool binaries, build outputs and untracked Makefiles are
+not covered by the new test-script headers or included in this license update.
+
+INTEGRATION WITH THE CORE NOTICE
+
+The core commit 5c1c426 supplies the root NOTICE, LICENSE paragraph and
+LICENSES/Apache-2.0.txt. Those core-level terms remain in force and are not
+replaced or duplicated by this component notice. A combined distribution must
+retain the core NOTICE and this #227 notice together, and the combined
+firmware is not claimed to be uniformly Apache-2.0.

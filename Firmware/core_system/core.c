@@ -16,6 +16,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and protocol_jtag/NOTICE.
+ * Scope: the #227 JTAG/OpenOCD mode dispatch integration only, not inherited core code.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *

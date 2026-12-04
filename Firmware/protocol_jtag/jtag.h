@@ -14,6 +14,14 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and NOTICE.
+ * Scope: the #227 JTAG interface declarations only; inherited code remains CC0.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #ifndef BP_JTAG_H
 #define BP_JTAG_H
 

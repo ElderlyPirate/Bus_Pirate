@@ -139,6 +139,14 @@ __loop_word:					; do {
 			;
 			; and we want:
 			;   w2 = 0xCCAA;	/* TDI bits (lsb out first) */
+
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../protocol_jtag/NOTICE.
+ * Scope: the #227 zero-bit TAP_SHIFT assembly guard only; inherited code remains CC0.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
 			;   w3 = 0xDDBB;	/* TMS bits (lsb out first) */
 		swap.w	w2			;   w2 = swap_bytes(w2);
 		xor.w	w2, w3, w4		;   w4 = w2 ^ w3;

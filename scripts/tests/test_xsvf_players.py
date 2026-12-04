@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #227 host-player test; the production tools it builds keep their own terms.
+
 """Build the actual player mains with deterministic serial/stdio fault fixtures.
 
 No device is opened. This checks host framing/control flow, not JTAG hardware.
@@ -8,9 +12,12 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "Firmware/tests"))
+from test_platform import TEMP
 PLAYERS = ("BP4_XSVFplayer_Win", "BPXSVFPlayer")
 
 MOCK = r'''
@@ -145,7 +152,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     import os
-    with tempfile.TemporaryDirectory(prefix="bp-xsvf-host-", dir=Path.home() / "AppData/Local/Temp/opencode") as tmp:
+    with tempfile.TemporaryDirectory(dir=TEMP, prefix="bp-xsvf-host-") as tmp:
         out = args.output.resolve() if args.output else Path(tmp)
         out.mkdir(parents=True, exist_ok=True)
         mock = out / "mock.c"

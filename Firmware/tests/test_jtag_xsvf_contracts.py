@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+# SPDX-License-Identifier: Apache-2.0
+# Original #227 native source-contract test; production code it inspects keeps its own terms.
+
 """Native source contracts for the #227 JTAG/XSVF repairs (no board I/O).
 
 The two behaviours are hardware-path conditions (a stalled UART stream and a

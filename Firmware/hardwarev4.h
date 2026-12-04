@@ -16,6 +16,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 bus-LAT/CN and capability aliases only, not inherited board definitions.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
@@ -72,6 +80,19 @@
 #define BP_MISO PORTDbits.RD3
 #define BP_CS PORTDbits.RD4
 #define BP_AUX0 PORTDbits.RD5    // pin 5 (AUX) is RD5
+
+/*
+ * Latch aliases for driving the bus pins.  A write through the PORTx
+ * macros is a read-modify-write whose read side returns the pin levels
+ * (DS39897C 10.1), so consecutive pin writes re-latch each other with
+ * stale levels; outputs are driven through the latches instead.  Reads
+ * keep using the PORTx macros above.
+ */
+#define BP_MOSI_LAT LATDbits.LATD1
+#define BP_CLK_LAT LATDbits.LATD2
+#define BP_MISO_LAT LATDbits.LATD3
+#define BP_CS_LAT LATDbits.LATD4
+#define BP_AUX0_LAT LATDbits.LATD5
 #define BP_LEDMODE PORTBbits.RB8 // single MODE led on v2a
 #define BP_VREGEN PORTBbits.RB9  // single vreg enable pin on v2a
 #define BP_PULLUP PORTEbits.RE4  // Pull-up pin on V2a
@@ -144,6 +165,16 @@
 // Change notice assignment
 #define BP_MOSI_CN CNEN4bits.CN50IE
 #define BP_CLK_CN CNEN4bits.CN51IE
+
+/*
+ * Change notice assignments for the pins bp_aux_pin_read() can select. The
+ * device pin table maps RD5 to CN14, RD4 to CN13, RD8 to CN53 and RD0 to
+ * CN49, and RD1/RD2 to CN50/CN51 as used above.
+ */
+#define BP_AUX0_CN CNEN1bits.CN14IE
+#define BP_CS_CN CNEN1bits.CN13IE
+#define BP_AUX1_CN CNEN4bits.CN53IE
+#define BP_AUX2_CN CNEN4bits.CN49IE
 
 // ADC assignment
 #define BP_ADC_PROBE 1

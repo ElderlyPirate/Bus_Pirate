@@ -15,12 +15,21 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 capability/ADC integration only, not the inherited OpenOCD implementation.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #include "openocd.h"
 
 #ifdef BP_JTAG_OPENOCD_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "capability_adc/adc.h"
+#include "protocol_binary/binary_io.h"
 #include "core.h"
 
 extern mode_configuration_t mode_configuration;

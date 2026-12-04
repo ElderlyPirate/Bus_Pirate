@@ -14,6 +14,17 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Original #212 changes are licensed under Apache-2.0; the inherited
+ * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
+ * ../tool_basic/NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
+ * are not relicensed.
+ * Scope: the #212 LCD declarations only.
+ */
+
 #ifndef BP_HD44780_H
 #define BP_HD44780_H
 
@@ -27,6 +38,7 @@ void LCDstart(void);
 void LCDstop(void);
 void LCDsetup(void);
 void LCDsetup_exc(void);
+void hd44780_cleanup(void);
 void LCDmacro(unsigned int c);
 void LCDpins(void);
 

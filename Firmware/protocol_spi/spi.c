@@ -17,8 +17,15 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
- * Original #204 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and NOTICE.
- * Scope: the #204 bounded SPI waits, CS idle/release, sniffer marker/ring and bulk-range fixes; inherited SPI code remains CC0.
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #204 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * NOTICE.
+ * Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../tool_basic/NOTICE.
+ * Scope: the #204 bounded SPI waits, CS idle/release, sniffer marker/ring and
+ * bulk-range fixes, and the #212 capability include/dispatch integration only,
+ * not the inherited SPI implementation.
+ * Inherited SPI code remains CC0.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -38,7 +45,7 @@
 #ifdef BP_ENABLE_SPI_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "protocol_binary/binary_io.h"
 #include "core.h"
 #include "proc_menu.h"
 
@@ -70,6 +77,7 @@ typedef enum {
   SPI_COMMAND_CONFIGURE_PERIPHERALS = 4,
   SPI_COMMAND_SET_PULLUPS,
   SPI_COMMAND_SET_SPEED,
+  SPI_COMMAND_WAIT_FOR_EDGE,
   SPI_COMMAND_CONFIGURE_SPI = 8
 } spi_command_t;
 
@@ -1282,6 +1290,10 @@ void spi_enter_binary_io(void) {
       break;
 
 #endif /* BUSPIRATEV4 */
+
+    case SPI_COMMAND_WAIT_FOR_EDGE:
+      handle_wait_command(input_byte);
+      break;
 
     case SPI_COMMAND_SET_SPEED: {
       uint8_t speed = input_byte & 0x0F;

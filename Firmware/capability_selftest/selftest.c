@@ -15,12 +15,24 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Original #212 changes are licensed under Apache-2.0; the inherited
+ * CC0 notice above applies to the pre-existing material. See ../../LICENSES/Apache-2.0.txt and
+ * ../tool_basic/NOTICE. Earlier CC0 grants remain; inherited core/third-party portions
+ * are not relicensed.
+ * Scope: the #212 latch-safe AUX/LED writes and ADC-owner refusal; the core-owned pull-up settle and original self-test are excluded.
+ */
+
 #include <stdbool.h>
 #include <stdint.h>
 
 #include "selftest.h"
 
 #include "base.h"
+#include "capability_adc/adc.h"
 #include "core.h"
 
 /**
@@ -78,6 +90,15 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 
 uint8_t perform_selftest(bool show_progress, bool jumper_test) {
 
+  /* Refuse before changing rails/pins or reaching the ADC-enable block.
+   * In binary mode the returned error count is the entire refusal. */
+  if (!bp_adc_foreground_available()) {
+    if (show_progress) {
+      bp_adc_check_foreground();
+    }
+    return 1;
+  }
+
   errors = 0;
   if (!show_progress) {
     bus_pirate_configuration.quiet = true;
@@ -101,20 +122,20 @@ uint8_t perform_selftest(bool show_progress, bool jumper_test) {
 
   /* Check whether AUX0 goes HIGH when requested. */
 
-  BP_AUX0 = HIGH;
+  BP_AUX0_LAT = HIGH;
   BP_AUX0_DIR = OUTPUT;
   BPMSG1165;
   check_result(BP_AUX0, HIGH);
-  BP_AUX0 = LOW;
+  BP_AUX0_LAT = LOW;
   BP_AUX0_DIR = INPUT;
 
   /* Check whether the LED line goes HIGH when requested. */
 
-  BP_LEDMODE = HIGH;
+  BP_LEDMODE_LAT = HIGH;
   BP_LEDMODE_DIR = OUTPUT;
   BPMSG1166;
   check_result(BP_LEDMODE, HIGH);
-  BP_LEDMODE = LOW;
+  BP_LEDMODE_LAT = LOW;
 
   /* Check whether the pull-up line goes HIGH when requested. */
 
@@ -331,6 +352,11 @@ void perform_adc_test(unsigned int channel, unsigned int minimum_threshold,
                       unsigned int maximum_threshold) {
 
   unsigned int measurement;
+
+  if (!bp_adc_foreground_available()) {
+    check_result(false, true);
+    return;
+  }
 
   user_serial_transmit_character('(');
   measurement = bp_read_adc(channel);

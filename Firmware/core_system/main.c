@@ -16,6 +16,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 capability/mode integration only, not inherited core main code.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
@@ -31,7 +39,7 @@
 #include "basic.h"
 #include "core.h"
 #include "proc_menu.h"
-#include "selftest.h"
+#include "capability_selftest/selftest.h"
 
 #ifdef BUSPIRATEV4
 

@@ -1,3 +1,10 @@
+# Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+# Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+# and ../tool_basic/NOTICE.
+# Scope: the #212 grouped ADC source lookup only, not inherited core test bodies.
+# Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+# portions retain their existing terms.
+
 # SPDX-FileCopyrightText: 2026 Bus Pirate contributors
 # SPDX-License-Identifier: Apache-2.0
 
@@ -12,7 +19,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from test_core_system import function
+from test_core_system import function, source
 
 ROOT = Path(__file__).resolve().parents[2]
 from test_platform import TEMP
@@ -84,11 +91,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--revision")
     args = p.parse_args()
-    if args.revision:
-        text = subprocess.check_output(["git", "show", args.revision + ":Firmware/core_system/base.c"],
-                                       cwd=ROOT, text=True, encoding="utf-8")
-    else:
-        text = (ROOT / "Firmware/core_system/base.c").read_text(encoding="utf-8")
+    try:
+        text = source("adc.c", args.revision)
+    except RuntimeError:
+        text = source("base.c", args.revision)
     body = function(text, "bp_read_adc")
     with tempfile.TemporaryDirectory(prefix="bp-core-adc-", dir=TEMP) as tmp:
         c = Path(tmp) / "adc.c"

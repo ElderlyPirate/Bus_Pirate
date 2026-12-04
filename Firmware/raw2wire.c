@@ -16,6 +16,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 capability include/dispatch integration only, not the inherited raw-wire implementation.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
@@ -29,7 +37,7 @@
 
 #ifdef BP_ENABLE_RAW_2WIRE_SUPPORT
 
-#include "aux_pin.h"
+#include "capability_aux/aux_pin.h"
 #include "base.h"
 #include "bitbang.h"
 #include "proc_menu.h"

@@ -17,9 +17,15 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#202 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
  * Original #202 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * NOTICE.
- * Scope: the #202 software/hardware I2C timing, bounded waits, fault recovery, status and documentation changes; inherited I2C code remains CC0.
+ * Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../tool_basic/NOTICE.
+ * Scope: the #202 software/hardware I2C timing, bounded waits, fault recovery,
+ * status and documentation changes, and the #212 wait-command adapter and
+ * capability include paths only, not the inherited I2C implementation.
+ * Inherited I2C code remains CC0.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -38,9 +44,9 @@
 
 #ifdef BP_ENABLE_I2C_SUPPORT
 
-#include "aux_pin.h"
+#include "capability_aux/aux_pin.h"
 #include "base.h"
-#include "binary_io.h"
+#include "protocol_binary/binary_io.h"
 #include "bitbang.h"
 #include "core.h"
 #include "proc_menu.h"
@@ -1270,6 +1276,10 @@ void binary_io_enter_i2c_mode(void) {
       inByte &= 0b00000011;     // clear command portion
       bitbang_setup(2, inByte); // set I2C speed
       REPORT_IO_SUCCESS();
+      break;
+
+    case 0b0111: // wait for an edge on the AUX pin
+      handle_wait_command(inByte);
       break;
 
     case 0b0100: // configure peripherals w=power, x=pullups, y=AUX, z=CS

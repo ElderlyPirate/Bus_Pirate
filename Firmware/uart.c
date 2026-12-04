@@ -16,6 +16,14 @@
  */
 
 /*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 capability include/dispatch integration only, not inherited UART or #229 work.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
@@ -30,7 +38,7 @@
 #ifdef BP_ENABLE_UART_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "protocol_binary/binary_io.h"
 #include "proc_menu.h"
 #include "uart2.h"
 
@@ -834,6 +842,10 @@ void binUART(void) {
       break;
 #endif /* BUSPIRATEV4 */
       
+    case 0b01110000: // wait for an edge on the AUX pin
+      handle_wait_command(input_byte);
+      break;
+
     case 0b01100000:
       input_byte &= 0b00001111;
       if (input_byte > 0b1010) {

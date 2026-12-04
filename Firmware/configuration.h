@@ -15,6 +15,14 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and protocol_jtag/NOTICE.
+ * Scope: the #227 corrected JTAG/OpenOCD availability note only, not inherited configuration.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #ifndef BP_CONFIGURATION_H
 #define BP_CONFIGURATION_H
 
@@ -253,8 +261,10 @@
  * @note BPv3 default firmware status: INCLUDED
  * @note BPv4 default firmware status: INCLUDED
  *
- * OpenOCD support is not yet available on v4 boards, however plans are
- * underway to get this working.
+ * The OpenOCD host adapter (BP_JTAG_OPENOCD_SUPPORT) is enabled on both
+ * BPv3 and BPv4; the XSVF player sub-mode (BP_JTAG_XSVF_SUPPORT) is
+ * enabled on BPv4 only (memory), see the module configuration block
+ * below.
  */
 
 /**

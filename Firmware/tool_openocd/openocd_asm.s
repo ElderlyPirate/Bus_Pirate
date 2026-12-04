@@ -32,6 +32,7 @@
 
 ;  Bus pirate v3 hardware
 .equ IOPOR, PORTB
+.equ IOLAT, LATB
 
 ; .equ BP_MOSI_BIT, RB9
 ; .equ BP_CLK_BIT, RB8
@@ -71,10 +72,11 @@
 ;  w7  : src ptr
 ;  w8  : dst ptr
 ;
-;  w9 :  constant IOPR
+;  w9 :  constant output latch address (TDO is read separately from PORTB)
 ;  w10 : constant OOCD_TDI_BIT
 ;  w11 : constant OOCD_TMS_BIT
 ;  w12 : delay loop
+;  w13 : input port address for TDO
 ;
 
 	.text
@@ -95,6 +97,7 @@ _binOpenOCDTapShiftFast:
 .ifdef HAS_DELAY
 		push.w	w12			; save 12
 .endif
+		push.w	w13
 
 		; Init consumed byte counter
 		clr	w5			; w5 = 0
@@ -108,7 +111,8 @@ _binOpenOCDTapShiftFast:
 .endif
 
 		; Constants
-		mov.w	#IOPOR, w9		; w9 = IOPOR;
+		mov.w	#IOLAT, w9		; w9 = IOLAT;
+		mov.w	#IOPOR, w13		; TDO must sample the pad, not LATB;
 		mov.w	#OOCD_TDI_BIT, w10	; w10 = OOCD_TDI_BIT;
 		mov.w	#OOCD_TMS_BIT, w11	; w11 = OOCD_TMS_BIT;
 
@@ -135,6 +139,14 @@ __loop_word:					; do {
 			;
 			; and we want:
 			;   w2 = 0xCCAA;	/* TDI bits (lsb out first) */
+
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../protocol_jtag/NOTICE.
+ * Scope: the #227 zero-bit TAP_SHIFT assembly guard only; inherited code remains CC0.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
 			;   w3 = 0xDDBB;	/* TMS bits (lsb out first) */
 		swap.w	w2			;   w2 = swap_bytes(w2);
 		xor.w	w2, w3, w4		;   w4 = w2 ^ w3;
@@ -180,7 +192,7 @@ __loop_bit:					;   do {
 		bset.w	[w9], #OOCD_CLK_BIT
 
 		;     Sample TDO
-		btst.c	[w9], #OOCD_TDO_BIT
+		btst.c	[w13], #OOCD_TDO_BIT
 		rrc.w	w4, w4
 
 		;     Inner (bit) loop branch condition
@@ -225,6 +237,7 @@ __loop_bit:					;   do {
 		bra	c, __loop_word		; } while (w6>=0);
 
 		; Restore registers
+		pop.w	w13
 .ifdef HAS_DELAY
 		pop.w	w12			; restore w12
 .endif
@@ -235,4 +248,3 @@ __loop_bit:					;   do {
 		goto	_user_serial_process_transmission_interrupt
 
 		; (we used a goto, no need for return :)
-

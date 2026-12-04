@@ -15,6 +15,7 @@ Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#218 additions only).
 Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
+Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
 Original #202 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_i2c/NOTICE.
 Original #204 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
@@ -25,11 +26,14 @@ Original #218 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_binary/NOTICE.
 Original #226 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
 and ../../protocol_wire/NOTICE.
+Original #227 changes only: Apache-2.0; see ../../../LICENSES/Apache-2.0.txt
+and ../../protocol_jtag/NOTICE.
 Scope: the #202 I2C and #204 SPI source grouping and include-path integration,
 the #212 grouped source/header paths and BASIC/capability include integration,
-the #218 grouped paths and LCD include-directory integration, and the #226 wire
-source grouping and include-path integration, only, to the
-extent copyrightable.
+the #218 grouped paths and LCD include-directory integration, the #226 wire
+source grouping and include-path integration, and the #227 JTAG/XSVF/OpenOCD
+source grouping and include-path integration, only, to the extent
+copyrightable.
 Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
 portions retain their existing terms.
 -->
@@ -64,9 +68,9 @@ portions retain their existing terms.
       <itemPath>../capability_hd44780/hd44780.h</itemPath>
       <itemPath>../protocol_spi/spi.h</itemPath>
       <itemPath>../uart.h</itemPath>
-      <itemPath>../jtag.h</itemPath>
+      <itemPath>../protocol_jtag/jtag.h</itemPath>
       <itemPath>../capability_smps/smps.h</itemPath>
-      <itemPath>../openocd.h</itemPath>
+      <itemPath>../tool_openocd/openocd.h</itemPath>
       <itemPath>../core_messages/messages_v3.h</itemPath>
       <itemPath>../core_messages/messages_v4.h</itemPath>
       <itemPath>../core_messages/messages.h</itemPath>
@@ -111,10 +115,10 @@ portions retain their existing terms.
       <itemPath>../capability_adc/adc.c</itemPath>
       <itemPath>../core_usb/cdc.c</itemPath>
       <itemPath>../dio.c</itemPath>
-      <itemPath>../jtag.c</itemPath>
-      <itemPath>../jtag/lenval.c</itemPath>
-      <itemPath>../jtag/micro.c</itemPath>
-      <itemPath>../jtag/ports.c</itemPath>
+<itemPath>../protocol_jtag/jtag.c</itemPath>
+      <itemPath>../tool_xsvf/lenval.c</itemPath>
+      <itemPath>../tool_xsvf/micro.c</itemPath>
+      <itemPath>../tool_xsvf/ports.c</itemPath>
       <itemPath>../core_system/main.c</itemPath>
       <itemPath>../pc_at_keyboard.c</itemPath>
       <itemPath>../pic.c</itemPath>
@@ -129,8 +133,8 @@ portions retain their existing terms.
       <itemPath>../capability_hd44780/hd44780.c</itemPath>
       <itemPath>../protocol_spi/spi.c</itemPath>
       <itemPath>../uart.c</itemPath>
-      <itemPath>../openocd.c</itemPath>
-      <itemPath>../openocd_asm.s</itemPath>
+<itemPath>../tool_openocd/openocd.c</itemPath>
+      <itemPath>../tool_openocd/openocd_asm.s</itemPath>
       <itemPath>../core_messages/messages_v3.s</itemPath>
       <itemPath>../core_messages/messages_v4.s</itemPath>
       <itemPath>../core_messages/messages.c</itemPath>
@@ -556,7 +560,7 @@ portions retain their existing terms.
         <C30Global>
         </C30Global>
       </item>
-      <item path="../openocd_asm.s" ex="true" overriding="false">
+      <item path="../tool_openocd/openocd_asm.s" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>

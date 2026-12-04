@@ -17,13 +17,18 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
- * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
- * tool_basic/NOTICE.
+ * Original #212 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../tool_basic/NOTICE.
  * Scope: the #212 capability/ADC integration only, not the inherited OpenOCD
  * implementation.
  * Provenance: #218 mechanical include/extraction integration only. No new
  * copyright is asserted in the inherited body; the inherited CC0 notice above
  * remains. See ../protocol_binary/NOTICE for the #218 contribution boundary.
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../protocol_jtag/NOTICE.
+ * Scope: the #227 latch-safe reset/TMS/TDI/TRST handling, delay saturation and
+ * zero-bit TAP_SHIFT fixes only; inherited code remains CC0.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -52,16 +57,12 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 #define OOCD_TRST_TRIS BP_AUX1_DIR
 #endif /* BUSPIRATEV3 */
 
-// io ports
+// TDO is sampled from PORT; all output changes use IOLAT (DS39897C 10.1).
 #define OOCD_TDO BP_MISO
-#define OOCD_TMS BP_CS
-#define OOCD_CLK BP_CLK
-#define OOCD_TDI BP_MOSI
-#define OOCD_SRST BP_AUX0
 #ifdef BUSPIRATEV3
-#define OOCD_TRST BP_PGD
+#define OOCD_TRST_MASK (1u << 0) // RB0, PGD on the ICSP header
 #else
-#define OOCD_TRST BP_AUX1
+#define OOCD_TRST_MASK AUX1
 #endif /* BUSPIRATEV3 */
 
 // open-drain control
@@ -71,10 +72,10 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 #define OOCD_TDI_ODC BP_MOSI_ODC
 #ifdef BUSPIRATEV3
 #define OOCD_SRST_ODC BP_AUX0_ODC
-#define OOCD_TRST_ODC BP_PGD
+#define OOCD_TRST_ODC BP_PGD_ODC
 #else
 #define OOCD_SRST_ODC BP_AUX_ODC
-#define OOCD_TRST_ODC BP_AUX1
+#define OOCD_TRST_ODC BP_AUX1_ODC
 #endif /* BUSPIRATEV3 */
 
 #define CMD_UNKNOWN 0x00
@@ -86,6 +87,9 @@ extern bus_pirate_configuration_t bus_pirate_configuration;
 #define CMD_ENTER_OOCD 0x06 // this is the same as in binIO
 #define CMD_UART_SPEED 0x07
 #define CMD_JTAG_SPEED 0x08
+
+/* PIC24F REPEAT Wn loads only 14 bits (DS70000157G 2.12). */
+#define OPENOCD_JTAG_DELAY_MAX 0x3FFFu
 
 static void binOpenOCDPinMode(unsigned char mode);
 static void binOpenOCDHandleFeature(unsigned char feat, unsigned char action);
@@ -193,7 +197,10 @@ void binOpenOCD(void) {
     case CMD_JTAG_SPEED:
       inByte = user_serial_read_byte();
       inByte2 = user_serial_read_byte();
-      openocd_jtag_delay = (inByte << 8) | inByte2;
+      openocd_jtag_delay = ((uint16_t)inByte << 8) | inByte2;
+      if (openocd_jtag_delay > OPENOCD_JTAG_DELAY_MAX) {
+        openocd_jtag_delay = OPENOCD_JTAG_DELAY_MAX;
+      }
       break;
     case CMD_UART_SPEED:
       inByte = user_serial_read_byte();
@@ -236,29 +243,42 @@ void binOpenOCD(void) {
       bp_write_buffer(buf, 3);
 
 #if defined(BUSPIRATEV3)
-      i = (j + 7) / 8; // number of bytes used
+      /* A 0-bit TAP_SHIFT carries no TDI/TMS bytes and returns no TDO byte
+         (the 3-byte header was already echoed above).  This mirrors the v4
+         guard: binOpenOCDTapShiftFast() computes bits-1 in w6, so a zero
+         count becomes 0xFFFF and its transfer loop waits for data the host
+         never sent.  Treat zero as a no-op and leave the non-zero path
+         untouched. */
+      if (j) {
+        i = (j + 7) / 8; // number of bytes used
 
-      // prepare the interrupt transfer
-      UART1RXBuf = (unsigned char *)bus_pirate_configuration.terminal_input;
-      UART1RXToRecv = 2 * i;
-      UART1RXRecvd = 0;
+        // prepare the interrupt transfer
+        UART1RXBuf = (unsigned char *)bus_pirate_configuration.terminal_input;
+        UART1RXToRecv = 2 * i;
+        UART1RXRecvd = 0;
 
-      UART1TXBuf =
-          (unsigned char *)(bus_pirate_configuration.terminal_input +
-                            2100); // 2048 bytes + 3 command header + to be sure
-      UART1TXSent = 0;
-      UART1TXAvailable = 0;
+        UART1TXBuf =
+            (unsigned char *)(bus_pirate_configuration.terminal_input +
+                              2100); // 2048 bytes + 3 command header + to be sure
+        UART1TXSent = 0;
+        UART1TXAvailable = 0;
 
-      // enable RX interrupt
-      IEC0bits.U1RXIE = 1;
+        // enable RX interrupt
+        IEC0bits.U1RXIE = 1;
 
-      binOpenOCDTapShiftFast(UART1RXBuf, UART1TXBuf, j, openocd_jtag_delay);
+        binOpenOCDTapShiftFast(UART1RXBuf, UART1TXBuf, j, openocd_jtag_delay);
+      }
 
 #else
 
       int16_t bit_sequences = (int16_t)(j & 0x7FFF);
 
-      do {
+      /* A 0-bit TAP_SHIFT carries no TDI/TMS bytes and returns no TDO
+         byte.  The old do/while ran the body once for a zero count: it
+         blocked on two bytes the host never sent, then emitted a spurious
+         TDO byte (and shifted tdo_data_in by 16).  OpenOCD never asks for
+         0 bits, but a malformed/desynced host must not park the mode. */
+      while (bit_sequences > 0) {
         /* Read TDI and TMS. */
 
         uint16_t tdi_data_out = user_serial_read_byte();
@@ -283,12 +303,29 @@ void binOpenOCD(void) {
 #endif /* BP_JTAG_OPENOCD_DELAY */
 
           /* Clear TCK. */
-          OOCD_CLK = LOW;
+          IOLAT &= ~CLK;
 
-          /* Output TMS and TDI. */
-          OOCD_TDI = (tdi_data_out & 0x0001) ? HIGH : LOW;
+          /*
+           * Output TMS and TDI.
+           *
+           * The masks are compile-time constants, so these compile to
+           * single-cycle BSET/BCLR on LATD (DS70000157G).  The bitfield
+           * writes these replaced compiled to a full read-modify-write of
+           * the port per pin per bit, which dominated the TCK period at
+           * the fastest delay settings.
+           */
+          if (tdi_data_out & 0x0001) {
+            IOLAT |= MOSI;
+          } else {
+            IOLAT &= ~MOSI;
+          }
           tdi_data_out >>= 1;
-          OOCD_TMS = (tms_data_out & 0x0001) ? HIGH : LOW;
+
+          if (tms_data_out & 0x0001) {
+            IOLAT |= CS;
+          } else {
+            IOLAT &= ~CS;
+          }
           tms_data_out >>= 1;
 
 #ifdef BP_JTAG_OPENOCD_DELAY
@@ -299,7 +336,7 @@ void binOpenOCD(void) {
 #endif /* BP_JTAG_OPENOCD_DELAY */
 
           /* Set TCK. */
-          OOCD_CLK = HIGH;
+          IOLAT |= CLK;
 
           /* Sample TDO. */
           tdo_data_in = (OOCD_TDO << 15) | (tdo_data_in >> 1);
@@ -314,7 +351,7 @@ void binOpenOCD(void) {
         }
 
         bit_sequences -= 16;
-      } while (bit_sequences > 0);
+      }
 
 #endif /* BUSPIRATEV4 */
 
@@ -330,13 +367,17 @@ void binOpenOCD(void) {
   }
 }
 
+static void binOpenOCDSetLatch(unsigned int mask, unsigned char level) {
+  if (level & 1) {
+    IOLAT |= mask;
+  } else {
+    IOLAT &= ~mask;
+  }
+}
+
 static void binOpenOCDPinMode(unsigned char mode) {
-  // reset all pins
-  OOCD_TMS = 0;
-  OOCD_TDI = 0;
-  OOCD_CLK = 0;
-  OOCD_SRST = 0;
-  OOCD_TRST = 0;
+  // Reset output latches without sampling unrelated pins, including TDO.
+  IOLAT &= ~(CS | MOSI | CLK | AUX | OOCD_TRST_MASK);
   // setup open-drain if necessary
   if (mode == MODE_JTAG_OD) {
     OOCD_TMS_ODC = 1;
@@ -384,11 +425,11 @@ static void binOpenOCDHandleFeature(unsigned char feat, unsigned char action) {
     break;
     
   case FEATURE_TRST:
-    OOCD_TRST = action;
+    binOpenOCDSetLatch(OOCD_TRST_MASK, action);
     break;
     
   case FEATURE_SRST:
-    OOCD_SRST = action;
+    binOpenOCDSetLatch(AUX, action);
     break;
     
   default:

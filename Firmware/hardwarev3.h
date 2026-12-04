@@ -17,8 +17,14 @@
 
 /*
  * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
- * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
- * Scope: the #212 bus-LAT/CN and capability aliases only, not inherited board definitions.
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * tool_basic/NOTICE.
+ * Scope: the #212 bus-LAT/CN and capability aliases only.
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_jtag/NOTICE.
+ * Scope: the #227 ODC register-bit aliases only, not inherited board
+ * definitions.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -118,6 +124,7 @@
 #define BP_MISO_ODC ODCBbits.ODB7
 #define BP_CS_ODC ODCBbits.ODB6
 #define BP_AUX0_ODC ODCBbits.ODB10
+#define BP_PGD_ODC ODCBbits.ODB0
 
 // Change notice assignment
 #define BP_MOSI_CN CNEN2bits.CN21IE

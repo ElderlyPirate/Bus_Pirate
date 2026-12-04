@@ -21,6 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#212 additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  * Copyright (c) 2026 Bus Pirate contributors (#226 additions only).
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
  *
  * Original #202 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * ../protocol_i2c/NOTICE.
@@ -32,11 +33,14 @@
  * remain; inherited core/third-party portions are not relicensed.
  * Original #226 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
  * ../protocol_wire/NOTICE.
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and
+ * ../protocol_jtag/NOTICE.
  * Scope: the #202 bounded I2C dispatch integration and EEPROM write limits,
  * the #204 SPI dispatch/CS integration, the #212 wait-for-edge implementation,
  * latch-safe output, ADC/SMPS ownership/refusal, PWM setup and three-wire
- * bulk-reply repairs, and the #226 raw-wire binary dispatch integration only;
- * the inherited binary layer and PIC engines remain CC0.
+ * bulk-reply repairs, the #226 raw-wire binary dispatch integration, and the
+ * #227 JTAG/XSVF/OpenOCD binary dispatch integration only; the inherited
+ * binary layer and PIC engines remain CC0.
  * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
  * portions retain their existing terms.
  */
@@ -93,9 +97,9 @@
 #endif /* BP_ENABLE_PIC_SUPPORT */
 
 #ifdef BP_ENABLE_JTAG_SUPPORT
-#include "jtag.h"
+#include "protocol_jtag/jtag.h"
 #ifdef BP_JTAG_OPENOCD_SUPPORT
-#include "openocd.h"
+#include "tool_openocd/openocd.h"
 #endif /* BP_JTAG_OPENOCD_SUPPORT */
 #endif /* BP_ENABLE_JTAG_SUPPORT */
 

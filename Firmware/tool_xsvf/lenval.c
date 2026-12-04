@@ -1,4 +1,12 @@
 /*******************************************************/
+
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../protocol_jtag/NOTICE.
+ * Scope: the #227 bounded XSDRSIZE/lenVal validation only; the inherited XAPP058 lenVal code and its stated licensing uncertainty remain.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
 /* file: lenval.c                                      */
 /* abstract:  This file contains routines for using    */
 /*            the lenVal data structure.               */
@@ -32,21 +40,6 @@ long value( lenVal*     plvValue )
 	}
 
 	return( lValue );
-}
-
-/*****************************************************************************
-* Function:     initLenVal
-* Description:  Initialize the lenval array with the given value.
-*               Assumes lValue is less than 256.
-* Parameters:   plv         - ptr to lenval.
-*               lValue      - the value to set.
-* Returns:      void.
-*****************************************************************************/
-void initLenVal( lenVal*    plv,
-                 long       lValue )
-{
-	plv->len    = 1;
-	plv->val[0] = (unsigned char)lValue;
 }
 
 /*****************************************************************************

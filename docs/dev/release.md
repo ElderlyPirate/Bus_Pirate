@@ -54,7 +54,8 @@ needs a deliberate feature or optimization decision.
 
 - **Code/build head:** `fcd7d638`.  The firmware and bootloader sources
   at this head are the ones compiled into the images above.
-- **Documentation head:** the commit containing this page.  Its parent chain
+- **Documentation head:** a later documentation-only head (the branch tip after
+  this record; see `git rev-parse docs/flashing-firmware`).  Its parent chain
   includes the build-head commit; the difference is documentation only.  A
   rebuild at the documentation head changes only the eight-character
   `-DVERSION` string embedded by the Makefile, because the docs tree is not

@@ -63,9 +63,10 @@ for the maintainer record.
 ### Integration branches and documentation
 
 The final composition order is **core -> family branches -> #233 -> #245 ->
-#203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire bit-3 follow-up**.
-The round-1 documentation audit fixes are applied after that as docs-only
-commits; they do not change the firmware source.
+#203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire bit-3 follow-up and
+the #245 legacy UART removal**.  The round-1 documentation audit fixes are
+applied after that as docs-only commits; they do not change the firmware
+source.
 
 | Order | PR | Branch / source | Source head | Combined merge commit |
 | ---: | ---: | --- | --- | --- |
@@ -76,6 +77,7 @@ commits; they do not change the firmware source.
 | 17 | #244 | `hardware/assets` | `981f465ae52fd6533d0a13aa09bba9ed71b84356` | `30920074` |
 | 18 | #215 | `docs/flashing-firmware` | `dfaad58ed290c2c8463a1886ec3a3f8572b2387f` (replay base) | `2bd3239b` |
 | 19 | #245 follow-up | `host/python-frontend` | `66696965a06e61fed0c6589aff808b2d1345192f` | `85a80b52` |
+| 20 | #245 UART removal | `host/python-frontend` | `a49b5e63beeb20c858015d4bf18b31e37cf4ad98` | `90eab9a0` |
 
 The local `build/cli-makefile` branch was stale at `36cc3051`; this composition
 used the PR/remote head `e6ffe7c3` as required. The merge history is linear on
@@ -83,7 +85,9 @@ the first parent after the core reset, so the order above is the actual
 composition order. #215 contributes the rebuilt `docs/` tree, the root
 `README.md` and `scripts/bp/README.md`; the new combined code is retained
 unchanged.  The #245 follow-up (`635aae5b`/`66696965`) corrects the host
-raw-wire bit-3 polarity and its documentation after the docs merge.
+raw-wire bit-3 polarity and its documentation after the docs merge.  The second
+#245 follow-up (`a49b5e63`, merged at `90eab9a0`) removes the obsolete binary
+UART host command after #229 retired the `0x03`/`ART1` entry.
 
 ## Conflict resolution summary
 

@@ -42,8 +42,8 @@ under §Build provenance below.
 The composition and merge order are recorded in
 [COMBINED.md](../../COMBINED.md): core, then the family branches, then
 #233 -> #245 -> #203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire
-bit-3 follow-up.  The round-1 documentation audit fixes follow as docs-only
-commits.
+bit-3 follow-up and the #245 legacy UART removal.  The round-1 documentation
+audit fixes follow as docs-only commits.
 
 The stack figures are the linker's maximum dynamic-memory capacity, not a
 measured worst-case stack depth; no high-water or runtime-load measurement is

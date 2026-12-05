@@ -891,8 +891,7 @@ The binary protocol bytes follow the Bus Pirate v2.3+ binary I/O contract:
   and leave with `0xFF`; ADC uses `0x14` and returns two big-endian bytes; PWM
   setup/clear use `0x12`/`0x13`.
 - Enter raw-wire with `0x05` and require `RAW1`; configuration uses
-  `0x80 | cfg` (bit 3 normal 3.3 V output; clear = open drain, bit 2 three-wire,
-  bit 1 LSB-first),
+  `0x80 | cfg` (bit 3 set = normal 3.3 V output; clear = high impedance/open drain, bit 2 three-wire, bit 1 LSB-first),
   speed `0x60 | code`, CS `0x04`/`0x05`, start/stop `0x02`/`0x03`, read
   byte/bit/peek `0x06`/`0x07`/`0x08`, clock tick/low/high `0x09`/`0x0A`/`0x0B`,
   data low/high `0x0C`/`0x0D`, bulk bytes `0x10 | (count - 1)`, and bulk clock

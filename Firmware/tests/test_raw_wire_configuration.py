@@ -42,10 +42,10 @@ for node in host.body:
             constants[node.targets[0].id] = ast.literal_eval(node.value)
         except ValueError:
             pass
-assert constants['RAW_WIRE_CONFIG_OUTPUT'] == 0x00
+assert constants['RAW_WIRE_CONFIG_OUTPUT'] == 0x08
 assert constants['RAW_WIRE_CONFIG_LSB_FIRST'] == 0x02
 assert constants['RAW_WIRE_CONFIG_THREE_WIRE'] == 0x04
-assert constants['RAW_WIRE_CONFIG_HIGH_IMPEDANCE'] == 0x08
+assert constants['RAW_WIRE_CONFIG_HIGH_IMPEDANCE'] == 0x00
 
 body = r'''
 #define YES 1
@@ -101,4 +101,4 @@ for board in ('v3', 'v4'):
         subprocess.run(['gcc', '-std=c99', '-O1', '-Wall', '-Werror',
                         str(path), '-o', str(exe)], check=True)
         subprocess.run([str(exe)], check=True)
-    print('PASS ' + board + ' board masks and bundled host output=0x00/high-Z=0x08', flush=True)
+    print('PASS ' + board + ' board masks and bundled host output=0x08/high-Z=0x00', flush=True)

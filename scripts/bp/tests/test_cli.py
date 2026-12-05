@@ -143,7 +143,6 @@ def test_help_lists_frontend_commands() -> None:
         "raw-wire",
         "i2c",
         "spi",
-        "uart",
         "onewire",
         "eeprom",
         "lcd-test",
@@ -161,7 +160,6 @@ def test_new_mode_groups_require_a_port() -> None:
         ["raw-wire", "config"],
         ["i2c", "scan"],
         ["spi", "config"],
-        ["uart", "config"],
         ["onewire", "reset"],
     ):
         result = runner.invoke(cli, args)

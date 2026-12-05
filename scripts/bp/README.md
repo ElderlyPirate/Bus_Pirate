@@ -44,11 +44,10 @@ Legacy mode mapping: `R`/`W` use two-byte memory addressing
 (`--address-width 2`); `Rs`/`Ws` use one-byte addressing
 (`--address-width 1`).
 
-**`bp uart` is legacy and unsupported by the current image.**  The command
-group is retained in the package for older firmware, but the combined firmware
-refuses the `0x03`/`ART1` binary UART entry with `0x00`.  The terminal UART is a
-terminal feature with ten fixed presets, and target programming uses the gated
-v4 CDC owner.  Do not use `bp uart` as a current workflow.
+The old binary UART host command has been removed.  Firmware PR #229 retired
+the `0x03`/`ART1` mode; the current UART is the terminal mode plus the gated
+v4 CDC programming owner, and this package does not wrap either as a `bp`
+command.
 
 `bp` is a platform-neutral Python package.  It runs on Windows, Linux and
 macOS; only the serial port name differs (`COM6` here,
@@ -372,17 +371,14 @@ fast-read commands that need one or more post-address dummy clocks. The old
 therefore implements the useful generic write path rather than replicating
 those stubs.
 
-### `bp uart` (legacy, not supported by the current image)
+### UART
 
-The `bp uart` group still exists for older firmware images, but the current
-combined firmware **refuses** the binary UART entry: `0x03` returns `0x00` and
-stays in `BBIO1`; `ART1`, `0x07` raw BRG, `0x6x`/`0x8x`/`0x9x` frames and the
-transparent bridge were removed.  The package's UART controller therefore
-cannot enter the mode against this image.
-
-Use the terminal UART for manual inspection and the gated v4 CDC programming
-owner for target transport.  See
-[`docs/protocol/uart/`](../../docs/protocol/uart/README.md).
+There is no binary UART host command.  Firmware PR #229 retired the `0x03`
+binary UART/`ART1` mode, so the legacy `bp uart` group could not work against
+the current image.  The current firmware exposes UART as the terminal mode plus
+the gated v4 CDC programming owner; this package does not wrap either one as a
+`bp` command group.  The old group, `bp.protocol.uart`, and their tests were
+removed.  See [`docs/protocol/uart/`](../../docs/protocol/uart/README.md).
 
 ### `bp onewire`
 
@@ -687,7 +683,6 @@ scripts/bp/
       raw_wire.py       Raw 2-wire/3-wire configuration, bits, bytes, clocks
       i2c.py            Binary I2C, scanning, register helpers, EEPROM transfer
       spi.py            Binary SPI, chip-ID/bulk transfer, LCD adapter v2 cycle
-      uart.py           Binary UART configuration, send, receive, bridge
       onewire.py        Binary 1-Wire ROM/search/scratchpad/memory/status
       xsvf.py           XSVF entry, chain reset/scan, chunk handshake, result mapping
     commands/
@@ -699,7 +694,6 @@ scripts/bp/
       raw_wire.py       `raw-wire` group and raw-wire services
       i2c.py            `i2c` group and register/scan services
       spi.py            `spi` group and chip-ID/read/write services
-      uart.py           `uart` group and send/receive/bridge services
       onewire.py        `onewire` group and ROM/scratchpad/memory services
       script.py         `script`/`raw-script` binary command loop
       eeprom.py         `eeprom` group, text-hex files, EEPROM services
@@ -741,12 +735,11 @@ Extension contracts:
 | `RawWireSession`, `RawWireSessionFactory` | `src/bp/protocol/raw_wire.py` | `configure`, `set_speed`, CS/start/stop/clock/data, bit/byte read/write, bulk clock. |
 | `I2cControlSession`, `I2cDeviceSession`, `EepromSession` | `src/bp/protocol/i2c.py` | `scan`, `configure_speed`, `device`, register byte/word helpers, block transfer, EEPROM read/write/verify. |
 | `SpiSession`, `LcdTestSession` | `src/bp/protocol/spi.py` | `configure_speed`, `configure_spi`, CS, transfer/bulk/read/write, `run_cycle`. |
-| `UartSession`, `UartSessionFactory` | `src/bp/protocol/uart.py` | `configure_speed`, `configure_manual_speed`, `configure`, send, receive, bridge. |
 | `OneWireSession`, `OneWireSessionFactory` | `src/bp/protocol/onewire.py` | Reset, read/write, search/alarm search, ROM read/match/skip, scratchpad, memory, status. |
 | `XsvfSession` | `src/bp/protocol/xsvf.py` | `reset_chain`, `scan_chain`, `play`, `leave_to_terminal`. The command service accepts an injected session factory. |
-| `open_bitbang_session`, `open_raw_wire_session`, `open_i2c_session`, `open_spi_session`, `open_uart_session`, `open_onewire_session`, `open_eeprom_session`, `open_lcd_session`, `open_xsvf_session` | `src/bp/protocol/` | Production factories that own `SerialTransport` plus the mode controller. |
+| `open_bitbang_session`, `open_raw_wire_session`, `open_i2c_session`, `open_spi_session`, `open_onewire_session`, `open_eeprom_session`, `open_lcd_session`, `open_xsvf_session` | `src/bp/protocol/` | Production factories that own `SerialTransport` plus the mode controller. |
 | `VersionInfo`, `EepromLayout`, `ConnectionSettings` | `src/bp/types.py` | Frozen value objects validated at construction. |
-| `SelfTestReport`, `RawWireConfig`, `I2cScanHit`, `SpiConfig`, `UartConfig`, `OneWireRom` | `src/bp/protocol/` | Frozen protocol value objects with validated masks, ranges, and CRC helpers. |
+| `SelfTestReport`, `RawWireConfig`, `I2cScanHit`, `SpiConfig`, `OneWireRom` | `src/bp/protocol/` | Frozen protocol value objects with validated masks, ranges, and CRC helpers. |
 | `ChainScan`, `XsvfPlayReport` | `src/bp/protocol/xsvf.py` | Frozen XSVF scan/result reports, including raw count+IDCODE bytes and decoded IDCODEs. |
 
 These contracts exist because the commands are tested without hardware and
@@ -767,9 +760,10 @@ because the transport/protocol/command split is the package's extension point.
 - **SPI configuration read-back is unavailable:** The firmware accepts
   `0x80 | cfg` but has no configuration-read command. The CLI reports the
   settings it applied rather than reading them back.
-- **The legacy `bp uart` group cannot enter the current image:** the firmware
-  refuses `0x03`, and `ART1`/raw BRG/bridge were removed.  Use the terminal UART
-  or the gated v4 CDC programming owner.
+- **No binary UART host command:** firmware PR #229 retired the `0x03`
+  UART/`ART1` binary mode.  The current UART is the terminal mode plus the
+  gated v4 CDC programming owner, so the legacy `bp uart` group was removed
+  rather than kept as a non-working path.
 - **Three-wire raw bulk writes:** The firmware's three-wire bulk-byte path
   does not return per-byte status and re-clocks the received value. The
   raw-wire controller clocks three-wire bytes bit by bit instead. Two-wire
@@ -970,9 +964,10 @@ Authority and source material used by this package:
   path is not used because it returns no per-byte status and re-clocks the
   received value. This is slower than the old example's bulk call but avoids
   corrupting the bus stream.
-- **UART group is legacy-only:** The package retains the older `bp uart`
-  controller and its tests, but the current firmware refuses the `0x03`
-  entry.  It is not a supported current workflow.
+- **UART is not a binary host group:** The package removed the older `bp uart`
+  controller and its tests because the current firmware refuses the `0x03`
+  entry.  The current UART is the terminal mode plus the gated v4 CDC
+  programming owner.
 - **SPI workflow:** The old `spi_test.py` read/id paths are ported as `bp spi
   read`/`bp spi chip-id`. Its write path was a stub and erase was `pass`, so
   `bp spi write` provides a real generic write instead of reproducing them.
@@ -1065,11 +1060,11 @@ chunk/result/leave handshake.  The test tree is `tests/` with
 
 The package's no-target and target-level coverage, the current pass count, the
 environment and the bench caveats are maintained in
-[`docs/dev/verification.md`](../../docs/dev/verification.md) �Host frontend
+[`docs/dev/verification.md`](../../docs/dev/verification.md) §Host frontend
 basis.  They are not repeated here; a release record, not this command
 reference, owns the pass-count and environment details.
 
-Known limits and quirks are in �Limitations and known issues above.
+Known limits and quirks are in §Limitations and known issues above.
 
 ## License
 

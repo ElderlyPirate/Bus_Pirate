@@ -95,7 +95,8 @@ At build head `2c632c52` (the documentation record began at `bf5b0cb8`):
 | `Firmware/tests` | 49 suite scripts passed; `test_platform.py` is the shared helper, not a suite |
 | `Bootloaders/tests` | 8 tests passed |
 | `scripts/bp/tests` | 460 passed |
-| Markdown link/anchor check | 207 pages, 0 broken targets/anchors |
+| Reproducibility | clean V3/V4 rebuilds at `2c632c52` with `VERSION=2c632c52` matched the recorded SHA-256 |
+| Markdown link/anchor check | 206 pages, 0 broken targets/anchors |
 | Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
 
 These are host/native and image-structure checks.  They are not a hardware,

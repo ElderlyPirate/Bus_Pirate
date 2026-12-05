@@ -15,6 +15,16 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#242 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #242 DIO binary commands. The inherited notice above
+ * applies to the pre-existing material. Original new contributions are
+ * licensed under Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE.
+ * Existing CC0 grants remain.
+ */
+
 #ifndef BP_BINARY_IO_H
 #define BP_BINARY_IO_H
 
@@ -51,6 +61,16 @@
   } while (0)
 
 void enter_binary_bitbang_mode(void);
+
+/**
+ * Reads the current state of the I/O pins.
+ *
+ * The value is in the same format the pin update commands answer with:
+ * AUX0/MOSI/CLK/MISO/CS on bits 4..0.
+ *
+ * @return the current state of the pins.
+ */
+uint8_t bitbang_pin_state_get(void);
 
 /**
  * Sets the direction of the various I/O pins.

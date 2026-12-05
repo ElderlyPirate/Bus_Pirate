@@ -75,9 +75,10 @@ The per-check table is in [checks.md](checks.md); the wiring table is in
   binary bytes return `0x01` without running; a terminal `~` does not
   normally meet it because reaching `HiZ>` resets the board.  See
   [checks.md](checks.md#when-the-run-does-not-start).
-- The v3 column is **not verified on v3 hardware**.  The `PULLUP H` check in
-  that column is reported passing on v3.5 hardware; v3.a is unverified and no
-  v3.a pass is claimed (see [checks.md](checks.md#v3--v4)).
+- The v3 column is **not fully verified by this project**.  The `PULLUP H`
+  check is reported passing on v3.5 hardware, and the issue reporter reports a
+  stock v3a passing with the latest fix.  No internal v3.a bench is claimed
+  (see [checks.md](checks.md#v3--v4)).
 
 ## Related docs
 

@@ -86,7 +86,7 @@ device on the header.
 |---|---|---|
 | `AUX` | drives the `AUX` pin high and reads it high | the pin is held low; inspect the `AUX` pin and header |
 | `MODE LED` | drives the MODE LED line high and reads it high | the line is stuck low; the LED itself may still light |
-| `PULLUP H` | releases the active-low pull-up control, waits 2 ms, then reads the control line high | the pull-ups cannot be enabled; `Bus Hi-Z 1` may follow.  v3.5 hardware reports this check passing; **v3.a is unverified** — do not infer a v3.a result from the v3.5 report |
+| `PULLUP H` | releases the active-low pull-up control, waits 2 ms, then reads the control line high | the pull-ups cannot be enabled; `Bus Hi-Z 1` may follow.  v3.5 hardware reports this check passing; the issue reporter also reports a stock v3a passing with the latest fix.  Our own v3.a bench remains unavailable, so this is reporter evidence, not an internal v3.a qualification |
 | `PULLUP L` | requests the pull-ups off and reads the control line low | the line did not return low; the pull-ups may stay on |
 | `VREG` | enables the regulator and reads the enable line high | the supply cannot switch on; the rail checks may follow |
 | `SCL` | reads the on-board EEPROM clock line high | line stuck low: EEPROM bus, pull-up or short |
@@ -213,9 +213,11 @@ are present on which board.
 | checks, full / short | 21 / 15 | 27 / 22 |
 | SMPS-owned ADC refusal | — | optional build only |
 
-The v3 column is **not verified on v3 hardware**.  `PULLUP H` is read after
-the firmware's 2 ms settle: v3.5 hardware reports it passing; v3.a is
-unverified, and no v3.a pass is claimed.
+The v3 column is **not fully verified by this project**.  `PULLUP H` is read
+after the firmware's 2 ms settle: v3.5 hardware reports it passing, and the
+issue reporter reports a stock v3a passing with the latest fix.  That is
+external reporter evidence; this project has no v3.a bench, so no internal
+v3.a qualification is claimed.
 
 ## What is not checked
 

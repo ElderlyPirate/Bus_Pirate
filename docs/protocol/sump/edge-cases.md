@@ -41,7 +41,7 @@ is in [entry.md](entry.md); the arithmetic behind the depth and rate rows is in
 
 | Trigger | Symptom | Behaviour / recovery |
 |---|---|---|
-| an 8192, 16 384 or 32 768 count | only the low 4, 2 or 1 channel bits carry data | larger captures trade channels for depth; the other bits show the alternating pattern |
+| an 8192, 16 384 or 32 768 count on v4 | only the low 4, 2 or 1 channel bits carry data | larger captures trade channels for depth; the other bits show the alternating pattern.  On v3 the 32 768 tier does not exist (16 384 is the deepest) |
 | a trigger set on a channel the depth drops | the trigger fires, but that channel is absent from the reply | the mask is independent of the recorded set; choose a count that keeps the channel |
 | an 8188 count at 1 MHz | 4096 real samples and 4092 padding bytes | the tier is chosen from the request; use 8192 to reach the packed tier |
 | a count above 32 768 | a long reply that is mostly padding | the capture stays at 32 768; the surplus is padding |

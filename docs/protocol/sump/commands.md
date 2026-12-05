@@ -70,7 +70,8 @@ The read and delay counts are each a 16-bit little-endian value encoding
 `(raw + 1) × 4` samples.  Both are therefore always multiples of four, with a
 minimum of 4.  There is no way to express 8191, 4095 or any other count that is
 not a multiple of four.  The largest expressible read count is 262 144 samples;
-the largest capture is 32 768 samples (see [depth.md](depth.md)).
+the largest capture is 32 768 samples on v4 and 16 384 on v3 (see
+[depth.md](depth.md)).
 
 The delay count is the number of samples **after** the trigger.  It is clamped
 to the capture size, so a delay larger than the window means "trigger at the

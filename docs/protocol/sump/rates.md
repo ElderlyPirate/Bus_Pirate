@@ -164,7 +164,7 @@ divider.
 | maximum rate | 16 MHz; the window is at most 128 µs on v4 |
 | exact spacing with a long window | 1 MHz |
 | every channel with a moderate window | 4096 samples or fewer, at a timer rate |
-| the deepest capture | 32 768 samples at a timer rate; one channel is kept |
+| the deepest capture | 32 768 samples at a timer rate on v4 (16 384 on v3); one channel is kept |
 
 On v3 the engines and divider mapping are the same and the 4 MHz loop has the
 larger jitter noted above.  The v3 fast capacities differ; see

@@ -137,11 +137,12 @@ capture, any trigger wait, and the transfer.
 
 A trigger that never arrives adds an unbounded wait before the capture even
 starts.  Use a client timeout that is longer than the expected capture, and be
-ready to abort.
+ready to abort.  The table is the v4 depth set; on v3 the largest capture is
+16 384 samples and the byte tier is 2048.
 
 After the capture, the transfer itself takes time on v3: 4096 bytes at
-115200 baud occupy the UART for about 0.36 s (10 bits per byte), and 32768
-bytes for about 2.8 s.  On v4 the transfer is over USB and is much shorter.
+115200 baud occupy the UART for about 0.36 s (10 bits per byte), and 16 384
+bytes for about 1.4 s.  On v4 the transfer is over USB and is much shorter.
 
 ## Leaving and recovering
 

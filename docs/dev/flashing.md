@@ -15,14 +15,14 @@ owner audit; see [release.md §Documentation provenance](release.md#documentatio
 
 ## Current image
 
-The images are built at **`fcd7d638`** with the #203 command-line Makefile and
+The images are built at **`2c632c52`** with the #203 command-line Makefile and
 are image-ready (not hardware-qualified).  The authoritative record, including
 the documentation head, is [release.md §Current combined image](release.md#current-combined-image).
 
 | Image | Size | SHA-256 |
 |---|---|---|
-| `Firmware/bpv3.hex` | 266,008 bytes | `da89a24599b731e6856c66ecadb39fc4cd1b1d2863003d9b3b01e74f89902a31` |
-| `Firmware/bpv4.hex` | 433,103 bytes | `679657fb865c4a949e1ba88ddb33a0e513053be30a0bb429ecbff61f5185da69` |
+| `Firmware/bpv3.hex` | 266,008 bytes | `52749b76dbb9a1d052e44e9b4d9e782d6fce1b7a33c0eb72aabc32d298587006` |
+| `Firmware/bpv4.hex` | 433,103 bytes | `411379dc51e5909cdcd017089f975540a02925292a05d062ee1322f392f86d86` |
 | `Bootloaders/v3/build/bpv3-bootloader.hex` | 10,391 bytes | `637c6656b512f2276a87f6c988e4678322a42b7cce9f4073e9ebc0c1294a8b30` |
 | `Bootloaders/v4/build/bpv4-bootloader.hex` | 26,042 bytes | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
 

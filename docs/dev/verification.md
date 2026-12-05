@@ -86,7 +86,7 @@ and the audit fix record; they are not duplicated per page.
 
 ## Release-check record
 
-At build head `fcd7d638` (the documentation head containing the round-1 fixes,
+At build head `2c632c52` (the documentation head containing the round-1 fixes,
 before the record-only commit):
 
 | Check | Result |

@@ -17,10 +17,10 @@ build result; no hardware, USB or bench qualification is claimed.
 
 | Item | V3 | V4 |
 |---|---|---|
-| Build head (`-DVERSION`) | `fcd7d638` | `fcd7d638` |
+| Build head (`-DVERSION`) | `2c632c52` | `2c632c52` |
 | Intel HEX | `Firmware/bpv3.hex` | `Firmware/bpv4.hex` |
 | HEX size | 266,008 bytes | 433,103 bytes |
-| HEX SHA-256 | `da89a24599b731e6856c66ecadb39fc4cd1b1d2863003d9b3b01e74f89902a31` | `679657fb865c4a949e1ba88ddb33a0e513053be30a0bb429ecbff61f5185da69` |
+| HEX SHA-256 | `52749b76dbb9a1d052e44e9b4d9e782d6fce1b7a33c0eb72aabc32d298587006` | `411379dc51e5909cdcd017089f975540a02925292a05d062ee1322f392f86d86` |
 | Program memory | 63,369 bytes (`0xF789`, 99%) | 110,367 bytes (`0x1AF1F`, 44%) |
 | Data memory | 4,512 bytes (`0x11A0`, 55%) | 14,412 bytes (`0x384C`, 87%) |
 | Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,964 bytes (`0x7AC`) |
@@ -52,7 +52,7 @@ needs a deliberate feature or optimization decision.
 
 ## Build provenance
 
-- **Code/build head:** `fcd7d638`.  The firmware and bootloader sources
+- **Code/build head:** `2c632c52`.  The firmware and bootloader sources
   at this head are the ones compiled into the images above.
 - **Documentation head:** a later documentation-only head (the branch tip after
   this record; see `git rev-parse docs/flashing-firmware`).  Its parent chain

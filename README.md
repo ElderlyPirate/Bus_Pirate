@@ -96,7 +96,7 @@ The firmware is built and flashed with the steps in
 [docs/dev/](docs/dev/README.md) — see [building](docs/dev/building.md) and
 [flashing](docs/dev/flashing.md). The combined **v9.0** V3/V4 image is recorded
 as image-ready in [docs/dev/release.md](docs/dev/release.md) §Current combined
-image, with the build head `fcd7d638`, image sizes and SHA-256 hashes; its
+image, with the build head `2c632c52`, image sizes and SHA-256 hashes; its
 composition, merge order, sizes and licensing are in [COMBINED.md](COMBINED.md).
 The V3 HEX is 266,008 bytes and the V4 HEX 433,103 bytes; both loaders are
 built at the same head. No hardware or bench qualification is claimed.

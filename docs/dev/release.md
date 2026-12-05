@@ -17,10 +17,10 @@ build result; no hardware, USB or bench qualification is claimed.
 
 | Item | V3 | V4 |
 |---|---|---|
-| Build head (`-DVERSION`) | `TBD-BUILD-HEAD` | `TBD-BUILD-HEAD` |
+| Build head (`-DVERSION`) | `fcd7d638` | `fcd7d638` |
 | Intel HEX | `Firmware/bpv3.hex` | `Firmware/bpv4.hex` |
-| HEX size | TBD | TBD |
-| HEX SHA-256 | TBD | TBD |
+| HEX size | 266,008 bytes | 433,103 bytes |
+| HEX SHA-256 | `da89a24599b731e6856c66ecadb39fc4cd1b1d2863003d9b3b01e74f89902a31` | `679657fb865c4a949e1ba88ddb33a0e513053be30a0bb429ecbff61f5185da69` |
 | Program memory | 63,369 bytes (`0xF789`, 99%) | 110,367 bytes (`0x1AF1F`, 44%) |
 | Data memory | 4,512 bytes (`0x11A0`, 55%) | 14,412 bytes (`0x384C`, 87%) |
 | Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,964 bytes (`0x7AC`) |
@@ -31,8 +31,8 @@ The bootloaders were built at the same head:
 | Item | v3 loader | v4 loader |
 |---|---|---|
 | Intel HEX | `Bootloaders/v3/build/bpv3-bootloader.hex` | `Bootloaders/v4/build/bpv4-bootloader.hex` |
-| HEX size | TBD | TBD |
-| HEX SHA-256 | TBD | TBD |
+| HEX size | 10,391 bytes | 26,042 bytes |
+| HEX SHA-256 | `637c6656b512f2276a87f6c988e4678322a42b7cce9f4073e9ebc0c1294a8b30` | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
 
 The `-DVERSION` value embedded by the Makefile is the Git short head at build
 time.  The documentation head that contains this record is a later docs-only
@@ -52,11 +52,11 @@ needs a deliberate feature or optimization decision.
 
 ## Build provenance
 
-- **Code/build head:** `TBD-BUILD-HEAD`.  The firmware and bootloader sources
+- **Code/build head:** `fcd7d638`.  The firmware and bootloader sources
   at this head are the ones compiled into the images above.
 - **Documentation head:** the commit containing this page.  Its parent chain
   includes the build-head commit; the difference is documentation only.  A
-  rebuild at the documentation head changes only the four-character
+  rebuild at the documentation head changes only the eight-character
   `-DVERSION` string embedded by the Makefile, because the docs tree is not
   compiled.
 - **Image status:** image-ready means the four HEX files were produced by the

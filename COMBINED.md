@@ -20,9 +20,12 @@ license policy, the build/test state and the image-ready documentation step.
   merge, the #245 raw-wire bit-3 host follow-up was merged; the round-1
   documentation audit fixes are then applied on top as docs-only changes.
 - The V3 and V4 firmware images and both bootloader images were built locally
-  at the build head recorded in `docs/dev/release.md`. **The combined image is
-  ready**; the HEX files are local build products, not committed or published
-  binaries. No production or hardware qualification is claimed.
+  at **`fcd7d638`**, the head with the round-1 documentation fixes before the
+  record-only release commit.  **The combined image is ready**; the HEX files
+  are local build products, not committed or published binaries.  Sizes,
+  SHA-256 hashes and the documentation-head relationship are in
+  [docs/dev/release.md](docs/dev/release.md#current-combined-image).
+  No production or hardware qualification is claimed.
 - No GitHub comments or PR-body updates were made by this composition.
 
 ## Documentation provenance

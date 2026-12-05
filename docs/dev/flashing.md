@@ -13,6 +13,23 @@ hashes, in [release.md](release.md) §Current combined image; this page does not
 claim a hardware or bench result.  The documentation tree itself is under
 owner audit; see [release.md §Documentation provenance](release.md#documentation-provenance).
 
+## Current image
+
+The images are built at **`fcd7d638`** with the #203 command-line Makefile and
+are image-ready (not hardware-qualified).  The authoritative record, including
+the documentation head, is [release.md §Current combined image](release.md#current-combined-image).
+
+| Image | Size | SHA-256 |
+|---|---|---|
+| `Firmware/bpv3.hex` | 266,008 bytes | `da89a24599b731e6856c66ecadb39fc4cd1b1d2863003d9b3b01e74f89902a31` |
+| `Firmware/bpv4.hex` | 433,103 bytes | `679657fb865c4a949e1ba88ddb33a0e513053be30a0bb429ecbff61f5185da69` |
+| `Bootloaders/v3/build/bpv3-bootloader.hex` | 10,391 bytes | `637c6656b512f2276a87f6c988e4678322a42b7cce9f4073e9ebc0c1294a8b30` |
+| `Bootloaders/v4/build/bpv4-bootloader.hex` | 26,042 bytes | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
+
+The documentation head is a later record-only commit; it changes no firmware
+source.  See [release.md §Build provenance](release.md#build-provenance).  The
+documentation tree is under owner audit and is not owner-approved.
+
 ## Scope
 
 - **In:** bootloader entry on v3 and v4; port identification; building and

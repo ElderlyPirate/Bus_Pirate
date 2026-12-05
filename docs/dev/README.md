@@ -20,10 +20,11 @@ This README is a map, not the manual — the details live in the files below.
 
 The final combined **v9.0** image (V3/V4 with 5.0 bootloaders) is recorded as
 image-ready in [release.md](release.md) §Current combined image, with the build
-head and image hashes.  The composition, merge order, sizes and per-component
-licensing are in [COMBINED.md](../../COMBINED.md).  The documentation tree was
-produced by a DeepSeek docs worker without owner authorization and is under
-owner audit; see [release.md](release.md#documentation-provenance).
+head `fcd7d638`, image sizes and SHA-256 hashes.  The composition, merge order,
+sizes and per-component licensing are in [COMBINED.md](../../COMBINED.md).  The
+documentation tree was produced by a DeepSeek docs worker without owner
+authorization and is under owner audit; see
+[release.md](release.md#documentation-provenance).
 
 | File | Covers |
 |---|---|

@@ -84,6 +84,25 @@ The release-record host run (host suite) and its environment are recorded in
 the build record at [release.md §Current combined image](release.md#current-combined-image)
 and the audit fix record; they are not duplicated per page.
 
+## Release-check record
+
+At build head `fcd7d638` (the documentation head containing the round-1 fixes,
+before the record-only commit):
+
+| Check | Result |
+|---|---|
+| V3/V4 firmware build | clean; sizes and hashes in [release.md](release.md#current-combined-image) |
+| v3/v4 bootloader build | clean; sizes and hashes in [release.md](release.md#current-combined-image) |
+| `Firmware/tests` | 49 suite scripts passed; `test_platform.py` is the shared helper, not a suite |
+| `Bootloaders/tests` | 8 tests passed |
+| `scripts/bp/tests` | 491 passed |
+| Markdown link/anchor check | 207 pages, 0 broken targets/anchors |
+| Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
+
+These are host/native and image-structure checks.  They are not a hardware,
+USB, electrical or target-qualification result.  The two AVRISP XC16 gates
+passed with the XC16 2.10 compiler.
+
 ## Documentation provenance
 
 The rebuilt `docs/` tree and the documentation edits at `2bd3239b`/`85a80b52`

@@ -10,6 +10,16 @@ All legacy host trees were removed after their functionality was ported; only
 the `bp` package remains under `scripts/`.  SVF to XSVF conversion is not part
 of this package; it remains an external Xilinx toolchain step.
 
+## Contents
+
+- [Scope](#scope) · [Requirements and installation](#requirements-and-installation)
+  · [Quick start](#quick-start) · [Configuration](#configuration)
+  · [Command reference](#command-reference)
+  · [Architecture and module boundaries](#architecture-and-module-boundaries)
+  · [Limitations and known issues](#limitations-and-known-issues)
+  · [Protocol notes](#protocol-notes)
+  · [License](#license)
+
 ## Scope
 
 Implemented commands:

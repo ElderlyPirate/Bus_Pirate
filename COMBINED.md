@@ -196,7 +196,7 @@ stack high-water marks or runtime load.
 - Output: `bpv4.hex` 433,103 bytes; the ELF and map are local build products
   whose debug-metadata size depends on the build path.
 
-Both builds are reproducible from the source commit containing this file; the
+Both builds are reproducible from build head `2c632c52`; the
 `bpv3`/`bpv4` objects and images are ignored build products and are not
 committed. The built HEX files are the image-ready V3/V4 artifacts; no image
 binary is pushed to the repository.
@@ -223,7 +223,7 @@ validation, USB enumeration, target-device programming or bench qualification.
 
 ## Deferred and unresolved
 
-- **The final image is built and ready** at the head containing this file:
+- **The final image is built and ready** at build head `2c632c52`:
   V3 and V4 application images (v9.0) and both 5.0 bootloader images. The
   images are not hardware-qualified, and no bench or electrical claim is made.
 - The V3 image is at 99% of program flash. Further V3-only growth is likely to

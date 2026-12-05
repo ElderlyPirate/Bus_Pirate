@@ -73,11 +73,11 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 sessions.  The no-target hardware paths that its own README records as
 exercised are the port listing, banner read, binary entry/reset/pins, mode
 configuration, 1-Wire reset/scan, I2C scan, a script reset and the XSVF
-reset/scan/leave sequence.  EEPROM, LCD, UART send/receive and 1-Wire device
-commands and SPI chip-ID/read/write remain fake-transport and source-level
-only.  The legacy `bp uart` group is not exercised against the current image
-because the firmware refuses the `0x03` entry.  These are coverage statements,
-not pass counts; the authoritative list is `scripts/bp/README.md`
+reset/scan/leave sequence.  EEPROM, LCD, 1-Wire device commands and SPI
+chip-ID/read/write remain fake-transport and source-level only.  There is no
+binary UART host group: the firmware refuses the `0x03` entry, so the legacy
+`bp uart` command was removed.  These are coverage statements, not pass
+counts; the authoritative list is `scripts/bp/README.md`
 §Limitations and known issues.
 
 The release-record host run (host suite) and its environment are recorded in
@@ -86,8 +86,7 @@ and the audit fix record; they are not duplicated per page.
 
 ## Release-check record
 
-At build head `2c632c52` (the documentation head containing the round-1 fixes,
-before the record-only commit):
+At build head `2c632c52` (the documentation record began at `bf5b0cb8`):
 
 | Check | Result |
 |---|---|
@@ -95,7 +94,7 @@ before the record-only commit):
 | v3/v4 bootloader build | clean; sizes and hashes in [release.md](release.md#current-combined-image) |
 | `Firmware/tests` | 49 suite scripts passed; `test_platform.py` is the shared helper, not a suite |
 | `Bootloaders/tests` | 8 tests passed |
-| `scripts/bp/tests` | 491 passed |
+| `scripts/bp/tests` | 460 passed |
 | Markdown link/anchor check | 207 pages, 0 broken targets/anchors |
 | Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
 

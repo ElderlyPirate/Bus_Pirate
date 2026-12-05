@@ -73,9 +73,9 @@ drives):
 The repository also ships the `bp` console frontend for host-side workflows:
 version and port discovery, BBIO, raw wire, I2C, SPI, 1-Wire, EEPROM, LCD
 test, XSVF and scripts. See [docs/dev/tooling.md](docs/dev/tooling.md) and
-[scripts/bp/README.md](scripts/bp/README.md). The host `bp uart` group is
-legacy and unsupported by the current image; the firmware refuses the `0x03`
-binary UART entry.
+[scripts/bp/README.md](scripts/bp/README.md). The old binary UART host group was
+removed; the firmware refuses the `0x03`/`ART1` entry and the current UART is a
+terminal mode plus the gated v4 CDC programming owner.
 
 ## Purchasing
 

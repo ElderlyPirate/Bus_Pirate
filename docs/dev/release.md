@@ -54,12 +54,16 @@ needs a deliberate feature or optimization decision.
 
 - **Code/build head:** `2c632c52`.  The firmware and bootloader sources
   at this head are the ones compiled into the images above.
-- **Documentation head:** a later documentation-only head (the branch tip after
-  this record; see `git rev-parse docs/flashing-firmware`).  Its parent chain
-  includes the build-head commit; the difference is documentation only.  A
-  rebuild at the documentation head changes only the eight-character
-  `-DVERSION` string embedded by the Makefile, because the docs tree is not
-  compiled.
+- **Documentation head:** the docs-only branch tip after the build.  The
+  round-1 audit record was committed at `bf5b0cb8`; later documentation-only
+  commits change no firmware source.  A rebuild at the documentation head
+  changes only the eight-character `-DVERSION` string embedded by the
+  Makefile, because the docs tree is not compiled.
+- **Reproducibility:** clean `Firmware/Makefile` builds at `2c632c52` with
+  `VERSION=2c632c52` reproduce the recorded SHA-256 values.  The HEX embeds
+  that short version string, so a build at a different head produces a
+  different hash by design; compare hashes only at the same source head and
+  `VERSION`.
 - **Image status:** image-ready means the four HEX files were produced by the
   documented command-line build at the recorded head and passed the native,
   bootloader and host checks.  It does **not** mean hardware-qualified,

@@ -93,8 +93,9 @@ loop pass. CN is change notification, not an unlimited edge FIFO:
 - interrupt latency can merge adjacent transitions, so two edges closer
   together than the interrupt response can produce one marker (or none);
 - a full 32-entry marker ring aborts the capture (see below);
-- the SPI input FIFOs and the terminal output buffer also bound throughput,
-  and their overflow aborts the capture;
+- the SPI input FIFOs bound throughput, and their overflow aborts the capture;
+  on v3 the terminal output buffer can also abort, while the v4 CDC queue
+  stalls the writer and can miss edges instead of aborting;
 - the handler records only actual level changes, so an unrelated
   change-notification event does not inject a marker.
 

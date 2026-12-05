@@ -146,11 +146,11 @@ Two buffer sizes are often confused:
 The v3 terminal buffer is smaller so the image fits the PIC24FJ64GA002 RAM.
 The terminal output buffer is not extra receive capacity for UART.
 
-The ring is reset when the port is enabled — after `W`, after a binary
-speed/frame change, and when `(4)` re-runs the setup — and it is also cleared
-when the port is disabled (`w`, a mode change, a reset).  Words queued before
-one of those steps are lost.  The overrun counter is different: a disable
-leaves it intact, and the next enable resets it.
+The ring is reset when the port is enabled - after `W` and when `(4)` re-runs
+the setup - and it is also cleared when the port is disabled (`w`, a mode
+change, a reset).  Words queued before one of those steps are lost.  The
+overrun counter is different: a disable leaves it intact, and the next enable
+resets it.
 
 ## Example session
 

@@ -55,7 +55,8 @@ concrete trigger, the observable symptom, and the behaviour or recovery.
 | The header line is pasted back | the entry falls back to the prompts | type the fields without `brg`; the header is an echo, not an input form |
 | An incomplete one-line list | the prompts run and the typed values are discarded | give all fields through `output`; `duplex` may be omitted |
 | Setup values separated by commas | the entry falls back to the prompts | use spaces; the setup parser consumes only spaces between fields |
-| A custom/raw baud was expected | `Terminal UART presets only: … No custom/raw BRG or programming fallback.` and a re-ask | choose one of the ten presets; there is no custom route |
+| A speed above 10 or the old custom field was entered | `Custom/raw UART setup removed; board left in HiZ. No programming fallback.` and no re-ask | choose one of the ten presets; there is no custom route |
+| Another invalid setup field | `Terminal UART presets only: … No custom/raw BRG or programming fallback.` and a re-ask | correct the field |
 | `Idle 0` plus half duplex | `Invalid choice, try again` at `Duplex:`; a one-line combination falls back to the prompts | use `Idle 1` for half duplex |
 | MIDI expected as a custom rate | it is a fixed preset | choose speed `10` (31250 bps) |
 | Output type left at the default | the open-drain TX line needs a pull-up | choose `2. Normal`, or fit a pull-up |

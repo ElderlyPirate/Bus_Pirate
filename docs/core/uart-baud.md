@@ -62,9 +62,11 @@ qualification record and a nonzero clock-uncertainty bound.  The core fixture's
 
 ## Terminal use
 
-The terminal UART uses the solver for its ten fixed presets and a nominal policy;
+The UART mode uses the solver for its ten fixed presets and a nominal policy;
 it does not expose a raw BRG field.  A failed solve marks a command error and
-does not silently select another rate.
+does not silently select another rate.  The v3 console `b` command is separate:
+its menu still has the legacy raw-BRG entry documented in
+[generic/navigation.md](../generic/navigation.md#terminal-baud--b).
 
 ## v3 / v4
 

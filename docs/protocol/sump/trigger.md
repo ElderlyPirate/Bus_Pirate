@@ -126,9 +126,10 @@ then fills the window at the fixed engine rate.
 The trigger wait at a fast rate is checked for a host byte every few thousand
 polls.  A byte sent during the wait aborts the capture.  A byte sent during the
 short post-trigger window is not polled until the window and the readout
-finish; the window is about 1 ms on v4 (2.05 ms for 4096 samples at 2 MHz on
-v3), and the readout follows it (about 0.36 s for 4096 bytes at 115200 baud on
-v3; [readout.md](readout.md#aborts-and-bytes-during-a-reply)).
+finish; the window is about 1 ms on v4 (about 1.02 ms for 2048 samples at
+2 MHz on v3; 2.05 ms only for a 4096-sample timer capture), and the readout
+follows it (about 0.36 s for 4096 bytes at 115200 baud on v3;
+[readout.md](readout.md#aborts-and-bytes-during-a-reply)).
 
 ## Missing trigger
 

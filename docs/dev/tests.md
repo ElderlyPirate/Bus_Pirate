@@ -89,9 +89,9 @@ imported by the other harnesses).
 | `test_raw2wire_atr.py` | production 2-Wire ATR reset/read ordering and decode contracts | direct; `gcc`; optional revision argument |
 | `test_spi.py` | production binary SPI dispatch and CS paths with register and host-I/O mocks | direct, `--case manual|auto|preserve`; `gcc` |
 | `test_sump.py` | production SUMP C with PIC-width integers: capacity, readout, count, parser, trigger, timer, LED, rollover and assembly fixture | direct, `--case`; `gcc` |
-| `test_uart.py` | production UART setup/dispatch regressions: setup, binary, bridge, common paths, restore, detection, baud | direct, `--case`; `gcc` |
+| `test_uart.py` | production UART setup/dispatch regressions: setup, removed binary/bridge paths, common paths, restore, detection, baud | direct, `--case`; `gcc` |
 | `test_uart_backpressure.py` | actual UART streaming loops and CDC writers under bounded host stalls | direct; `gcc` |
-| `test_uart_bulk.py` | production binary UART plus the RX ring/ISR under a dense loopback schedule | direct; `gcc` |
+| `test_uart_bulk.py` | production v4 programming-owner bulk/conservation under bounded CDC stalls | direct; `gcc` |
 | `test_uart_rx.py` | production UART2 driver against a four-deep FIFO mock: register ordering, ring ownership, delayed interrupts | direct, `--case`; `gcc` |
 | `test_uart_hd_owner.py` | checked HD owner: bounded start staging rather than per-word holds | direct; `gcc` |
 | `test_uart_hd_stream.py` | actual HD ring/Timer ISR with a timed UART FIFO, echo and following reply | direct; `gcc` |

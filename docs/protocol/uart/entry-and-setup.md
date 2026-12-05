@@ -154,15 +154,22 @@ about 114285.7 bps.  The 31250 preset is also a solved divider, not a raw
 BRG entry.  See [docs/core/uart-baud.md](../../core/uart-baud.md) for the
 solver and the rejection policy.
 
-There is **no custom or raw-BRG entry**.  Sending an out-of-range speed, or
-a line with a removed custom field, prints:
+There is **no custom or raw-BRG entry**.  A speed above 10, or a request that
+sets the old custom field (`speed 10` with a data/parity value above 4), is
+rejected with:
+
+```
+Custom/raw UART setup removed; board left in HiZ. No programming fallback.
+```
+
+and the board returns to HiZ without re-asking.  Other invalid fields print:
 
 ```
 Terminal UART presets only: 1=300 2=1200 3=2400 4=4800 5=9600
 6=19200 7=38400 8=57600 9=115200 10=31250. No custom/raw BRG or programming fallback.
 ```
 
-and re-asks at `(1)>`.  There is also **no entry-time auto-baud option**; the
+and re-ask at `(1)>`.  There is also **no entry-time auto-baud option**; the
 `(4)` macro measures a rate passively (see [macros.md](macros.md)).
 
 ## Frame and line settings

@@ -60,7 +60,7 @@ No production profile is enabled without a board/environment/transport
 qualification record and a nonzero clock-uncertainty bound.  The core fixture's
 500 ppm value is not production clock data.
 
-## Terminal use
+## UART mode use
 
 The UART mode uses the solver for its ten fixed presets and a nominal policy;
 it does not expose a raw BRG field.  A failed solve marks a command error and

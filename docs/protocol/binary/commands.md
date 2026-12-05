@@ -22,8 +22,7 @@ mode decide:
   sub-protocol, `0x00` is that mode's exit and `0x01` re-prints **its**
   identifier.
 - `0x0F` is the terminal return in BBIO1 only.  In the nibble-group modes it
-  is a mode-specific byte; in I2C it starts the sniffer and in UART it enters
-  the bridge.  See [edge-cases.md](edge-cases.md#0x0f-inside-a-mode-does-not-return-to-the-terminal)
+  is a mode-specific byte; in I2C it starts the sniffer.  See [edge-cases.md](edge-cases.md#0x0f-inside-a-mode-does-not-return-to-the-terminal)
   §`0x0F` inside a mode.
 - `0x8x` is per mode: SPI and `RAW1` both use bit 3 for normal output, but
   their other configuration bits differ. Use the mode's own page.
@@ -171,7 +170,7 @@ check the selection in the terminal first, or use `AUX` / `CS` from BBIO1.
 | `0x00` | re-print `BBIO1` (no state change) | `BBIO1` |
 | `0x01` | enter binary SPI | `SPI1` |
 | `0x02` | enter binary I2C | `I2C1` |
-| `0x03` | enter binary UART | `ART1` |
+| `0x03` | retired UART entry; refused | `0x00`; stays in `BBIO1` |
 | `0x04` | enter binary 1-Wire | `1W01` |
 | `0x05` | enter raw wire | `RAW1` |
 | `0x06` | enter OpenOCD JTAG | `OCD1` |
@@ -190,14 +189,17 @@ check the selection in the terminal first, or use `AUX` / `CS` from BBIO1.
 | `0x70` | wait for an edge on the selected AUX pin | 2 bytes (see below) |
 
 Reserved or unrecognised commands are answered with `0x00`; these include
-`0x0A`–`0x0E`, `0x17`, `0x19`–`0x3F`, `0x60`–`0x6F` and `0x71`–`0x7F`.
+`0x03` (retired UART), `0x0A`–`0x0E`, `0x17`, `0x19`–`0x3F`, `0x60`–`0x6F`
+and `0x71`–`0x7F`.
 The ranges `0x40`–`0x5F` and `0x80`–`0xFF` are not commands at all.
 
 ### Entering the sub-protocols (`0x01`–`0x09`, `0x18`)
 
 Each entry switches the layer to that protocol's command loop and prints the
 protocol's identifier.  Send `0x00` to the sub-protocol to return to `BBIO1`.
-The XSVF player is the exception: it ignores `0x00`, so use `0x0F` (below).
+`0x03` is the exception: the retired UART entry is answered with `0x00` and the
+layer stays in `BBIO1`.  The XSVF player is the other exception: it ignores
+`0x00`, so use `0x0F` (below).
 The command sets and links are in [sub-protocols.md](sub-protocols.md); the
 `0x08`/`0x09` personalities are in
 [the AVRISP-MKII set](../../programmers/avrisp/entry.md).  Those two

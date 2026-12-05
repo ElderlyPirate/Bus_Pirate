@@ -88,14 +88,15 @@ The capture time is samples ÷ rate; the readout follows afterwards.
 |---|---|---|
 | 2048 samples | 16 MHz | 128 µs |
 | 2048 samples | 2 MHz | 1.02 ms |
-| 4096 samples | 2 MHz (v3) | 2.05 ms |
+| 2048 samples | 2 MHz (v3) | 1.02 ms |
 | 4096 samples | 1 MHz | 4.1 ms |
 | 32 768 samples | 1 MHz | 32.8 ms |
 | 4096 samples | 10 kHz | 410 ms |
 | 32 768 samples | 10 kHz | 3.3 s |
 
 The fast buffer is the reason a fast capture is short: it holds 2048 samples on
-v4 (4096 at 2/4 MHz on v3).  A long window always means a timer rate.
+v4; on v3 it holds 2048 samples at 2/4 MHz and 1024 at 8/16 MHz.  A long window
+always means a timer rate.
 
 ## The default rate
 
@@ -103,7 +104,8 @@ After entry, `0x00` or any completed capture, **no divider is set**.  The
 default timer period is 1601 ticks, which gives about 9.994 kHz.  The 1601 is
 a timer period, not a divider value; sending `0x80` with `x=1601` would select
 a different, much faster rate (about 62 kHz).  A host that sends `0x01` without
-setting a divider gets a 4096-sample capture at about 9.994 kHz, not at 1 MHz.
+setting a divider gets a 4096-sample capture on v4 (2048 on v3) at about
+9.994 kHz, not at 1 MHz.
 Always send `0x80` before a capture whose rate matters; `x=10 000` selects the
 default period explicitly.
 

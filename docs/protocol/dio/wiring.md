@@ -29,21 +29,23 @@ are ordinary pins.  A value above `0x1F` does not add pins: only bits 4–0
 exist, and bits 6–5 are ignored in a direction value.
 
 The header order and the `v`-table order agree on both boards; the value-bit
-order is different from both.  This table maps them:
+order is different from both.  The table uses the **printed legend numbers**
+from the firmware's `v` row, not left-to-right positions:
 
 | Header pin | Value bit | `v` column, v3 | `v` column, v4 |
 |---|---|---|---|
-| `AUX` | 4 (`0x10`) | 6 | 8 |
-| `MOSI` | 3 (`0x08`) | 8 | 12 |
-| `CLK` | 2 (`0x04`) | 7 | 11 |
-| `MISO` | 1 (`0x02`) | 10 | 10 |
-| `CS` | 0 (`0x01`) | 9 | 9 |
+| `AUX` | 4 (`0x10`) | 6 | 5 |
+| `MOSI` | 3 (`0x08`) | 8 | 1 |
+| `CLK` | 2 (`0x04`) | 7 | 2 |
+| `MISO` | 1 (`0x02`) | 0 (printed `0.(Bk)`, the tenth slot) | 3 |
+| `CS` | 0 (`0x01`) | 9 | 4 |
 
-Column numbers are 1-based.
+The v3 `MISO` column prints `0` in the legend; it is the tenth column from the
+left.  Do not read it as "no column".
 
 The v4 header also carries `AUX1` and `AUX2`.  They are **not** in a value;
-use the AUX-target path ([aux-pin.md](aux-pin.md)).  Their `v` columns are 7
-(`AUX1`) and 6 (`AUX2`).
+use the AUX-target path ([aux-pin.md](aux-pin.md)).  Their printed `v` columns
+are 6 (`AUX1`) and 7 (`AUX2`).
 
 ## Header order per board
 

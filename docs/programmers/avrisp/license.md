@@ -10,8 +10,8 @@ files.  The inherited LUFA and AVRISP-MKII licence text is preserved verbatim
 in [lufa-license.txt](lufa-license.txt); vendor contact addresses are omitted
 from that copy, but the copyright notices and permission terms are unchanged.
 
-The licence is MIT-style and permissive; a commercial opt-out option
-(payment of a fee) exists in LUFA's own licensing notes if ever required.
+The licence is MIT-style and permissive, as the preserved text states.  No
+separate commercial opt-out is part of the shipped licence copy.
 Original PIC24 Bus Pirate port additions are licensed under the Apache
 License, Version 2.0, as identified in the files and in the repository
 [NOTICE](../../../NOTICE).  This page records only the LUFA-derived part; the

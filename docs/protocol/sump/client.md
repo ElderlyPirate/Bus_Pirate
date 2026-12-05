@@ -31,7 +31,7 @@ ancillary version string `enh`, the enhanced-profile marker:
 |---|---|---|
 | device name | `BPv4` | `BPv3` |
 | probe slots | 8 (7 wired) | 5 |
-| sample memory | 4096 bytes | 4096 bytes |
+| sample memory | 4096 bytes | 2048 bytes |
 | maximum rate | 16 000 000 Hz | 16 000 000 Hz |
 | protocol version | 2 | 2 |
 | ancillary version string | `enh` | `enh` |

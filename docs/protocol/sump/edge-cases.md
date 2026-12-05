@@ -32,7 +32,7 @@ is in [entry.md](entry.md); the arithmetic behind the depth and rate rows is in
 | a 1.05 MHz request | the capture runs at 1 MHz | the timer band starts at divider 94; the 2 MHz engine starts at divider 93 |
 | a request slower than about 6 Hz | the capture runs at a different rate | only the low 24 bits of the divider fit the command; the request wraps |
 | a request for exact spacing at 4 or 8 MHz | up to one cycle of jitter per pass (up to two on the v3 4 MHz loop) | the long-term rate is exact; use 1 MHz, 2 MHz or 16 MHz when every interval must match |
-| no divider sent | a 4096-sample capture at about 9.994 kHz, not 1 MHz | every reset restores the 1601-tick default timer period; no divider is set, so send `0x80` before every capture |
+| no divider sent | a 4096-sample capture on v4 (2048 on v3) at about 9.994 kHz, not 1 MHz | every reset restores the 1601-tick default timer period; no divider is set, so send `0x80` before every capture |
 | a trigger wait longer than the 32-bit sample counter | no visible symptom; the reply length, order and pre-trigger split are unchanged | the counter is rebased at a whole number of ring revolutions; no action needed ([rates.md](rates.md#counter-rollover)) |
 | a 16 MHz capture expected to last | the window is at most 128 µs on v4 | the fast buffer caps the count at 2048; use a timer rate for a longer window |
 | the rate set before a capture seems lost | the next capture uses the default rate | the analyzer resets after every capture; re-send the divider, counts and mask |
@@ -46,8 +46,9 @@ is in [entry.md](entry.md); the arithmetic behind the depth and rate rows is in
 | an 8188 count at 1 MHz | 4096 real samples and 4092 padding bytes | the tier is chosen from the request; use 8192 to reach the packed tier |
 | a count above 32 768 | a long reply that is mostly padding | the capture stays at 32 768; the surplus is padding |
 | a fast capture with a deep count | the channel set is not reduced, but the reply is padded | fast captures record every channel and cap at the fast buffer |
-| a 4096-sample request at 16 MHz on v4 | half the reply is padding | the v4 fast buffer holds 2048 samples; the v3 8/16 MHz paths are also capped at 2048 |
-| a 4096-sample request at 2 or 4 MHz on v3 | the reply is full data | the v3 2/4 MHz paths store one byte per sample and hold 4096 |
+| a 4096-sample request at 16 MHz on v4 | half the reply is padding | the v4 fast buffer holds 2048 samples; on v3 the 8/16 MHz paths hold 1024 |
+| a 4096-sample request at 2 or 4 MHz on v3 | the reply is full data | the v3 2/4 MHz paths store one byte per sample and hold 2048 |
+| a 16 384-sample request on v3 | one tier lower than the request | the v3 buffer tops out at 16 384; deeper requests are not available |
 | an unrecorded channel read as a signal | a regular alternating square wave | that is the `0x55` / `0xAA` pattern, not data |
 | the oldest samples of a packed capture read low | recorded bits are all 0 | those samples were overwritten by the final word; they cannot be recovered |
 | a real all-low sample at the oldest edge | looks the same as an overwritten sample | the protocol has no marker for the difference; shorten the window if it matters |
@@ -80,7 +81,7 @@ is in [entry.md](entry.md); the arithmetic behind the depth and rate rows is in
 | RLE, demux, filter or external clock requested | no effect | only the divider, counts and mask change the capture |
 | a terminal and the client both target the port | one of them cannot open the port, or data is lost | only one program can own a serial port; close the terminal first |
 | a client timeout shorter than the capture | the client gives up before the first sample | allow capture time plus trigger wait plus transfer; see [client.md](client.md#capture-time-and-host-timeouts) |
-| a v3 readout at 115200 baud | a long pause after the capture | 4096 bytes take about 0.36 s; 32 768 bytes about 2.8 s |
+| a v3 readout at 115200 baud | a long pause after the capture | 4096 bytes take about 0.36 s; 16 384 bytes about 1.4 s |
 
 ## Readout and transfer
 
@@ -88,7 +89,7 @@ is in [entry.md](entry.md); the arithmetic behind the depth and rate rows is in
 |---|---|---|
 | a byte sent during a timer-paced capture | the capture stops; no samples arrive | the capture stops at the next burst boundary (up to 2.7 s at the slowest rate); the byte is handled as a command; there is no partial readout |
 | a byte sent during a fast trigger wait | the wait stops; no samples arrive | the byte is handled as a command |
-| a byte sent during the fast post-trigger window | not polled; the window and the readout complete before the byte is handled | about 1 ms on v4 (2.05 ms for 4096 samples at 2 MHz on v3), then the readout (about 0.36 s for 4096 bytes at 115200 baud on v3) |
+| a byte sent during the fast post-trigger window | not polled; the window and the readout complete before the byte is handled | about 1 ms on v4 (about 1.02 ms for 2048 samples at 2 MHz on v3), then the readout (about 0.36 s for 4096 bytes at 115200 baud on v3) |
 | a byte sent during the readout | it is handled after the last sample | one byte waits; on v3 a long burst can overrun the UART and lose bytes.  The loop clears the overrun before polling the next command (including the first pass), discards the partial command and capture configuration, and reads the next complete command; resend it.  No power cycle is needed ([commands.md](commands.md#parser-rules)) |
 | the host stops reading | the device stalls mid-reply | back-pressure, not data loss; resume reading or reset |
 | the first bytes of a reply are `0x55 0xAA` | they are padding, not samples | the request was larger than the capture; request a count the engine can supply |

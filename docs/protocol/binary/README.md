@@ -9,8 +9,9 @@ terminal commands. It is entered from the terminal prompt with twenty NUL
 bytes, announces itself as `BBIO1`, and gives direct control of the five header
 I/O lines, the target supply, the pull-up resistors and the in-layer capability
 commands (PWM, ADC, frequency, self-test, edge wait). It is also the gateway to
-every binary sub-protocol: `SPI1`, `I2C1`, `ART1`, `1W01`, `RAW1`, `OCD1`,
-`PIC1`, `XSV1`, and the AVRISP-MKII personality.
+the binary sub-protocols: `SPI1`, `I2C1`, `1W01`, `RAW1`, `OCD1`, `PIC1`,
+`XSV1`, and the AVRISP-MKII personality.  The old UART entry `0x03`/`ART1` is
+**removed**: the byte is refused with `0x00` and the layer stays in `BBIO1`.
 
 This README is a map, not the manual; the details live in the files below.
 
@@ -37,13 +38,14 @@ This README is a map, not the manual; the details live in the files below.
   a **command**.
 - `0x00` re-prints `BBIO1` without resetting anything. `0x0F` replies `0x01`
   and returns to the terminal through a reset.
-- Entry bytes: `0x01` SPI, `0x02` I2C, `0x03` UART, `0x04` 1-Wire, `0x05`
-  raw wire, `0x06` OpenOCD, `0x07` PIC, `0x08`/`0x09` AVRISP-MKII (v4),
-  `0x18` XSVF (v4). Every entry prints an identifier except `0x08`/`0x09`,
-  which have none and return to `BBIO1` after the startup budget (about
-  **120 s** from attach to the first complete non-empty request on USB, about
-  **5 s** on serial) or after about **5 s** of idle once a complete non-empty
-  request has arrived.  Identifiers and owners are in
+- Entry bytes: `0x01` SPI, `0x02` I2C, `0x04` 1-Wire, `0x05` raw wire,
+  `0x06` OpenOCD, `0x07` PIC, `0x08`/`0x09` AVRISP-MKII (v4), `0x18` XSVF
+  (v4).  `0x03` is **refused** with `0x00` and stays in `BBIO1`; the `ART1`
+  UART sub-protocol was removed.  Every remaining entry prints an identifier
+  except `0x08`/`0x09`, which have none and return to `BBIO1` after the
+  startup budget (about **120 s** from attach to the first complete non-empty
+  request on USB, about **5 s** on serial) or after about **5 s** of idle once
+  a complete non-empty request has arrived.  Identifiers and owners are in
   [sub-protocols.md](sub-protocols.md#entry-bytes).
 - Wiring headline: **AUX, MOSI, CLK, MISO, CS and ground**, plus the **ADC**
   pin for the probe and **Vpullup** (`Vpu`) for the pull-up resistors. Entry
@@ -57,7 +59,8 @@ This README is a map, not the manual; the details live in the files below.
 | Firmware form | Meaning |
 |---|---|
 | `BBIO1` | binary bitbang identifier; the layer's name |
-| `SPI1` `I2C1` `ART1` `1W01` `RAW1` `OCD1` `PIC1` `XSV1` | binary sub-protocol identifiers |
+| `SPI1` `I2C1` `1W01` `RAW1` `OCD1` `PIC1` `XSV1` | binary sub-protocol identifiers |
+| `ART1` | removed UART identifier; `0x03` is refused |
 | `HiZ>` | terminal prompt after leaving the layer |
 | `AUX` `CS` `AUX1` `AUX2` | header pins; the printed names used in this set |
 | `Vpullup` (`Vpu`, `VPU`) | the pull-up reference pin; the `v` table calls the column `VPU` |
@@ -74,7 +77,8 @@ only where the terminal selection itself is meant.
 | Group | v3 | v4 |
 |---|---|---|
 | layer entry, pin I/O, `0x00`, `0x0F` | present, unverified | present |
-| SPI / I2C / UART / 1-Wire / raw wire / OCD / PIC entries | present, unverified | present |
+| SPI / I2C / 1-Wire / raw wire / OCD / PIC entries | present, unverified | present |
+| UART entry (`0x03`) | refused (`0x00`) | refused (`0x00`) |
 | AVRISP-MKII entries (`0x08`, `0x09`) | — (`0x00`, then `BBIO1`) | present |
 | XSVF player (`0x18`) | — (`0x00`, stays in BBIO1) | present |
 | pull-up feed (`0x5x`, sub-protocol modes only) | — (`0x00`) | present |
@@ -118,7 +122,6 @@ verified on hardware.
 |---|---|
 | SPI | [SPI1](../spi/binary.md) |
 | I2C | [I2C1](../i2c/binary.md) |
-| UART | [ART1](../uart/binary.md) |
 | 1-Wire | [1W01](../wire/1wire/binary.md) |
 | 2-Wire | [RAW1 specifics](../wire/2wire/binary.md) |
 | 3-Wire | [RAW1 specifics](../wire/3wire/binary.md) |

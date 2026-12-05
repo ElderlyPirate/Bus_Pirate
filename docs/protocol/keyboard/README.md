@@ -10,8 +10,8 @@ quoted strings into typed text.
 ## First key in five minutes
 
 1. **Wire** DATA to `MOSI`, CLOCK to `CLK`, keyboard VCC to `5.0V` and GND to
-   `GND`.  Each line needs a pull-up: the keyboard's own, or external 1–10 kΩ
-   to 5 V.
+   `GND`.  Each line needs a pull-up: the keyboard's own, external 1–10 kΩ to
+   5 V, or the Bus Pirate's on-board pull-ups (step 4).
 2. **Enter** `m` then `8`, or `m8`.  KEYB has no setup prompts.  On a default
    v3 build `m8` selects PIC; KEYB is not in that image.
 3. **Engage** with `W`: the 5 V rail comes on and CLOCK is driven low (the

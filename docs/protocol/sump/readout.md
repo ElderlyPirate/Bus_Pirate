@@ -71,8 +71,8 @@ reply:  [ padding ][ newest sample ][ ... ][ oldest sample ]
 So the padding is the first part of the reply, and the recorded samples follow
 it, newest first.  A client that plots newest-first shows the padding at the
 newest end of the trace.  Request a count the chosen engine can actually supply
-to avoid it: 2048 samples at a fast rate on v4, 4096 at 2/4 MHz on v3, or the
-tier size at a timer rate.
+to avoid it: 2048 samples at a fast rate on v4; 2048 at 2/4 MHz or 1024 at
+8/16 MHz on v3; or the v4/v3 tier size at a timer rate.
 
 The tier cliffs are tabulated in [depth.md](depth.md#the-tier-cliff); a count of
 8188, for example, captures 4096 samples and pads the other 4092 bytes.
@@ -115,9 +115,9 @@ An aborted capture has **no partial readout**.  The host gets no bytes for that
 run; the next bytes it sees belong to the next reply.  A host that aborts with
 `#` both stops the capture and leaves SUMP.
 
-The fast post-trigger window is about 1 ms on v4 (2.05 ms for 4096 samples at
-2 MHz on v3); the readout that follows takes about 0.36 s for 4096 bytes at
-115200 baud on v3.
+The fast post-trigger window is about 1 ms on v4 (about 1.02 ms for 2048
+samples at 2 MHz on v3; 2.05 ms only for a 4096-sample timer capture); the
+readout that follows takes about 0.36 s for 4096 bytes at 115200 baud on v3.
 
 A single byte sent during the readout is handled after the last sample.  A
 long burst can overrun the v3 UART; bytes beyond the receiver are lost.  The

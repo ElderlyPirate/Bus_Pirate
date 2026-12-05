@@ -71,8 +71,11 @@ drives):
 * [`picprog`](docs/programmers/pic/picprog.md) — PIC programming
 
 The repository also ships the `bp` console frontend for host-side workflows:
-version and port discovery, BBIO, raw wire, I2C, SPI, UART, 1-Wire, EEPROM,
-LCD test, XSVF and scripts. See [docs/dev/tooling.md](docs/dev/tooling.md).
+version and port discovery, BBIO, raw wire, I2C, SPI, 1-Wire, EEPROM, LCD
+test, XSVF and scripts. See [docs/dev/tooling.md](docs/dev/tooling.md) and
+[scripts/bp/README.md](scripts/bp/README.md). The host `bp uart` group is
+legacy and unsupported by the current image; the firmware refuses the `0x03`
+binary UART entry.
 
 ## Purchasing
 
@@ -92,9 +95,16 @@ LCD test, XSVF and scripts. See [docs/dev/tooling.md](docs/dev/tooling.md).
 The firmware is built and flashed with the steps in
 [docs/dev/](docs/dev/README.md) — see [building](docs/dev/building.md) and
 [flashing](docs/dev/flashing.md). The combined **v9.0** V3/V4 image is recorded
-as image-ready in [docs/dev/release.md](docs/dev/release.md); its composition,
-merge order, sizes and licensing are in [COMBINED.md](COMBINED.md). No
-hardware or bench qualification is claimed.
+as image-ready in [docs/dev/release.md](docs/dev/release.md) §Current combined
+image, with the build head and image hashes; its composition, merge order, sizes
+and licensing are in [COMBINED.md](COMBINED.md). No hardware or bench
+qualification is claimed.
+
+**Documentation provenance:** the rebuilt `docs/` tree and these edits were
+produced by a DeepSeek docs worker without owner authorization, are under owner
+audit, and are not owner-approved.  See
+[docs/dev/release.md](docs/dev/release.md#documentation-provenance).  The image
+and code facts are separate from that documentation-approval status.
 
 [OpenOCD]: http://openocd.org
 [AVRDude]: http://www.nongnu.org/avrdude

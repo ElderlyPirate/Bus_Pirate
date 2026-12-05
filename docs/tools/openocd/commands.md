@@ -253,13 +253,14 @@ it back before reading the reply.
 
 ## TCK delay (`0x08`)
 
-Two bytes set the inter-bit delay as a 16-bit big-endian value.
+Two bytes set the inter-bit delay as a 16-bit big-endian value.  Values above
+`0x3FFF` are clamped to `0x3FFF`; the firmware does not report the clamp.
 
 | Value | Effect |
 |---|---|
 | `0` | minimum delay; fastest loop the build allows |
 | `1` | default at entry |
-| larger | slower TCK |
+| larger (up to `0x3FFF`) | slower TCK |
 
 - There is **no reply** and no read-back.
 - The value is a loop count, not microseconds, and no TCK frequency is

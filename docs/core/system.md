@@ -35,11 +35,16 @@ here are source-derived and **not verified on v3 hardware**.
 |---|---|
 | `main.c` | reset entry, persistent firmware signature, board bring-up, v4 USB wait, USB interrupt vector, `usb_suspend()` |
 | `core.c` / `core.h` | mode-descriptor type, protocol enumeration, private registry table, live/index accessors, default callbacks, display-mode enum, mode-configuration type |
-| `base.c` / `base.h` | board reset, serial abstraction, formatting, voltage, flash reads, delay/timer API, ADC ownership guard, v3 UART ring and ISRs |
+| `base.c` / `base.h` | board reset, serial abstraction, formatting, voltage, flash reads, delay/timer API, ADC ownership guard, v3 UART ring and ISRs, programming-reset guards |
 | `proc_menu.c` / `proc_menu.h` | `serviceuser()` loop, line editor, history, user macros, parsing helpers, mode/setup menus, status/pin printouts |
+| `programming.c` / `programming.h` | exclusive foreground leases, safe-pin policies, abort notification, bounded critical window |
+| `uart_baud.c` / `uart_baud.h` | fixed-clock baud solver and exact error policy |
 
 `core_system` contains no protocol engine.  It sequences protocol callbacks and
-provides the helpers every mode prints and parses with.  Build-time feature
+provides the helpers every mode prints and parses with.  The #209 additions are
+split out: [programming.md](programming.md) owns leases, safe pins, abort and
+Timer1; [uart-baud.md](uart-baud.md) owns the solver and exact policy; and
+`UART_INTEGRATION.md` is the source contract.  Build-time feature
 selection lives in `configuration.h`; board pin maps live in `hardwarev3.h` and
 `hardwarev4.h`.
 
@@ -92,9 +97,14 @@ Size effects (from `configuration.h`):
 | Setting | v3 | v4 |
 |---|---|---|
 | command buffer | 128 B | 256 B |
-| terminal output buffer | 4096 B | 4096 B |
+| terminal output buffer | 2048 B | 4096 B |
 | command history | 7 entries | 15 entries |
 | user macros | 3 slots × 24 B | 5 slots × 32 B |
+
+The v3 terminal buffer is **2048 B**, not 4096: a 4 kB buffer leaves the
+PIC24FJ64GA002 unable to link.  The v3 figure is a RAM-fitting decision; the
+same 2048/4096 split applies to the I2C/SPI sniffer pages and the SUMP sample
+buffer.
 
 `clear_mode_configuration()` (called from `bp_reset_board_state()`) sets
 `numbits = 8`, clears `int16`, `write_with_read`, `command_error`,
@@ -530,8 +540,12 @@ macros at entry.
 
 ### Board-state reset (`bp_reset_board_state()`)
 
-`bp_reset_board_state()` parks the board and always ends in `BP_HIZ` with the
-mode configuration cleared.  Order:
+`bp_reset_board_state()` parks the board and ends in `BP_HIZ` with the mode
+configuration cleared **when called in foreground, or after aborting an active
+programming lease**.  A reset request from a non-foreground context while
+`bp_program_active()` returns without parking.  In the foreground it first
+calls `bp_program_abort(BP_ABORT_BOARD_RESET)`; the abort notification applies
+the owner's safe policy and releases the lease.  Order after that handoff:
 
 1. Release the bus pins (MOSI, CLK, MISO, CS) and `AUX` (`BP_AUX0`): direction
    input.
@@ -618,8 +632,11 @@ test is `binary_mode_counter >= 5` at the left-arrow handler.
 - For the value/read commands, the dispatcher takes the transfer width from
   `mode_configuration.numbits`; an explicit `;bits` suffix is validated 1..16
   before the mode call.
-- `bp_reset_board_state()` always ends in `BP_HIZ` with the mode configuration
-  cleared, whatever path called it.
+- `bp_reset_board_state()` ends in `BP_HIZ` with the mode configuration
+  cleared in foreground, or after aborting an active programming lease.  A
+  non-foreground reset during an active lease returns without parking.
+  `bp_timer_reset()` also returns early while a program is active.  See
+  [programming.md](programming.md).
 - Setup prompts share `getint_with_spaces()`/`getnumber()` so grammar, echo and
   error behaviour are identical across modes.
 - `bp_change_mode()` does not prompt: `setup_defaults_mode` makes the setup

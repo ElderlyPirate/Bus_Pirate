@@ -29,7 +29,7 @@ fitted.
 - The prompt writes `Vpu` and `+5V`; the check labels are `VPU` and `5V`.
   The mapping is in [checks.md](checks.md#names).
 
-The v3 jumper set is **not verified on v3**.
+The v3 jumper set is **not verified on v3 hardware**; v3.a is unverified.
 
 ## Pins used by the run
 

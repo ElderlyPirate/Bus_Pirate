@@ -17,7 +17,6 @@ XSVF player is the exception: it ignores `0x00` and leaves with `0x0F`.
 |---|---|---|---|
 | `0x01` | SPI | `SPI1` | [SPI binary command set](../spi/binary.md) |
 | `0x02` | I2C | `I2C1` | [I2C binary command set](../i2c/binary.md) |
-| `0x03` | UART | `ART1` | [UART binary command set](../uart/binary.md) |
 | `0x04` | 1-Wire | `1W01` | [1-Wire binary command set](../wire/1wire/binary.md) |
 | `0x05` | raw wire (2-Wire and 3-Wire) | `RAW1` | [shared `RAW1` framing](../wire/binary.md) |
 | `0x06` | OpenOCD JTAG | `OCD1` | [OpenOCD path](../jtag/openocd.md) (host: [adapter](../../tools/openocd/README.md)) |
@@ -28,10 +27,15 @@ XSVF player is the exception: it ignores `0x00` and leaves with `0x0F`.
 
 Notes:
 
-- Every sub-protocol entry except XSVF first runs the same hardware reset as
-  BBIO1 entry, then applies the mode's own defaults.  The XSVF entry skips that
-  reset: it configures only its four JTAG pins and switches the regulator on,
-  leaving the other pins and the pull-ups alone.
+- **`0x03` is refused.**  It is the retired UART entry byte: the layer replies
+  `0x00` and stays in `BBIO1`.  `ART1`, its raw-BRG/byte bridges and the
+  binary UART command loop were removed.  There is no binary UART path; the
+  terminal UART and the gated v4 CDC programming owner are separate interfaces
+  (see [the UART set](../uart/README.md)).
+- Every remaining sub-protocol entry except XSVF first runs the same hardware
+  reset as BBIO1 entry, then applies the mode's own defaults.  The XSVF entry
+  skips that reset: it configures only its four JTAG pins and switches the
+  regulator on, leaving the other pins and the pull-ups alone.
 - The AVRISP-MKII entries have **no command loop and no identifier**.  They
   hand the link to the personality: the USB route holds about **120 seconds**
   from attach to the first complete non-empty request, the serial route about
@@ -63,7 +67,6 @@ hardware; the two are not the same interface.
 | `HiZ` | — | — | the idle mode; the binary layer is entered from a prompt |
 | `SPI` | `0x01` | `SPI1` | same bus, different command set |
 | `I2C` | `0x02` | `I2C1` | same bus; entry selects `AUX` |
-| `UART` | `0x03` | `ART1` | same bridge, different command set |
 | `1WIRE` | `0x04` | `1W01` | same bus; the binary entry sets standard speed |
 | `2WIRE` | `0x05` | `RAW1` | one shared raw-wire mode; entry is 2 wires |
 | `3WIRE` | `0x05` | `RAW1` | same entry; send `0x8x` to select 3 wires |
@@ -86,9 +89,9 @@ the terminal `~` command and as BBIO1 `0x10` / `0x11`.
 
 ## Shared command groups
 
-Inside the five nibble-group sub-protocols the request byte's **high nibble** is
+Inside the four nibble-group sub-protocols the request byte's **high nibble** is
 the command group and the **low nibble** is the operand.  Several groups mean
-the same thing across SPI, I2C, UART, 1-Wire and raw wire.
+the same thing across SPI, I2C, 1-Wire and raw wire.
 
 These groups exist **only inside a sub-protocol**.  In BBIO1 the whole
 `0x40`–`0x5F` range is the pin direction byte, and `0x80`–`0xFF` is the pin
@@ -123,7 +126,6 @@ reply then depends on the mode:
 |---|---|
 | SPI | the byte clocked in on MISO during that write |
 | I2C | the slave ACK bit: `0x00` = ACK, `0x01` = NACK |
-| UART | `0x01` (the byte was accepted for transmission) |
 | 1-Wire | `0x01` (the byte was written) |
 | raw wire, 2 wires | `0x01` — the Bus Pirate's result, not a slave ACK |
 | raw wire, 3 wires | the MISO byte sampled during that write |
@@ -140,7 +142,7 @@ This group differs by mode and is the clearest example of why the mode matters:
 |---|---|
 | raw wire | advance `n + 1` clock ticks; reply `0x01` |
 | 1-Wire | select the speed: low bits `0` standard, `1` overdrive; `2`/`3` refused |
-| SPI, I2C, UART | not present; answered `0x00` |
+| SPI, I2C | not present; answered `0x00` |
 
 ### `0x3x` — bulk bit transfer
 
@@ -153,7 +155,7 @@ consumes it and ignores its bits.  The other modes answer `0x00`.
 
 ### `0x4x` — configure peripherals
 
-Present in SPI, I2C, UART, 1-Wire and raw wire.  The low four bits set the board
+Present in SPI, I2C, 1-Wire and raw wire.  The low four bits set the board
 state; the reply is `0x01`.  There is no rail check — the bits are applied as
 sent.
 
@@ -183,7 +185,7 @@ with CS released.
 
 ### `0x5x` — set the pull-up feed (v4 only)
 
-Present in SPI, I2C, UART, 1-Wire and raw wire.  This group is a **configure
+Present in SPI, I2C, 1-Wire and raw wire.  This group is a **configure
 action**, not a read: the low nibble selects the on-board source that feeds
 Vpullup and switches it on or off.
 
@@ -216,25 +218,24 @@ need the on-board source.  The feed does not enable the pull-up resistors;
 
 ### `0x6x` — set speed
 
-Present in SPI, I2C, UART and raw wire; 1-Wire uses its `0x2x` group instead.
+Present in SPI, I2C and raw wire; 1-Wire uses its `0x2x` group instead.
 The meaning is per mode:
 
 | Mode | Operand | Selects |
 |---|---|---|
 | SPI | low nibble | raw speed-table index 0–11 (the mode page lists the rates) |
 | I2C | low 2 bits | software (bit-banged) profile 0–3 |
-| UART | low nibble | preset 0–9 (300–115200 bps, and 31250 MIDI) |
 | raw wire | low 2 bits | bit-bang profile 0–3 |
 
 The reply is `0x01`.  An out-of-range operand is refused with `0x00` in SPI
-(index 12–15) and UART (preset 10–15); I2C and raw wire mask to the low two
+(index 12–15); I2C and raw wire mask to the low two
 bits, so every operand selects a profile.  In raw wire the command also returns
 CS to its released level; in SPI it re-runs the module setup, which sets CS an
 output at its idle level.
 
 ### `0x7x` — wait for an edge
 
-Present in every nibble-group mode (SPI, I2C, UART, 1-Wire, raw wire); in BBIO1
+Present in every nibble-group mode (SPI, I2C, 1-Wire, raw wire); in BBIO1
 it is the single byte `0x70`.  Only sub-command `0` is defined; any other low
 nibble is answered with `0x00` **without reading a payload**.
 
@@ -249,19 +250,16 @@ The dedicated `PIC1`, `OCD1` and `XSV1` loops do not implement this group.
 
 ### `0x8x` — mode configuration
 
-Present in SPI, UART and raw wire (UART also answers `0x9x` with the same
-configuration).  The bits are per mode; the reply is always `0x01`.
+Present in SPI and raw wire.  The bits are per mode; the reply is always
+`0x01`.
 
 | Mode | Bits |
 |---|---|
 | SPI | clock polarity, edge and sample phase; output type |
-| UART | data/parity, stop bits, receive polarity; output type |
 | raw wire | output type, wire count, bit order |
 
 - **SPI:** bit 0 sample at end, bit 1 edge active→idle, bit 2 clock idle high,
   bit 3 **normal** output (clear = open drain).
-- **UART:** bit 4 push-pull, bits 3–2 data/parity, bit 1 two stop bits,
-  bit 0 receive polarity.
 - **raw wire:** bit 3 normal 3.3 V output (clear = open drain), bit 2 three
   wires, bit 1 LSB-first.
 
@@ -322,30 +320,29 @@ inputs until a direction byte drives them.
 
 `x` = present · `—` = not present.
 
-| Group | SPI | I2C | UART | 1-Wire | raw wire |
-|---|---|---|---|---|---|
-| `0x0x` actions (exit, identifier, mode actions) | x | x | x | x | x |
-| `0x1x` bulk byte transfer | x | x | x | x | x |
-| `0x2x` second group | — | — | — | x (speed) | x (clock ticks) |
-| `0x3x` bulk bit transfer | — | — | — | — | x |
-| `0x4x` peripherals | x | x | x | x | x |
-| `0x5x` pull-up feed (v4) | x | x | x | x | x |
-| `0x6x` speed | x | x | x | — | x |
-| `0x7x` wait for an edge | x | x | x | x | x |
-| `0x8x` mode configuration | x | — | x | — | x |
-| `0x9x` UART frame (same as `0x8x`) | — | — | x | — | — |
-| `0xAx` PIC programming | — | — | — | — | x |
-| `0xFx` SMPS (optional build) | — | — | — | — | x |
+| Group | SPI | I2C | 1-Wire | raw wire |
+|---|---|---|---|---|
+| `0x0x` actions (exit, identifier, mode actions) | x | x | x | x |
+| `0x1x` bulk byte transfer | x | x | x | x |
+| `0x2x` second group | — | — | x (speed) | x (clock ticks) |
+| `0x3x` bulk bit transfer | — | — | — | x |
+| `0x4x` peripherals | x | x | x | x |
+| `0x5x` pull-up feed (v4) | x | x | x | x |
+| `0x6x` speed | x | x | — | x |
+| `0x7x` wait for an edge | x | x | x | x |
+| `0x8x` mode configuration | x | — | — | x |
+| `0xAx` PIC programming | — | — | — | x |
+| `0xFx` SMPS (optional build) | — | — | — | x |
 
-`0x8x` is per mode; use the mode's page.  The SMPS group is off in the default
-image, where it answers `0x00`.  `PIC1`, `OCD1` and `XSV1` are outside this
-matrix.
+`0x8x` is per mode; use the mode's page.  `0x9x` was the UART frame alias and
+no longer exists.  The SMPS group is off in the default image, where it
+answers `0x00`.  `PIC1`, `OCD1` and `XSV1` are outside this matrix.
 
 ## v3 / v4
 
 | Item | v3 | v4 |
 |---|---|---|
-| SPI / I2C / UART / 1-Wire / raw wire entries | present, unverified | present |
+| SPI / I2C / 1-Wire / raw wire entries | present, unverified | present |
 | OpenOCD (`0x06`) and `PIC1` (`0x07`) | present, unverified | present |
 | AVRISP-MKII entries (`0x08`, `0x09`) | — (`0x00`, then `BBIO1`) | present |
 | XSVF entry (`0x18`) | — (`0x00`, stays in BBIO1) | present |

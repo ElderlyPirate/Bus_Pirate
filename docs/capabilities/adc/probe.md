@@ -30,9 +30,10 @@ v3/v4 difference.  Not covered: the prompt grammar and the binary framing.
 
 ## The divider and the scale
 
-An on-board 2:1 divider sits between the `ADC` pin and the converter.  The
-converter therefore sees half the pin voltage, and the firmware doubles it
-back:
+An on-board 2:1 divider sits between the `ADC` pin and the converter on v4.
+On v3 the divider is assumed 2:1 but **unverified**; the firmware scale is
+shared.  The converter therefore sees half the pin voltage, and the firmware
+doubles it back:
 
 ```
 volts = raw / 1024 × 6.6
@@ -105,7 +106,9 @@ dedicated commands.
 - These are dedicated converter inputs, not the digital I/O pins.  No `m`
   setting and no AUX assignment selects them; `a` / `A` / `@` / `k` drive the
   digital `AUX` pins, not the probe ([AUX set](../auxiliary/README.md)).
-- The firmware applies the same 2:1 scale to every channel it displays.
+- The firmware applies the same 2:1 scale to every channel it displays.  That
+  is a firmware-scale statement; on v3 the board divider behind it is
+  unverified.
 - Binary `0x14` / `0x15` read the probe only.
 
 The `3.3V` channel watches the switched 3.3 V output (the header `+3.3V`

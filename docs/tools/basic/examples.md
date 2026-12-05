@@ -362,17 +362,23 @@ own framing and timing on top of these primitives.
 
 ## A mode macro
 
-`MACRO n` runs macro `n` of the active mode and prints that mode's own reply.
-The mode page owns the reply text; a mode with no macros reports an error.
+`MACRO n` runs macro `n` of the active mode.  The interpreter keeps the board
+quiet during a run, so the macro's own terminal output (including the mode's
+reply) is **suppressed**; use `PRINT`/`RECEIVE` if a result must be seen.  The
+macro number comes from the active mode's `(0)` list; the mode page owns the
+reply text.  A mode with no macros reports an error.
 
 ```
 10 MODE 2
-20 MACRO 1
+20 START
 30 END
 ```
 
-Line 10 selects 1-Wire; line 20 runs its first macro (the bus reset). Run this
-only with the bus wired as the 1-Wire page requires.
+Line 10 selects 1-Wire; line 20 issues the 1-Wire reset pulse (`START` is the
+same reset the terminal's reset command sends).  Run this only with the bus
+wired as the 1-Wire page requires.  To run a mode macro instead, use its `(0)`
+number, for example `20 MACRO 51` for 1-Wire READ ROM, and read the result with
+`RECEIVE`/`PRINT` — the macro's reply is not printed by the quiet interpreter.
 
 ## PWM
 

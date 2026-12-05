@@ -145,10 +145,18 @@ garbled display.
 
 ## Integrity and stopping
 
-Sniffer output is queued in the terminal output buffer and pushed to the host
-as the link frees up. The buffer is **4096 bytes on both builds**. A long
-enough burst still overtakes the capture path: the CS marker ring, the SPI
-input FIFOs and the terminal output buffer share one abort handling.
+Sniffer output goes through the shared terminal output path.  On **v3** the
+bytes append to the **2048-byte** output ring; on **v4** `base.c` maps the same
+calls to `putc_cdc()` and the ring is not used.  The abort/overflow symptoms
+therefore differ: v3 drops silently and turns the MODE LED off; v4 blocks in
+the CDC path and can miss edges.  A long enough burst still overtakes the
+capture path: the CS marker ring, the SPI input FIFOs and the output path share
+one abort handling.
+
+| Build | Output path | Overflow symptom |
+|---|---|---|
+| v3 | the shared 2048-byte output ring | further bytes are dropped silently and the MODE LED turns off |
+| v4 | the USB CDC queue (the ring is not used) | the writer waits, the sniffer stalls, and bus edges are missed |
 
 | Mode | On overflow |
 |---|---|
@@ -213,7 +221,7 @@ The sniffer is also reachable from the binary `SPI1` sub-protocol with `0x0D`
 | CS capture | polled; markers around bytes | CN; actual transitions |
 | short CS pulse | can be missed | captured, subject to CN limits |
 | CS marker ring | none | 32 entries |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes (v3 ring) | 4096 bytes (CDC, ring unused) |
 | text format | same | same |
 
 The v3 column is **not verified**.

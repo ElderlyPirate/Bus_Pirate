@@ -313,7 +313,7 @@ Two paths do not need the terminal `W`:
 | setup prompts and defaults | same | same |
 | speed table | same | same |
 | direct and one-line forms | same | same |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes | 4096 bytes |
 | `MODE` from BASIC | same | same |
 
 The v3 column is **not verified**.

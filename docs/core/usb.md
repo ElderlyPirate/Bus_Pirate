@@ -156,10 +156,40 @@ both EP0 BDs.
 | `SEND_BREAK`, unknown | stall |
 
 Line coding is seven wire bytes (CDC PSTN 1.2 Table 17) of virtual-port
-metadata.  Validation checks the length, stop bits `<= 2`, parity `<= 4` and
-data bits in `{5,6,7,8,16}`.  The baud field is stored, never used to divide or
-to program a UART; a zero baud is therefore harmless.  DTR and RTS are
-metadata for the host and do not gate the console.
+metadata **when no CDC owner is attached**.  Validation checks the length, stop
+bits `<= 2`, parity `<= 4` and data bits in `{5,6,7,8,16}`.  The baud field is
+stored, never used to divide or to program a UART; a zero baud is therefore
+harmless.  DTR and RTS are metadata for the host and do not gate the console.
+
+## CDC owner / programming data plane
+
+An attached owner turns the same endpoint into a checked programming transport.
+The core provides `cdc_owner_t`, `cdc_owner_attach()`, `cdc_owner_detach()`,
+validated `cdc_uart_profile_t` tables, `cdc_control_state_t` with logical
+DTR/RTS and BREAK, checked `cdc_tx_submit()`/fence/`cdc_rx_try_read()` data,
+session generations and the optional `cdc_uart_query_setup()` vendor query
+(`0xC1/0x5A`).
+
+| Item | Contract |
+|---|---|
+| `cdc_owner_t` | `lease`, `profiles`, `profile_count`, `break_supported`, `apply`, `context` |
+| profile tuple | exact `requested_baud`, `data_bits`, `parity`, `stop_bits`, accuracy policy; no Cartesian product |
+| attach | copied/solved/checked in foreground with USB interrupts enabled; no solver or callback in EP0 |
+| initial coding | must match a profile; otherwise `CDC_IO_UNSUPPORTED` without changing the coding |
+| `cdc_control_apply_fn` | per-event validated capability for that event; return `PENDING`/`BUSY` until the UART is actually applied |
+| DTR / RTS | logical controls, not the terminal metadata; the owner maps them to its pins |
+| BREAK | accepted only when `break_supported`; payload during BREAK is a fault |
+| data | checked, generation-aware TX/RX APIs; never terminal output or borrowed spans |
+| detach | waits for idle queues/control/BREAK; releases the lease to its safe policy |
+| session loss | cancels attachment; a USB reset/deconfiguration does not resume a target session |
+
+The line-coding metadata paragraph above is the **terminal** model.  When an
+owner is attached, unlisted line codings stall before any IN status is armed;
+the accepted nominal seven bytes are still what `GET_LINE_CODING` returns.
+`cdc_uart_capability()` and `cdc_uart_status()` report the validated plan,
+applied validity and rejection reason.  The v4 UART programming owner and the
+profile gate are documented in
+[`docs/protocol/uart/programming-owner.md`](../protocol/uart/programming-owner.md).
 
 ## Bulk data path
 

@@ -83,8 +83,9 @@ This README is a map, not the manual; details live in the files below.
 The outputs are 3.3 V logic signals on header pins, not supplies.  A PWM
 output is meant for a load or a driver input; a servo needs its signal input,
 its own supply and a common ground; an input that can float needs an external
-bias.  The v4 header I/O is 5 V class; treat 5.5 V as the maximum (the exact
-rating is not documented — see [wiring.md](wiring.md)).  A 5 V logic input
+bias.  The v4 header I/O is 5 V class; 5.5 V is the working ceiling used in this
+documentation, not a verified absolute maximum (the exact rating is not
+documented — see [wiring.md](wiring.md)).  A 5 V logic input
 may not accept a 3.3 V high.  `P` / `p`, `W` / `w` and (v4) `e` belong to
 [docs/generic/](../../generic/README.md).
 

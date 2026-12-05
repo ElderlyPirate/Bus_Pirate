@@ -26,7 +26,7 @@ The Bus Pirate is the bit engine; it is not a stand-alone programmer.
 | read the device ID | terminal `(1)` | [macros.md](macros.md) |
 | clock one opcode or word | terminal `[`/`]` and `r` | [bus-operations.md](bus-operations.md) |
 | script a byte sequence | the `PIC1` loop (`0x07`) | [binary.md](binary.md) |
-| program a whole part | the `picprog` host tool | [picprog.md](picprog.md) |
+| program a whole part | the external `picprog` host tool (not distributed with this firmware) | [picprog.md](picprog.md) |
 | write my own host | raw wire (`0x05`) plus `0xA7` | [binary.md](binary.md) |
 
 ## Start here
@@ -36,7 +36,8 @@ The Bus Pirate is the bit engine; it is not a stand-alone programmer.
 2. Enter `m9` (v4) or `m8` (v3); select the VPU source on v4 (v3 feeds `Vpu`
    externally).
 3. Power the target, connect the pull-ups, then apply the programming-mode
-   condition (VPP for HVPP, MCLR at VDD for LVPP).
+   condition (VPP for HVPP, MCLR at VDD for LVPP) through the HVPP adapter or
+   your own switch — never to a Bus Pirate header pin.
 4. Run `(1)` for the first success; the worked bring-up is in
    [sessions.md](sessions.md).
 

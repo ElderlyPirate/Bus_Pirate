@@ -22,7 +22,6 @@ Implemented commands:
 | `bp raw-wire` | Raw 2-wire/3-wire configuration, bytes, bits, CS, and clocks. | `pyBusPirateLite.RAW_WIRE`, `rawwire` |
 | `bp i2c` | I2C scan, register get/set, commands, and block transfers. | `pyBusPirateLite.I2C`, `I2Chigh`, `i2c-test.py` |
 | `bp spi` | SPI configuration, JEDEC chip ID, transfers, and flash-style read/write. | `pyBusPirateLite.SPI`, `spi_test.py`, Qt GUI SPI tab |
-| `bp uart` | UART configuration, manual BRG, send, receive, and bridge setup. | `pyBusPirateLite.UART`, `noritake-bitmap-display.py` |
 | `bp onewire` | 1-Wire reset, ROM search/read/match/skip, scratchpad, memory, and status. | `pyBusPirateLite._1WIRE` |
 | `bp script` / `bp raw-script` | Send an ASCII-hex file through the binary command loop. | Qt GUI Raw Text tab, `BinMode::command` |
 | `bp eeprom read` | Read an external I2C EEPROM into a text-hex file. | `scripts/I2CEEPROMWIN.c R/Rs` |
@@ -34,6 +33,18 @@ Implemented commands:
 Legacy mode mapping: `R`/`W` use two-byte memory addressing
 (`--address-width 2`); `Rs`/`Ws` use one-byte addressing
 (`--address-width 1`).
+
+**`bp uart` is legacy and unsupported by the current image.**  The command
+group is retained in the package for older firmware, but the combined firmware
+refuses the `0x03`/`ART1` binary UART entry with `0x00`.  The terminal UART is a
+terminal feature with ten fixed presets, and target programming uses the gated
+v4 CDC owner.  Do not use `bp uart` as a current workflow.
+
+`bp` is a platform-neutral Python package.  It runs on Windows, Linux and
+macOS; only the serial port name differs (`COM6` here,
+`/dev/ttyACM0`/`/dev/ttyUSB0` on Linux, `/dev/cu.*` on macOS).  The examples
+are single-line commands so they work unchanged in POSIX shells and Windows
+PowerShell; replace `COM6` with your port.
 
 The new mode groups cover the `pyBusPirateLite` modes and useful example
 workflows. They expose the same wire operations as a library
@@ -50,19 +61,15 @@ Not implemented in this package:
 - Page writes for EEPROM devices. Writes always use one byte per I2C
   transaction, matching the removed legacy tool, because EEPROM page sizes are
   not standardized.
-- Binary-bitbang clock-speed set/read (`0x60`/`0x70`). The v9 firmware in this
-  tree does not implement either command in binary-bitbang mode; use the
-  per-mode `--bus-speed` options instead.
+- Binary-bitbang speed set (`0x60`) is not implemented.  `0x70` is the
+  wait-for-edge command, not a speed read; `bp` does not expose wait-for-edge.
+  Use the per-mode `--bus-speed` options instead.
 - SPI configuration read-back (`0x90`) and the SPI nibble commands
-  (`0x20`/`0x30`). The v9 binary SPI handler accepts `0x80 | cfg` but does not
+  (`0x20`/`0x30`). The binary SPI handler accepts `0x80 | cfg` but does not
   implement those command paths.
-- UART configuration read-back (`0xD0`). The v9 binary UART handler has no
-  read-config command; `bp uart config` reports the values it just applied.
 - A dedicated Microwire EEPROM workflow. The removed `MicroWire.py` example
   used raw-wire primitives; use `bp raw-wire` or `bp.protocol.raw_wire`
   directly.
-- A host-side UART bridge that returns cleanly. `bp uart bridge` enters the
-  firmware bridge, which only a hardware reset exits.
 
 ## Requirements and installation
 
@@ -127,10 +134,6 @@ bp i2c set-byte --address 80 --register 16 --value 165 --port COM6
 # SPI JEDEC ID and a flash-style read (opcode 11 = 0x0B)
 bp spi chip-id --port COM6
 bp spi read --opcode 11 --address 0 --length 256 --file flash.bin --port COM6
-
-# UART configuration and a short send
-bp uart config --baud 115200 --port COM6
-bp uart send --baud 115200 --data "48 49 0A" --port COM6
 
 # 1-Wire discovery and scratchpad read
 bp onewire scan --port COM6
@@ -359,28 +362,17 @@ fast-read commands that need one or more post-address dummy clocks. The old
 therefore implements the useful generic write path rather than replicating
 those stubs.
 
-### `bp uart`
+### `bp uart` (legacy, not supported by the current image)
 
-Binary UART configuration, send, receive, and firmware bridge setup. Shared
-options: `--baud` (default `9600`), `--data-bits-parity 8n|8e|8o|9n`,
-`--stop-bits 1|2`, `--polarity normal|inverted`, `--output
-normal|open-drain`, `--power/--no-power` (default off),
-`--pullups/--no-pullups` (default off), `--port`, `--speed`.
+The `bp uart` group still exists for older firmware images, but the current
+combined firmware **refuses** the binary UART entry: `0x03` returns `0x00` and
+stays in `BBIO1`; `ART1`, `0x07` raw BRG, `0x6x`/`0x8x`/`0x9x` frames and the
+transparent bridge were removed.  The package's UART controller therefore
+cannot enter the mode against this image.
 
-Firmware baud codes: `300`, `1200`, `2400`, `4800`, `9600`, `19200`, `38400`,
-`57600`, `115200`, `31250`.
-
-| Command | Options | Behavior |
-|---|---|---|
-| `bp uart config` | shared | Enter UART, apply baud/frame/output, then reset. |
-| `bp uart manual-speed` | `--brg 0..65535`, frame/output options | Enter UART and program a raw 16-bit BRG, then reset. The old helper formula was `BRG = (FOSC / (4 * baud)) - 1` with `FOSC = 16 MHz`. |
-| `bp uart send` | `--data`/`--file`, shared | Send hex bytes in 16-byte chunks; each byte is acknowledged by the firmware. |
-| `bp uart receive` | `--length N`, optional `--file TEXT-HEX`, `--timeout SECONDS` | Enable the firmware receive echo, read `N` bytes, disable echo, and print/write them. The default serial read timeout is 5 s. |
-| `bp uart bridge` | `--yes`, shared | Enter the firmware transparent bridge. It only exits on a hardware reset; `--yes` is required. The command prints a warning and leaves the bridge running. |
-
-Receive echo is the firmware `0x02`/`0x03` mode. If a read times out, the
-controller does not attempt the disable-echo command, so the session reports
-the timeout directly; reset the Bus Pirate before the next attempt.
+Use the terminal UART for manual inspection and the gated v4 CDC programming
+owner for target transport.  See
+[`docs/protocol/uart/`](../../docs/protocol/uart/README.md).
 
 ### `bp onewire`
 
@@ -752,39 +744,26 @@ because the transport/protocol/command split is the package's extension point.
 
 ## Limitations and known issues
 
-- **Hardware verification:** Partial. On the BPv4 at COM6 (v9.0 firmware), the
-  following no-target paths were exercised: `bp ports`, `bp version`, `bp bbio
-  enter/reset/version/pins`, `bp raw-wire config`, `bp spi config`, `bp uart
-  config`, `bp onewire reset/scan`, a full `bp i2c scan`, `bp script --reset`
-  with byte `00`, `bp xsvf --reset`, and `bp xsvf --scan --leave` followed by
-  `bp version`. The EEPROM, LCD, UART send/receive/bridge, 1-Wire device, SPI
-  chip-ID/read/write, and I2C register/block operations were verified against
-  firmware sources and fake transports but **not** against a connected target.
-  No XSVF file was played and target programming was not attempted.
-- **I2C bus-control replies on the flashed v9.0 firmware:** Start, stop, ACK,
-  and NACK return `0x00`, while the protocol reference says `0x01`. The I2C
+- **Hardware verification:** The package's no-target and target-level coverage
+  is recorded in [`docs/dev/verification.md`](../../docs/dev/verification.md)
+  §Host frontend basis.  This README does not carry a bench log or pass counts.
+- **I2C bus-control replies on the current firmware:** Start, stop, ACK,
+  and NACK can return `0x00`, while the protocol reference says `0x01`. The I2C
   controller accepts both values for those four commands and still enforces
-  bulk-write success and per-byte ACK bits. The full scan path was exercised on
-  hardware; register/block reads and writes were not target-tested.
-- **Binary-bitbang speed is not available:** The v9 firmware implements no
-  `0x60`/`0x70` speed command in BBIO mode. `bp bbio speed` was not shipped.
-  Use `--bus-speed` on `bp raw-wire`, `bp i2c`, `bp spi`, and `bp uart`.
+  bulk-write success and per-byte ACK bits.
+- **Binary-bitbang speed:** The `0x60` speed set is not implemented.  `0x70`
+  is the wait-for-edge command, not a speed read; `bp` does not expose
+  wait-for-edge.  Use `--bus-speed` on `bp raw-wire`, `bp i2c` and `bp spi`.
 - **SPI configuration read-back is unavailable:** The firmware accepts
   `0x80 | cfg` but has no configuration-read command. The CLI reports the
   settings it applied rather than reading them back.
-- **UART configuration read-back is unavailable:** The old `UART.read_cfg`
-  sent `0xD0`; the v9 binary UART handler does not implement it. Only write
-  configuration is ported.
+- **The legacy `bp uart` group cannot enter the current image:** the firmware
+  refuses `0x03`, and `ART1`/raw BRG/bridge were removed.  Use the terminal UART
+  or the gated v4 CDC programming owner.
 - **Three-wire raw bulk writes:** The firmware's three-wire bulk-byte path
   does not return per-byte status and re-clocks the received value. The
   raw-wire controller clocks three-wire bytes bit by bit instead. Two-wire
   writes use the bulk command.
-- **UART receive requires echo:** Binary UART has no read command. `bp uart
-  receive` enables firmware receive echo, reads the requested byte count, then
-  disables echo. A timeout leaves echo enabled until the next reset.
-- **UART bridge never returns:** `bp uart bridge` enters the firmware bridge
-  and exits after printing the warning. Only a hardware reset leaves bridge
-  mode; Ctrl-C at the host cannot recover the firmware.
 - **1-Wire search limit:** Search collects at most 64 devices per call and
   requires the firmware's eight-`0xFF` terminator. A real ROM equal to
   `FF FF FF FF FF FF FF FF` would be ambiguous with the terminator.
@@ -852,10 +831,6 @@ Specific behavior:
   `(none)`.
 - `bp onewire` rejects non-16-digit or non-hex ROM arguments before opening the
   port.
-- `bp uart receive` reports a serial timeout directly; it does not send the
-  disable-echo command after a failed read.
-- `bp uart bridge` requires `--yes`; without it Click reports a usage error and
-  exits 2.
 - `bp spi read`/`write` reject addresses that do not fit the selected
   `--address-width` before opening the port.
 - A failed mode-group operation does not attempt the normal "leave mode and
@@ -907,9 +882,8 @@ The binary protocol bytes follow the Bus Pirate v2.3+ binary I/O contract:
   single-byte transfer uses `0x10 <byte>`; configuration uses `0x80 | cfg`;
   speed uses `0x60 | code`; bulk read/write uses `0x10 | (count - 1)` plus
   that many bytes and returns that many received bytes after a success status.
-- Enter UART with `0x03` and require `ART1`; speed `0x60 | code`, manual BRG
-  `0x07` plus high/low bytes, frame config `0x80 | cfg`, echo on/off
-  `0x02`/`0x03`, bridge `0x0F`, bulk send `0x10 | (count - 1)`.
+- The UART binary entry is **removed**: `0x03` returns `0x00` and stays in
+  `BBIO1`; there is no `ART1` loop, raw BRG, frame config, echo or bridge.
 - Enter 1-Wire with `0x04` and require `1W01`; reset/read/search/alarm
   `0x02`/`0x04`/`0x08`/`0x09`, speed `0x20 | code`, bulk write
   `0x10 | (count - 1)` with one status per byte.
@@ -969,9 +943,10 @@ Authority and source material used by this package:
   validation, and test doubles. The old tree was deleted in the same change;
   it remains available in Git history for reference.
 - **No BBIO speed command:** The old Qt GUI and `BitBang.py` sent `0x60`/`0x70`
-  in binary-bitbang mode. The v9 firmware does not implement them in BBIO. The
-  package omits the command rather than shipping a failing path; bus speed is
-  set by each mode's own handler.
+  in binary-bitbang mode.  The firmware has no BBIO speed set (`0x60`); `0x70`
+  is the wait-for-edge command, not a speed read.  The package omits the speed
+  set rather than shipping a failing path; bus speed is set by each mode's own
+  handler.
 - **I2C bus-control reply variance:** The flashed v9.0 firmware returns `0x00`
   for start/stop/ACK/NACK. The new controller accepts `0x00` or `0x01` for
   those four commands, based on hardware evidence, while retaining strict
@@ -985,12 +960,9 @@ Authority and source material used by this package:
   path is not used because it returns no per-byte status and re-clocks the
   received value. This is slower than the old example's bulk call but avoids
   corrupting the bus stream.
-- **UART receive uses echo:** The old library exposed `begin_input`/`end_input`
-  but no receive helper. `bp uart receive` composes those commands with a
-  bounded serial read and a selectable timeout.
-- **UART bridge is setup-only:** The old library only entered bridge mode.
-  `bp uart bridge` does the same and requires `--yes`; it cannot bridge host
-  stdin/stdout because firmware bridge mode never returns to the command loop.
+- **UART group is legacy-only:** The package retains the older `bp uart`
+  controller and its tests, but the current firmware refuses the `0x03`
+  entry.  It is not a supported current workflow.
 - **SPI workflow:** The old `spi_test.py` read/id paths are ported as `bp spi
   read`/`bp spi chip-id`. Its write path was a stub and erase was `pass`, so
   `bp spi write` provides a real generic write instead of reproducing them.
@@ -1061,9 +1033,11 @@ Authority and source material used by this package:
   `scripts/pyBusPirateLite/` tree was consulted only for behavioral reference;
   no source, comments, or structure were copied.
 
-## Testing and verification
 
-Run from `scripts/bp` with the local virtual environment active:
+## Verification
+
+The host suite is run from `scripts/bp` with the local virtual environment
+active:
 
 ```bash
 python -m pytest
@@ -1072,165 +1046,31 @@ ruff format --check .
 pyright
 ```
 
-Latest recorded results in this worktree:
+The suite injects fake serial transports and protocol sessions; no hardware is
+required.  It covers CLI wiring and exit codes, configuration validation, port
+enumeration, transport failures, file formats, exact per-mode wire sequences,
+protocol/rejection paths, EEPROM retry/verify, LCD cycles and the XSVF
+chunk/result/leave handshake.  The test tree is `tests/` with
+`test_protocol/` and `test_commands/` subdirectories.
 
-```text
-python -m pytest
-491 passed
+The package's no-target and target-level coverage, the current pass count, the
+environment and the bench caveats are maintained in
+[`docs/dev/verification.md`](../../docs/dev/verification.md) �Host frontend
+basis.  They are not repeated here; a release record, not this command
+reference, owns the pass-count and environment details.
 
-ruff check .
-All checks passed!
-
-ruff format --check .
-58 files already formatted
-
-pyright
-0 errors, 0 warnings, 0 informations
-```
-
-The tests cover success and rejection paths for bad ports, timeouts, invalid
-chip addresses, invalid address widths, truncated/empty hex, invalid UTF-8 in
-config and hex files, file failures, protocol status/NACK errors, EEPROM retry
-exhaustion, sequential address increments, verification mismatches, CLI exit
-codes, configuration validation, and exact one-shot/repeat LCD command
-sequences. `test_ports.py` additionally covers fake external port objects,
-missing and mistyped fields, VID/PID range and pairing, enumeration failures,
-all three likely-Bus-Pirate IDs, unknown IDs, and the no-port case. The XSVF
-tests cover the exact `0x0F`/`0x0F` leave pair, the required `0x01`
-acknowledgement, failed and unexpected acknowledgements, missing
-acknowledgements, write failures, banner-drain failure, skip-after-failure
-behavior, and CLI wiring for `--leave`.
-
-Mode coverage includes:
-
-- BBIO: exact direction/state masks, power/pull-up/AUX/CS accumulation, 5-bit
-  direction and 7-bit state validation, MSB/LSB bit clocks, ADC range checks,
-  PWM frames/ranges, self-test entry/exit and non-zero error handling, banner
-  rejection, and reset-on-exit behavior.
-- Raw wire: configuration-byte encoding, 2-wire bulk writes with per-byte
-  status, 3-wire bit-by-bit writes, CS/start/stop framing, bit/peek validation,
-  clock bounds, and mode cleanup.
-- I2C: exact repeated-start register sequences, byte/word helpers, block
-  read/write splitting at 16 bytes, address scan with write/read ACK
-  combinations, NACK paths for every operation, bus-control reply variance,
-  invalid ranges, and EEPROM sequencing.
-- SPI: configuration bits, all speed codes, bulk transfer lengths, CS framing,
-  chunked read/write, chip-ID response, address-width/address-fit rejection,
-  dummy-byte rejection, and binary file handling.
-- UART: frame configuration bits, table and manual BRG programming, 16-byte
-  send chunking, echo receive, timeout behavior without `end_input`, bridge
-  cleanup suppression, and invalid ranges.
-- 1-Wire: CRC-8 reference vector, ROM field/CRC validation, search/alarm
-  terminator parsing and 64-device limit, read/match/skip, scratchpad,
-  memory/status command frames, address/length rejection, and mode cleanup.
-- Script: binary entry, per-byte reply collection, reset option, timeout
-  propagation, both command aliases, invalid/empty/missing hex files, and
-  reply-limit validation.
-
-XSVF coverage includes exact `BBIO1`/`XSV1` entry, reset and scan command
-sequences, scan payload reads and truncation, invalid count bytes, chunk
-boundaries at 3, 4096, 4097, and 8195 bytes, data-request resend, EOF before a
-result, every result byte including unknown values, success, missing
-data/result replies, wrong banners, v3/no-player responses, empty/missing
-files, transport write failures, the `--leave` `0x0F` pair and `0x01`
-acknowledgement, failed/unexpected/missing acknowledgements, terminal-banner
-drain failure, no-leave-after-failure behavior, and CLI exit codes 0, 1, and 2.
-
-Hardware verification: **Partial.** On the BPv4 at COM6 (firmware v9.0):
-
-- `bp ports` returned `COM1  ----:----  Communications Port (COM1)`,
-  `COM6  04D8:FB00  USB Serial Device (COM6)  [Bus Pirate v4 application]`, and
-  the unrelated `COM9  1209:0002  USB Serial Device (COM9)`. It did not open a
-  port.
-- `bp version --port COM6` returned `Bus Pirate v4`,
-  `ElderlyPirate Firmware v9.0 - goo.gl/gCzQnW - 14256fd5`,
-  `DEVID:0x1019 REVID:0x0004 (24FJ256GB106 A6)`, and the ElderlyPirate URL.
-- `bp bbio enter`, `bp bbio version`, and `bp bbio pins` succeeded; `bp bbio
-  reset` restored the terminal prompt. `bp bbio version` returned `BBIO1` and
-  `bp bbio pins` returned `0x00` with no target connected.
-- `bp raw-wire config --wires 3 --output normal --bus-speed 50k`, `bp spi
-  config`, and `bp uart config --baud 9600` entered their modes, applied the
-  requested settings, and reset successfully.
-- `bp raw-wire write --wires 3 --data 00` exercised the three-wire bit-clock
-  write path. `bp bbio write --data 00` and `bp bbio read --count 1` exercised
-  the MOSI/CLK bit-bang paths and returned `00` from the floating bus. No
-  target was connected.
-- `bp onewire reset` succeeded and `bp onewire scan` returned
-  `No 1-Wire devices found.` with no target, exercising the search terminator
-  path.
-- `bp i2c scan --start 0 --end 127` completed and returned
-  `No I2C devices acknowledged addresses 0x00 through 0x7F.` No target was
-  connected. This run exposed the firmware's `0x00` bus-control replies; after
-  the documented adaptation the full scan path completed.
-- `bp script --file ... --reset` with the single byte `00` printed
-  `rx: 42 42 49 4F 31` (`BBIO1`), reset the board, and restored the terminal.
-- `bp xsvf --reset --port COM6` exited 0 and printed
-  `Performing Reset.. Done`.
-- `bp xsvf --scan --port COM6` exited 0 and returned
-  `Chain Scan Result: FC` followed by 252 zero bytes. That is the documented
-  TDO-stuck-low/no-target result, including the 63-device scan clamp; no target
-  or CPLD was connected.
-- `bp xsvf --scan --leave --port COM6` exited 0, printed the same scan result
-  and `Returned to the Bus Pirate terminal.`, and restored the user terminal.
-  An immediate `bp version --port COM6` then returned the full banner, proving
-  the `0x0F` pair and acknowledgement path on hardware. No XSVF file was played.
-- After each safe command the board was reset or recovered to the terminal
-  prompt. `bp version` was rerun after the mode checks and returned the banner.
-
-No XSVF file was played: that would attempt to program an absent target. No
-target programming was claimed or attempted. No I2C device, EEPROM, SPI flash,
-UART peer, or 1-Wire device was connected. Register/block I2C operations, SPI
-chip-ID/flash read/write, UART send/receive/bridge, and 1-Wire device commands
-therefore have fake-transport and source-level verification only. The EEPROM
-and LCD paths also use scripted fake serial and transport implementations; no
-external EEPROM or LCD adapter was connected.
-
-Environment used for the recorded run:
-
-- Python 3.13.7 (package requires 3.12 or newer; Pyright targets 3.12)
-- click 8.5.1
-- pydantic 2.14.4
-- pyserial 3.5
-- ruamel.yaml 0.19.1
-- pytest 9.2.0
-- ruff 0.17.6
-- pyright 1.1.414
-
-Python 3.12 itself was not executed in this worktree; compatibility is enforced
-by `requires-python` and the Pyright target version, not by a 3.12 runtime run.
-
-## Documentation impact
-
-The XSVF documentation in `docs/` was updated when the host frontend and
-documentation branches were combined. The following changes were applied:
-
-| Document | Required change |
-|---|---|
-| `docs/tools/xsvf/README.md` | Replace the host-player file map and "Get the tools" folder links with `bp xsvf`; state that SVF conversion remains external and document the default player-exit state plus `--leave`. |
-| `docs/tools/xsvf/players.md` | Rewrite the Windows/cross-platform build comparison, prebuilt-binary section, options (including `--leave`), output, and exit status around `bp xsvf`; remove references to `scripts/BPXSVFPlayer/`, `scripts/BP4_XSVFplayer_Win/`, and `scripts/tests/test_xsvf_players.py`. |
-| `docs/tools/xsvf/workflow.md` | Replace the C command examples and file paths with `bp xsvf`; keep the wiring, firmware-player, and recovery material, and show `bp xsvf --scan --leave` as the terminal-return path. |
-| `docs/tools/xsvf/limits-and-errors.md` | Replace C host messages and "legacy prebuilt" notes with the Python messages and exit contract, including failed `--leave` sequences as exit 2; keep the firmware limits and result actions. |
-| `docs/protocol/jtag/xsvf.md` | Point the host workflow at `bp xsvf`; the in-mode protocol, result codes, and firmware limits are unchanged. Note that `--leave` reuses the existing `0x0F` pair and `0x01` reset acknowledgement. |
-| `docs/tools/xsvf/converter.md` | Keep the external Xilinx conversion material, but remove folder paths that pointed inside the deleted C trees. |
-| `docs/tools/xsvf/player.md` | Firmware-side content remains valid; check any host-tool cross-references. |
-| Any `docs/` page that lists `scripts/pyBusPirateLite/` or its examples | Replace the host-library reference with the relevant `bp bbio`, `bp raw-wire`, `bp i2c`, `bp spi`, `bp uart`, `bp onewire`, or `bp script` section; state that the GPLv3 tree was removed. |
-| Any `docs/` page that documents host port discovery or port selection | Add `bp ports` as the list-only helper; state that it prints device, VID:PID, description, and likely-device markers but never connects or chooses a port. Include the `04D8:FB00`, `04D8:FAFF`, and `0403:6001` meanings. |
-| Any `docs/` command index, installation page, or quick-start page | Add `bp ports` and the `bp xsvf --leave` terminal-return example; keep the default XSVF exit-state warning. |
-| `docs/` protocol pages that document binary host framing | Add the 21-byte binary entry sequence, the new mode command bytes, and the v9 firmware I2C `0x00` bus-control reply variance. |
-| `docs/` tooling pages that mention the old Qt Raw Text tab | Point the ASCII-hex workflow at `bp script` / `bp raw-script`; note the package accepts strict ASCII hex rather than the GUI's base-0 parser. |
-| `docs/` pages describing BBIO speed set/read | Remove or mark unsupported for the v9 firmware; speed is per-mode. |
-
-The current-branch [`docs/protocol/jtag/xsvf.md`](../../docs/protocol/jtag/xsvf.md)
-also marks the XSVF player as a deprecated TODO. That note is stale for the v4
-firmware player and is outside this package's edit scope.
+Known limits and quirks are in �Limitations and known issues above.
 
 ## License
 
-The Python package is released under the **Apache License 2.0** (2026,
-Bus Pirate contributors): a software license with an explicit patent grant,
-attribution requirements and GPLv3 compatibility. See [`LICENSE`](LICENSE) and
+The `bp` package is licensed under the **Apache License 2.0** (2026, Bus Pirate
+contributors): a software license with an explicit patent grant, attribution
+requirements and GPLv3 compatibility. See [`LICENSE`](LICENSE) and
 [`NOTICE`](NOTICE); every Python file carries the SPDX identifiers.
 
-The repository firmware/hardware remain under their existing CC0/public-domain
-terms. The GPLv3 `pyBusPirateLite` tree was removed; this package is a
-clean-room implementation and does not copy its code.
+This is a package-scoped grant, not a claim about the repository.  The
+firmware, bootloaders and hardware are **not uniformly CC0 or public domain**
+and keep their per-component terms; see the root `NOTICE`, `COMBINED.md`,
+`docs/NOTICE` and the component notices.  The GPLv3 `pyBusPirateLite` tree was
+removed; this package is a clean-room implementation and does not copy its
+code.

@@ -19,6 +19,10 @@ SMPS** board.  The surviving schematic titles it `BusPirate-SMPS`; no revision
 letter is marked.  It is a daughter board with a 2x5 header, a feedback-select
 jumper, and a two-terminal screw output marked **`VPP`** and **`GND`**.
 
+The pin table and the circuit-level statements below are taken from the
+archived `BusPirate-SMPS` schematic and are **unverified for your board or
+revision**.  Confirm continuity and the feedback jumper before applying power.
+
 | Legacy add-on pin | Signal |
 |---|---|
 | 1 | VPPEN |
@@ -33,9 +37,10 @@ jumper, and a two-terminal screw output marked **`VPP`** and **`GND`**.
 | 10 | GND |
 
 The feedback jumper `JP1` selects the ADC pin: `1-2` connects the feedback
-divider to `V3ADC`, `2-3` connects it to `V2G0ADC`.  The schematic draws the
-converter stage from `VTARGET`; it does not show a connection from the `5V`,
-`PGC`, `PGD`, `MCLR` or `VPPEN` pins to that stage.
+divider to `V3ADC`, `2-3` connects it to `V2G0ADC`.  The archived schematic
+draws the converter stage from `VTARGET`; it does not show a connection from
+the `5V`, `PGC`, `PGD`, `MCLR` or `VPPEN` pins to that stage.  That negative
+result is from the archived revision, not a guarantee for a different board.
 
 The schematic is not part of this documentation tree; obtain the board's
 schematic from the Dangerous Prototypes hardware archive before wiring.  The

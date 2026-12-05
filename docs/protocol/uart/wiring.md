@@ -139,21 +139,22 @@ Half duplex also requires **idle-high** polarity (`Idle 1`).  With `Idle 0`
 selected, the duplex prompt accepts only full duplex; see
 [entry-and-setup.md](entry-and-setup.md).
 
-## Flow-control signals (flow-control bridge, macro 3)
+## Control signals (v4 programming owner)
 
-The flow-control bridge (`(3)`) is a **v3** feature.  It relays two
-handshake lines between the target and the host's serial port; the firmware
-names them `CTS` and `RTS`:
+The v4 programming owner uses **CS** and **CLK** as logical modem controls;
+they are not part of the terminal UART:
 
-| Bus Pirate pin | Direction | Firmware name | Notes |
-|---|---|---|---|
-| CS | ← in | CTS | target side, passed to the host serial chip |
-| CLK | → out | RTS | host side, mirrored out to the target |
+| Bus Pirate pin | Firmware name | Behaviour |
+|---|---|---|
+| CS | `DTR#` | active-low open drain: asserted = LOW, deasserted = released |
+| CLK | `RTS#` | active-low open drain: asserted = LOW, deasserted = released |
 
-This relays the **host serial handshake**, not flow control on the target
-UART itself.  On **v4** those pins are not wired to the host serial path, so
-`(3)` sets no flow control and behaves exactly like `(1)` — see
-[bridge.md](bridge.md).
+They are logical controls, not an automatic target reset/boot circuit.  Verify
+the target's polarity and meaning before connecting them to reset or boot
+pins.  See [programming-owner.md](programming-owner.md).
+
+The terminal UART has **no flow control** and the old flow-control bridge is
+removed.  On v3 these pins are not used by the terminal UART.
 
 ## Pin names in `v`
 
@@ -167,9 +168,8 @@ order differs between boards, and the UART labels are `TxD`/`RxD`:
 
 So **`TxD` is MOSI** and **`RxD` is MISO** in both boards.  The row is
 static: in **half duplex** the receiver actually listens on MOSI, and the
-`RxD` label on the MISO column is not used.  In the v3 flow-control bridge,
-CS and CLK carry the handshake lines although the UART row still shows them
-as `-`.
+`RxD` label on the MISO column is not used.  In the v4 programming owner, CS
+and CLK carry DTR#/RTS#, although the UART row still shows them as `-`.
 
 The firmware separates columns with tab characters, so raw terminal spacing
 depends on the terminal's tab stops; the mapping above is the reliable
@@ -194,12 +194,12 @@ board-level and is not enforced by the firmware; the exact board ratings are
 | HDUART pull-up required | yes | yes |
 | HDUART idle-high required | yes | yes |
 | Vpullup source selection | none — feed externally | `e1` / `e2` / `e3` |
-| flow-control pins (macro 3) | CS = CTS, CLK = RTS | not wired |
+| control pins | not used by the terminal | CS = DTR#, CLK = RTS# (programming owner) |
 | `v` last-four order | `CLK` `MOSI` `CS` `MISO` | `CS` `MISO` `CLK` `MOSI` |
 
 ## Related docs
 
 - [entry-and-setup.md](entry-and-setup.md) — settings, defaults, `W`.
 - [hduart.md](hduart.md) — half-duplex selection and behaviour.
-- [bridge.md](bridge.md) — the bridge and the v3 flow-control relay.
+- [programming-owner.md](programming-owner.md) — DTR/RTS and BREAK.
 - [generic/commands.md](../../generic/commands.md) — `P`/`p`, `e`, `v`.

@@ -150,10 +150,11 @@ threshold is different: it switches to 1:1 only when the first gate counted
 255 or fewer edges.  A first gate of 256 or more is multiplied by 256 and
 returned directly; nominally that is 65,536 Hz and above, where the reading is
 a multiple of 256 Hz.  At exactly 65,536 Hz the gate can hold 255 or 256
-counts depending on phase, so the Hz value is nominal.  The terminal `f`
-remains resolved to 1 Hz below 4.194304 MHz.  Allow about one second when the
-prescaled gate is used; the measurement takes about two seconds when the 1:1
-rerun runs.
+counts depending on phase, so the Hz value is nominal.  The terminal `f`'s
+1:1 gate has 1 Hz resolution between about 4 kHz and 4.194304 MHz; below
+4 kHz it switches to period averaging and prints a decimal value.  Allow about
+one second when the prescaled gate is used; the measurement takes about two
+seconds when the 1:1 rerun runs.
 
 `0x16` stops a running generator rather than refusing.  The terminal `f`
 refuses instead.  The byte framing and the full failure behaviour are in

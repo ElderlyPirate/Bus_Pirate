@@ -33,12 +33,19 @@ It replaces these removed host trees:
 | `scripts/I2CEEPROMWIN.c` | `bp eeprom read` / `write` / `verify` |
 | `scripts/powertools/LCDv2-tester/` | `bp lcd-test` |
 | `scripts/BPXSVFPlayer/`, `scripts/BP4_XSVFplayer_Win/` | `bp xsvf` |
-| `scripts/pyBusPirateLite/` | `bp bbio`, `bp raw-wire`, `bp i2c`, `bp spi`, `bp uart`, `bp onewire` |
+| `scripts/pyBusPirateLite/` | `bp bbio`, `bp raw-wire`, `bp i2c`, `bp spi`, `bp onewire` (`bp uart` is legacy, see below) |
 | `tools/qt_gui/` (GUI and Raw Text tab) | the `bp` command groups; `bp script` / `bp raw-script` for the Raw Text tab |
 
-The old trees remain available in Git history.  `scripts/bp/README.md` is the
-authoritative command reference; this page gives the maintainer overview and
-does not duplicate every option.
+The old trees remain available in Git history.  [scripts/bp/README.md](../../scripts/bp/README.md)
+is the authoritative command reference; this page gives the maintainer
+overview and does not duplicate every option.
+
+**Legacy UART group:** `bp uart` is retained in the host tree for older
+firmware images, but it cannot work against the current combined image.  The
+firmware refuses the `0x03` binary UART entry with `0x00`; `ART1` and its raw
+BRG/bridge commands were removed.  The current terminal UART is a terminal
+feature, and target programming uses the gated v4 CDC owner.  Do not list
+`bp uart` as a current workflow.
 
 ### Requirements and installation
 
@@ -70,7 +77,6 @@ includes the runtime pins and adds `pytest`, `ruff` and `pyright`.
 | `bp raw-wire` | Raw 2-wire/3-wire configuration, bytes, bits, CS and clocks |
 | `bp i2c` | I2C scan, register get/set, commands and block transfers |
 | `bp spi` | SPI configuration, JEDEC chip ID, transfers and flash-style read/write |
-| `bp uart` | UART configuration, manual BRG, send, receive and bridge setup |
 | `bp onewire` | 1-Wire reset, ROM search/read/match/skip, scratchpad, memory and status |
 | `bp script` / `bp raw-script` | Send an ASCII-hex file through the binary command loop |
 | `bp eeprom read` / `write` / `verify` | External I2C EEPROM text-hex file transfer |
@@ -111,7 +117,7 @@ Commands:
   raw-wire    Binary raw 2-wire/3-wire configuration, byte, bit, and...
   script      Run an ASCII-hex file through the binary command loop.
   spi         Binary SPI configuration, chip-ID, transfer, and...
-  uart        Binary UART configuration, send, receive, and bridge setup.
+  uart        Legacy binary UART (not supported by the current image).
   version     Read the firmware and hardware version banner.
   xsvf        Play an XSVF file or run a JTAG chain scan/reset with a Bus...
 
@@ -207,11 +213,9 @@ XSVF chunk/result/leave handshake.  The test tree is `tests/` with
 - **No SVF parser or converter.**  Convert SVF to XSVF externally (Xilinx
   iMPACT or `svf2xsvf502`) before `bp xsvf`.
 - **No EEPROM page writes.**  Every byte is a separate I2C transaction.
-- **No binary-bitbang speed command.**  The v9 firmware has no `0x60`/`0x70`
-  in BBIO; use the per-mode `--bus-speed` options.
-- **No SPI configuration read-back and no UART configuration read-back.**  The
-  CLI reports the values it applied.
-- **UART bridge never returns**; only a hardware reset leaves it.
+- **No binary-bitbang speed command.**  The `0x60` speed set is not implemented; `0x70` is the wait-for-edge command, not a speed read.  Use the per-mode `--bus-speed` options.
+- **SPI configuration read-back is unavailable.**  The CLI reports the values it applied.
+- **The legacy `bp uart` group cannot enter the current image.**  The firmware refuses `0x03`; the terminal UART has no binary sub-protocol.
 - **`bp xsvf` leaves the regulator on by default.**  Use `--leave` or press
   reset; see below.
 

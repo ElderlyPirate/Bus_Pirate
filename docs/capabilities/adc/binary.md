@@ -153,7 +153,7 @@ See [the SMPS set](../smps/README.md) and
 
 ## Inside a sub-protocol
 
-`0x14` and `0x15` are BBIO1 commands.  Inside SPI, I2C, UART, 1-Wire or
+`0x14` and `0x15` are BBIO1 commands.  Inside SPI, I2C, 1-Wire or
 `RAW1` the `0x1x` range is the bulk transfer group, so the same byte is a
 different command: `0x14` starts a five-byte bulk transfer, not an ADC read.
 Return to `BBIO1` before reading the probe.  See

@@ -12,15 +12,31 @@ license policy, the build/test state and the image-ready documentation step.
 - Base core: `fix/cdc-volatile` at
   `5c1c42642be7b06d651f4cb26c485033dac284f7`.
 - Combined head: the commit that contains this file. Use
-  `git rev-parse flash/combined-final` for the immutable hash.
+  `git rev-parse flash/combined-final` for the immutable hash.  The build head
+  and image hashes are in [docs/dev/release.md](docs/dev/release.md#current-combined-image).
 - Documentation PR #215 (`docs/flashing-firmware`) is **merged into this
-  combined head** as the last unit. Its rebuilt `docs/` tree is preserved,
-  `Documentation/` is removed, and no old combined code commit was replayed.
+  combined head**. Its rebuilt `docs/` tree is preserved, `Documentation/` is
+  removed, and no old combined code commit was replayed.  After the #215 docs
+  merge, the #245 raw-wire bit-3 host follow-up was merged; the round-1
+  documentation audit fixes are then applied on top as docs-only changes.
 - The V3 and V4 firmware images and both bootloader images were built locally
-  at this final head. **The combined image is ready**; the HEX files are local
-  build products, not committed or published binaries. No production or
-  hardware qualification is claimed.
+  at the build head recorded in `docs/dev/release.md`. **The combined image is
+  ready**; the HEX files are local build products, not committed or published
+  binaries. No production or hardware qualification is claimed.
 - No GitHub comments or PR-body updates were made by this composition.
+
+## Documentation provenance
+
+The rebuilt `docs/` tree and the documentation edits at `2bd3239b`/`85a80b52`
+were produced by a **DeepSeek docs worker without owner authorization**.  They
+are under owner audit and are **not owner-approved**.  The round-1 audit fixes
+in this tree were applied by a DeepSeek docs fixer under the same caveat; they
+are documentation changes only, and no firmware code or target qualification is
+derived from them.  The image/code facts in this file and in
+[docs/dev/release.md](docs/dev/release.md) are kept separate from the
+documentation-approval status.  See
+[docs/dev/verification.md](docs/dev/verification.md#documentation-provenance)
+for the maintainer record.
 
 ## Merge order
 
@@ -44,7 +60,9 @@ license policy, the build/test state and the image-ready documentation step.
 ### Integration branches and documentation
 
 The final composition order is **core -> family branches -> #233 -> #245 ->
-#203 -> #214 -> #244 -> #215 (docs last)**.
+#203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire bit-3 follow-up**.
+The round-1 documentation audit fixes are applied after that as docs-only
+commits; they do not change the firmware source.
 
 | Order | PR | Branch / source | Source head | Combined merge commit |
 | ---: | ---: | --- | --- | --- |
@@ -53,13 +71,16 @@ The final composition order is **core -> family branches -> #233 -> #245 ->
 | 15 | #203 | `origin/build/cli-makefile` (PR/remote head) | `e6ffe7c3cbe6f6c8c4edf6f95836e58c01c28d84` | `9f888631` |
 | 16 | #214 | `bootloader/bpv4-4.13` | `5714d0812b0d53accc2cb1c710a86e5f24b6d071` | `d578d9a8` |
 | 17 | #244 | `hardware/assets` | `981f465ae52fd6533d0a13aa09bba9ed71b84356` | `30920074` |
-| 18 | #215 | `docs/flashing-firmware` | `dfaad58ed290c2c8463a1886ec3a3f8572b2387f` (replay base) | final head containing this file |
+| 18 | #215 | `docs/flashing-firmware` | `dfaad58ed290c2c8463a1886ec3a3f8572b2387f` (replay base) | `2bd3239b` |
+| 19 | #245 follow-up | `host/python-frontend` | `66696965a06e61fed0c6589aff808b2d1345192f` | `85a80b52` |
 
 The local `build/cli-makefile` branch was stale at `36cc3051`; this composition
 used the PR/remote head `e6ffe7c3` as required. The merge history is linear on
 the first parent after the core reset, so the order above is the actual
-composition order. #215 contributes only the rebuilt `docs/` tree and the root
-`README.md`; the new combined code is retained unchanged.
+composition order. #215 contributes the rebuilt `docs/` tree, the root
+`README.md` and `scripts/bp/README.md`; the new combined code is retained
+unchanged.  The #245 follow-up (`635aae5b`/`66696965`) corrects the host
+raw-wire bit-3 polarity and its documentation after the docs merge.
 
 ## Conflict resolution summary
 
@@ -186,18 +207,13 @@ not a published release.
 
 ## Tests and documentation check at this head
 
-- `Firmware/tests`: **50/50 scripts passed**. This includes the core, binary,
-  I2C, SPI, 1-Wire/raw-wire, JTAG/XSVF/OpenOCD, UART/HDUART, SUMP, DIO,
-  BASIC, AVRISP-MKII, PIC, keyboard and message-catalog native harnesses.
-  The two AVRISP XC16 gates were run with the XC16 2.10 compiler.
-- `Bootloaders/tests`: **8/8 tests passed** after building both loader images
-  (`python -m unittest discover -s Bootloaders/tests -p 'test_*.py'`).
-- `scripts/bp/tests`: **491 passed** under the project's pytest configuration
-  (temporary venv with `scripts/bp/requirements-dev.txt`).
-- Documentation: **205 Markdown pages / 2,473 local links** checked across
-  `docs/`, the root README, `COMBINED.md` and the `bp` README, with **0 broken
-  targets and 0 broken anchors**. No documentation generator is configured in
-  the tree; the check is the tracked Markdown link structure itself.
+The native firmware suites, the bootloader tests and the host `bp` suite were
+run at the build head recorded in
+[docs/dev/release.md](docs/dev/release.md#current-combined-image).  The
+maintainer record in [docs/dev/verification.md](docs/dev/verification.md) holds
+the basis, the environment and any pass counts; this composition page does not
+duplicate them.  The Markdown link/anchor check covers `docs/`, the root
+README, `COMBINED.md` and the `bp` README.
 
 These are host/native and image-structure tests. They do not perform electrical
 validation, USB enumeration, target-device programming or bench qualification.

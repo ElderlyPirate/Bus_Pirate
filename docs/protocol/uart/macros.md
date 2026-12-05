@@ -1,70 +1,54 @@
 # UART — macros
 
-Part of the UART documentation set (`docs/protocol/uart/`).  The mode macro
-list, the live monitor `(2)`, and auto-baud detection `(4)`.  The two bridges
-are covered in [bridge.md](bridge.md).
+Part of the UART documentation set (`docs/protocol/uart/`).  This page owns
+the mode macro list, the removed legacy paths, passive baud measurement `(4)`,
+and the v4 programming macros `(5)`–`(7)`.  The programming transport itself
+is in [programming-owner.md](programming-owner.md).
 
 ## The `(0)` list
 
-`(0)` prints the macro menu.  The wording differs between builds:
-
-| Macro | v4 text | v3 text |
-|---|---|---|
-| `0` | `Macro menu` | `Macro menu` |
-| `1` | `Transparent bridge` | `Transparent bridge` |
-| `2` | `Live monitor` | `Live monitor` |
-| `3` | `Bridge with flow control` | `Bridge with flow control` |
-| `4` | `Auto Baud Detection (Activity Needed)` | `Auto Baud Detection` |
+`(0)` prints the macro menu.  On v4 it lists the programming owner; on v3 only
+the terminal line appears:
 
 ```
 UART>(0)
- 0.Macro menu
- 1.Transparent bridge
- 2.Live monitor
- 3.Bridge with flow control
- 4.Auto Baud Detection (Activity Needed)
+Terminal UART: 4=passive baud estimate. Raw bridge/monitor and ART1 removed.
+Programming owner: 5=full duplex, 6=single wire, 7=last status.
 UART>
 ```
 
-Any other number prints `Unknown macro, try ? or (0) for help`.
+The v3 build omits the second line.  Any number other than `0`–`4` (v3) or
+`0`–`7` (v4) prints `Unknown macro, try ? or (0) for help`.
 
-## `(1)` and `(3)` — bridges
+| Macro | v3 | v4 |
+|---|---|---|
+| `0` | macro menu | macro menu |
+| `1`, `2`, `3` | removed; reports and leaves HiZ | removed; reports and leaves HiZ |
+| `4` | passive baud estimate | passive baud estimate |
+| `5` | — | full-duplex programming owner |
+| `6` | — | single-wire programming owner |
+| `7` | — | last programming status |
 
-See [bridge.md](bridge.md).  `(1)` is the transparent USB↔serial bridge;
-`(3)` is the same with the host serial handshake lines relayed on v3, and is
-identical to `(1)` on v4.
+## Removed paths
 
-## `(2)` — live monitor
+The transparent bridge `(1)`, live monitor `(2)` and flow-control bridge `(3)`
+are **removed**.  Selecting any of them:
 
-`(2)` shows a continuous, **unformatted** display of received bytes — the raw
-byte stream with no `READ:` framing.  It is the high-throughput alternative
-to the `[`/`{` display.
+1. disables the terminal UART,
+2. runs the board reset (pins to inputs, supplies and pull-ups off), and
+3. prints `Legacy UART programming path removed; board left in HiZ. Use the
+   programming owner.`
 
-```
-UART>(2)
-Raw UART input
-Any key to exit
-```
+No bytes are forwarded, and the mode does not return to `UART>`.  There is no
+raw byte tunnel in the terminal engine.  Use a normal terminal or a host
+program for a byte stream; use the v4 programming owner for target
+programming.
 
-- **Any host key exits.**  Unlike the bridge, it does not need a button or a
-  reset.  On v4 the NORMAL button also exits; on v3 the host key is the only
-  exit.
-- The exit key is consumed by the monitor and is not echoed.
-- It **receives only** — it does not transmit to the bus.
-- It forwards only the **low eight data bits**; the ninth data bit and the
-  error flags are not encoded into the stream.
-- On v4 it checks host readiness before removing a word from the ring, so a
-  busy host does not stall the loop; on v3 the equivalent check is the
-  terminal transmitter's buffer-full flag.  That is a **liveness aid, not
-  flow control**: the 127-word ring is finite and can still overrun.  Pace
-  the traffic.
-- It does less per byte than the formatted display and is the safer choice
-  for a fast stream; use a terminal that can render raw bytes.
+The binary `ART1` sub-protocol is removed as well.  `0x03` sent to `BBIO1` is
+refused with `0x00`, and the layer stays in `BBIO1`.  See
+[the binary entry table](../binary/commands.md#core-command-table).
 
-The prompt returns after the exit.  The monitor does not print a stop
-message of its own.
-
-## `(4)` — auto-baud detection
+## `(4)` — passive baud detection
 
 `(4)` measures the rate of incoming traffic and reports it:
 
@@ -77,14 +61,11 @@ Calculated: 9600 bps
 UART>
 ```
 
-- It waits for activity on the **active receive input** — MISO in full
-  duplex, the shared MOSI line in half duplex — measures the bit period
-  across several samples, and prints both the estimated rate and the nearest
-  common rate.
-- **It only reports; it does not change the configured speed.**  To have a
-  detected rate applied automatically, use the v4 entry-time speed option
-  `11` (`Auto-Baud Detection (Activity Required)`) — see
-  [entry-and-setup.md](entry-and-setup.md).
+- It waits on the **active receive input** — MISO in full duplex, the shared
+  MOSI line in half duplex — measures the bit period across several samples,
+  and prints both the estimated rate and the nearest common rate.
+- **It only reports; it does not change the configured speed.**  There is no
+  entry-time auto-baud option and no automatic application of the result.
 - `Calculated:` is picked from a wider table than the menu and can report
   rates the menu does not offer: 600, 14400, 28800, 56000, 128000, and
   31250 bps.
@@ -100,30 +81,52 @@ UART>
   current speed afterwards.  That clears any words already queued in the
   receive ring.
 
-### `(4)` on v3
+## `(5)` and `(6)` — v4 programming owner
 
-The auto-baud macro itself is not build-specific:
+`(5)` selects the qualified full-duplex CDC programming personality; `(6)`
+selects the qualified single-wire personality.  Both refuse safely when the
+build has no qualification record:
 
-- the **macro `(4)` is listed and handled on both builds** — the menu text
-  and the measurement routine are present in v3 and v4;
-- what is v4-only is the **entry-time option `11`** and the **bps custom-baud
-  form**, not the macro.
+```
+UART>(5)
+UART programming unavailable: no qualified V4 clock/transport profile record.
+```
+
+The terminal is retired to HiZ first, in every case.  A qualified build prints
+the reconnect and DTR/RTS warning, asks for confirmation, re-enumerates, and
+opens the owner.  The complete behaviour, supported rates and exit rules are
+in [programming-owner.md](programming-owner.md).
+
+## `(7)` — last programming status
+
+`(7)` prints the last result after the host has reopened the terminal:
+
+```
+UART>(7)
+<result text>
+UART fault=<n> abort=<n>
+UART>
+```
+
+The fault and abort values are the core enums.  The result text distinguishes
+the normal cases, for example `UART tuple not in qualified profile set`,
+`UART clock/error budget rejected`, `UART cancelled; inspect fault and
+reconnect` and `UART invalid configuration or transport failure`.
 
 ## v3 / v4
 
 | Item | v3 | v4 |
 |---|---|---|
-| `(1)` transparent bridge | yes | yes |
-| `(2)` live monitor | yes | yes |
-| `(3)` flow-control bridge | yes (CTS/RTS on CS/CLK) | yes (no flow control — same as `(1)`) |
-| `(4)` auto-baud macro | listed + handled | listed + handled |
-| entry-time auto-baud | — | speed option `11` |
-| `(4)` menu text | `Auto Baud Detection` | `Auto Baud Detection (Activity Needed)` |
-| monitor exit | host key | host key or NORMAL button |
+| `(1)`–`(3)` removed paths | yes | yes |
+| `(4)` passive baud | yes | yes |
+| `(5)` full-duplex owner | — | gated |
+| `(6)` single-wire owner | — | gated |
+| `(7)` status | — | yes |
+| monitor/bridge exit | n/a | n/a |
 
 ## Related docs
 
-- [bridge.md](bridge.md) — `(1)` and `(3)`.
-- [entry-and-setup.md](entry-and-setup.md) — the entry-time auto-baud.
-- [hduart.md](hduart.md) — auto-baud on the shared wire.
-- [terminal-usage.md](terminal-usage.md) — the formatted display.
+- [programming-owner.md](programming-owner.md) — the v4 transport.
+- [entry-and-setup.md](entry-and-setup.md) — the ten terminal presets.
+- [terminal-usage.md](terminal-usage.md) — the formatted display and `r`.
+- [hduart.md](hduart.md) — the half-duplex terminal mode.

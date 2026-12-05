@@ -28,8 +28,9 @@ python Firmware/tests/test_avrisp_board_gate.py "C:/Program Files (x86)/Microchi
 
 - Most suites need Python 3 and `gcc` on `PATH`.
 - The two XC16 gates (`test_avrisp_board_gate.py`, `test_avrisp_cdc_gate.py`)
-  need `xc16-gcc`; they default to the MPLAB-X installer path and accept the
-  compiler as the first argument.
+  need `xc16-gcc`; they resolve `XC16_GCC`, then `XC16_DIR/bin`, then
+  `xc16-gcc` on `PATH`, and accept an explicit compiler path as the first
+  argument.  There is no MPLAB-X installer-default guess.
 - Several suites accept `--case <name>` to run one case.
 - Many suites accept an optional `--revision <commit>` to read an older source
   revision with `git show`; the default is the current working tree.

@@ -458,7 +458,7 @@ host <- 0x01
 | pull-up feed (`0x5x`) | replies `0x00` | present |
 | extended AVR command (`0x06`) | present | present |
 | sniffer (`0x0D` / `0x0E`) | present, polled CS | present, CN CS capture |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes | 4096 bytes |
 
 The v3 column is **not verified**.
 

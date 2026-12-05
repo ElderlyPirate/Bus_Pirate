@@ -210,8 +210,9 @@ per-byte reply — see
 
 ## Mode skeleton
 
-This is a template, not a literal exchange.  The five nibble-group modes
-(`0x01`–`0x05`) follow it; `0x06` and `0x07` also reset, print an identifier
+This is a template, not a literal exchange.  The four nibble-group modes
+(`0x01`, `0x02`, `0x04`, `0x05`) follow it; `0x03` is refused and stays in
+`BBIO1`; `0x06` and `0x07` also reset, print an identifier
 and leave with `0x00`, but their command layouts are their own.  The canonical
 byte-by-byte SPI frame is in
 [the SPI binary page](../spi/binary.md) §Worked frames.

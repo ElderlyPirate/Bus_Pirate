@@ -227,10 +227,10 @@ All paths are relative to the repository root; the Makefile runs in
 | Linker map | `Firmware/bpv4.map` | `Firmware/bpv3.map` |
 | Objects / intermediates | `Firmware/build/bpv4/` | `Firmware/build/bpv3/` |
 
-A clean checkout has none of these present.  The repository `.gitignore`
-covers MPLAB-X generated directories; the Makefile's `bpv3.*`, `bpv4.*` and
-`build/` products are not ignored, so they appear as untracked files after a
-command-line build.
+A clean checkout has none of these present.  `Firmware/.gitignore` ignores the
+command-line products (`build/`, `bpv3.*`, `bpv4.*`), so they stay out of
+`git status`; the repository `.gitignore` also covers the MPLAB-X generated
+directories.
 
 ## MPLAB-X route
 
@@ -311,10 +311,11 @@ python Firmware/tests/test_core_system.py
 ```
 
 Most suites need Python 3 and `gcc` on `PATH`; the two AVRISP XC16 gates
-(`test_avrisp_board_gate.py`, `test_avrisp_cdc_gate.py`) need `xc16-gcc` (or
-its path as the first argument).  Several suites accept an optional
-`--revision <commit>` to compare against an older source revision; the default
-is the current working tree.  Generated test files stay under
+(`test_avrisp_board_gate.py`, `test_avrisp_cdc_gate.py`) need `xc16-gcc`.
+They resolve `XC16_GCC`, then `XC16_DIR/bin`, then `xc16-gcc` on `PATH`, and
+accept an explicit compiler path as the first argument.  Several suites accept
+an optional `--revision <commit>` to compare against an older source revision;
+the default is the current working tree.  Generated test files stay under
 `Firmware/build/` or a temporary directory and are never linked into the
 image.
 

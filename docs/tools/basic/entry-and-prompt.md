@@ -165,7 +165,7 @@ A program lives in the interpreter's RAM; there is no persistence.
 |---|---|
 | `EXIT` | kept; type `s` again to resume |
 | `NEW` | erased |
-| changing mode at the terminal (`EXIT`, `m`, `s`) | kept; `RUN` starts from the top and its `MODE` statements run again |
+| changing mode at the terminal | kept; `RUN` starts from the top and its `MODE` statements run again.  `EXIT` only leaves BASIC; change mode with `m` / `m<N>`, then type `s` to re-enter BASIC. |
 | `#` on v4 (terminal reset) | kept in RAM; the BASIC flag is cleared, so type `s` again |
 | SUMP exit, and the binary return on v4 | kept in RAM; the terminal reset exits BASIC |
 | `#` on v3 (hardware reset) | cleared |

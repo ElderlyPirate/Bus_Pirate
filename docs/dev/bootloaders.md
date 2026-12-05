@@ -296,9 +296,10 @@ substitute for the documented flash procedure.
 
 ## Implementation basis and limits
 
-- **v4:** the loader path has a hardware basis; the 5.0 physical NORMAL and
-  PGC/PGD entry cases were not re-run for 5.0.  The source and the native
-  image/protocol tests are the maintained basis.
+- **v4:** the 5.0 NORMAL button and PGC/PGD jumper entry cases are supported and
+  confirmed.  The source and the native image/protocol tests cover the entry
+  logic.  `$` remains the preferred software route when the application prompt
+  is available.
 - **v3:** no v3 hardware is available.  The image is build/host-evidence only;
   the `$` entry and physical jumper entry are source-derived and **not
   verified on v3 hardware**.

@@ -72,6 +72,8 @@ oldest                                                    newest
 | 1024 | 1024 | 0 | 1024 |
 | 1024 | 4096 | 0 | 1024 (clamped) |
 
+The examples use the v4 buffer; on v3 the byte-tier window is 2048.
+
 The delay is encoded as `(raw + 1) × 4`, so the shortest post-trigger part is
 4 samples (raw 0) and the longest is the whole window.  A delay larger than the
 capture is clamped to the capture size, which puts the trigger at the start.

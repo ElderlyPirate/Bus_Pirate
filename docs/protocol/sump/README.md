@@ -76,8 +76,9 @@ v4).  See
 
 Install [sigrok or PulseView](https://sigrok.org/wiki/Downloads) and close any
 terminal on the port.  Choose the SUMP/OLS-compatible profile and the Bus
-Pirate port, set 1 MHz and 4096 samples, leave the trigger off, and run with a
-known square wave on one probe pin (common ground).  The exact menu names vary
+Pirate port.  On v4 set 1 MHz and 4096 samples; on v3 set 1 MHz and 2048
+samples so all five channels are recorded. Leave the trigger off, and run with
+a known square wave on one probe pin (common ground).  The exact menu names vary
 by release; the byte-level version is in [examples.md](examples.md).
 
 ## Availability (summary)
@@ -87,9 +88,9 @@ by release; the byte-level version is in [examples.md](examples.md).
 | build | present in the build | present, default image |
 | entry, exit, command set | present in the build, not verified | present |
 | probes | 5 | 8 advertised, 7 wired |
-| sample memory (metadata `0x21`) | 4096 bytes | 4096 bytes |
-| timer depths | 4096 / 8192 / 16384 / 32768 samples | same |
-| fast capture | 4096 samples at 2/4 MHz; 2048 at 8/16 MHz | 2048 samples at every fast rate |
+| sample memory (metadata `0x21`) | 2048 bytes | 4096 bytes |
+| timer depths | 2048 / 4096 / 8192 / 16384 samples | 4096 / 8192 / 16384 / 32768 samples |
+| fast capture | 2048 samples at 2/4 MHz; 1024 at 8/16 MHz | 2048 samples at every fast rate |
 | trigger mask bits | 0–4 | 0–5 and 7; bit 6 has no pin |
 
 The v3 feature is present in the build and **not verified on v3 hardware**.

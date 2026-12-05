@@ -249,9 +249,6 @@ firmware's default (the 115200 bps preset) and 127 is 31250 bps (MIDI).  The
 over 32767 value reopens `Enter raw value for BRG` at the same `(34)>` prompt.
 The menu default is 9 (115200), the rate the firmware boots at.
 
-The UART page gives the formula and a rate table
-([entry and setup](../protocol/uart/entry-and-setup.md#custom-baud-option-10)).
-
 After the selection the firmware prints `Adjust your terminal` and
 `Space to continue`, switches its own UART to the new rate, and waits about
 five seconds for a space at that rate.  Switch the terminal and press Space.

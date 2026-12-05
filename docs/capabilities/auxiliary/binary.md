@@ -29,7 +29,7 @@ Two byte-name traps matter:
 
 - In **BBIO1**, `0x09` is the AVRISP-MKII serial entry, not an AUX command.
   The AUX/CS `0x09` exists only inside the I2C binary mode.
-- Inside SPI, I2C, UART, 1-Wire and `RAW1`, the `0x1x` range is the bulk
+- Inside SPI, I2C, 1-Wire and `RAW1`, the `0x1x` range is the bulk
   transfer group.  `0x12`, `0x13` and `0x16` are **not** PWM or frequency
   commands there; return to `BBIO1` first.  Of the AUX commands, only the
   `0x7x` wait is shared with those modes.

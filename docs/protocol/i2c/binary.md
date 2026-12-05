@@ -179,9 +179,9 @@ host.
 
 ### Bounds and refusals
 
-- Both counts are limited by the **4096-byte terminal output buffer**, which is
-  the same on v3 and v4. This is not the command line buffer (128 bytes on v3,
-  256 on v4).
+- Both counts are limited by the **terminal output buffer** (`BP_TERMINAL_BUFFER_SIZE`:
+  2048 bytes on v3, 4096 on v4). This is not the command line buffer (128 bytes
+  on v3, 256 on v4).
 - The write count must be at least 1 — the first byte is the address — while
   the read count may be 0.
 - A zero write count, or either count over the limit, is answered `0x00` with
@@ -365,7 +365,7 @@ the protocol shape, not that tool's sequence.
 |---|---|---|
 | action, bulk, speed, `0x08` groups | present | present |
 | pull-up feed (`0x5x`) | absent — answered `0x00` | present |
-| write-then-read buffer | 4096 bytes | 4096 bytes |
+| write-then-read buffer | 2048 bytes | 4096 bytes |
 | hardware engine from binary | no | no |
 | `0x0F` return to the terminal | full reset | reset to HiZ |
 

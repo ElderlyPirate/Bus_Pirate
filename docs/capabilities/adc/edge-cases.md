@@ -185,7 +185,7 @@ scale is in [probe.md](probe.md); the front ends are in
 
 ### `0x14` sent inside a sub-protocol
 
-- **Trigger:** send `0x14` while in SPI, I2C, UART, 1-Wire or `RAW1`.
+- **Trigger:** send `0x14` while in SPI, I2C, 1-Wire or `RAW1`.
 - **Symptom:** some bus action, not an ADC reading; in those modes `0x14` is
   the five-byte bulk-transfer command.
 - **Behaviour:** `0x1x` is the bulk group outside `BBIO1`.

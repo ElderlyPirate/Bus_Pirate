@@ -136,8 +136,8 @@ is a normal value.  The full set of shapes is in
   answered with a single `0x00`; the layer stays in its current mode and keeps
   reading.  `OCD1` also answers a single `0x00`.  Only the `XSV1` loop ignores
   unknown bytes.
-- Outside the deliberate streams (ADC `0x15`, the I2C sniffer, the UART
-  bridge), the layer emits nothing it was not asked for.
+- Outside the deliberate streams (ADC `0x15`, the I2C sniffer), the layer
+  emits nothing it was not asked for.
 
 ## Framing
 
@@ -149,7 +149,7 @@ In BBIO1 the request byte's class is selected by its top bits:
 | `010xxxxx` (`0x40`–`0x5F`) | pin **direction** byte | one level byte |
 | all other low-bit bytes | core **command** | per command |
 
-In the five nibble-group sub-protocols (SPI, I2C, UART, 1-Wire, raw wire) the
+In the four nibble-group sub-protocols (SPI, I2C, 1-Wire, raw wire) the
 request byte splits into a **high-nibble command group** and a **low-nibble
 operand**.  Variable-length payloads follow where the command defines them.
 The dedicated loops (`PIC1`, `OCD1`, `XSV1`) do not use this split; their own
@@ -177,7 +177,7 @@ Other framing rules:
 | From | Send | Result |
 |---|---|---|
 | BBIO1 | `0x0F` | `0x01`, then a reset to the terminal |
-| SPI, I2C, UART, 1-Wire, raw wire, `PIC1`, `OCD1` | `0x00` | back to BBIO1; `BBIO1` printed |
+| SPI, I2C, 1-Wire, raw wire, `PIC1`, `OCD1` | `0x00` | back to BBIO1; `BBIO1` printed |
 | `XSV1` | `0x0F` | back to BBIO1 **silently**; `0x00` ignored |
 | AVRISP-MKII (`0x08` / `0x09`) | none | startup budget (about 120 s USB / 5 s serial) or idle (about 5 s) or reset; `BBIO1` printed |
 

@@ -15,27 +15,26 @@ concrete trigger, the observable symptom, and the behaviour or recovery.
 | `P` with no VPU voltage | `Pull-up resistors ON`, then `Warning: no voltage on Vpullup pin` | select `e2`/`e3` first (v4), or feed Vpullup (v3); the resistors are still on but pull to nothing |
 | `P` or `e` in Normal output | `WARNING: pins not open drain (HiZ)`; `e` is refused | choose open drain at setup, or do not use the on-board pull-ups |
 | Target is an RS-232 port (±13 V) | damage risk | use a level converter; the Bus Pirate is logic-level |
-| More than 5.5 V on a data line | damage risk | stay within 5 V logic; the limit is board-level (unverified) |
+| More than 5 V on a data line | damage risk | stay within 5 V logic; the 5.5 V working ceiling is not a verified absolute maximum (unverified) |
 
 ## On the bus
 
 | Trigger | Observable symptom | Behaviour / recovery |
 |---|---|---|
 | Speed or frame mismatch | `-f` and/or `-p` flags on received words | match speed, data bits, parity and stop bits at both ends; see [errors.md](errors.md) |
-| Sustained traffic faster than the host drains | the 127-word ring fills; words are dropped and the counter increments | pace the sender; use bridge `(1)` or monitor `(2)`; outside a bridge the drop is silent |
-| Host stalls during a bridge/monitor | the loop stays live; queued words wait, but the ring is finite | readiness is a liveness aid, not flow control — pace the host |
+| Sustained traffic faster than the host drains | the 127-word ring fills; words are dropped and the counter increments | pace the sender; the drop is silent — there is no bridge or monitor macro |
 | `r` with nothing waiting | `READ: FAILED, NO DATA0x00` | not a bus error; wait and read again; the trailing zero is the returned value |
 | `r:N` with fewer than N words | values, then `FAILED, NO DATA0x00` for each missing word | send N words, or read as they arrive |
-| Expected a `*Bytes dropped*` message | it never appears | overruns are silent outside a bridge; in bridge/monitor/`ART1` the MODE LED turns off |
+| Expected a `*Bytes dropped*` message | it never appears | overruns are silent; the missing words are simply absent |
 | Expected `[` to discard and `{` to display | both start the same display | on this firmware `[` and `{` are the same; `]`/`}` stop only the display |
 | Value wider than the frame | the display and the wire carry only the low bits | use `0`–`255` in 8-bit frames, `0`–`511` in 9-bit frames |
-| 9-bit data through bridge/monitor | only the low 8 bits are forwarded | read 9-bit data in the terminal |
+| 9-bit data in the v4 programming owner | not supported | the owner is eight-bit; use the terminal for 9-bit inspection |
 | `r;N` wider than 9 | only the display widens | UART frames 8 or 9 data bits |
 | `W` was skipped | `WRITE:` still echoes, but nothing is transmitted; `r` fails; `v` shows `TxD` as `I` | run `W` |
 | `W` prints `VREG too low, is there a short?` | `POWER SUPPLIES OFF` follows; the setup did not run | clear the fault, then `W` again; the new settings were not applied |
 | `w` was used | the port is off and the rails are down | `W` re-engages with the stored settings; the `w` cleanup already cleared the receive ring |
 | `r` before `W` (after entry or after `w`) | `READ: FAILED, NO DATA0x00`; the disable cleared the ring | run `W`; the overrun counter survives until then |
-| `W`, `(4)`, a binary speed/frame change, or a disable (`w`, a mode change) | words queued before the step are lost | read the queue before changing speed, or expect the loss |
+| `W`, `(4)`, or a disable (`w`, a mode change) | words queued before the step are lost | read the queue before changing settings, or expect the loss |
 
 ## Half duplex (HDUART)
 
@@ -53,51 +52,42 @@ concrete trigger, the observable symptom, and the behaviour or recovery.
 | Trigger | Observable symptom | Behaviour / recovery |
 |---|---|---|
 | The header's `spd` is used as the one-line number | header `4` is 9600 bps, but one-line `4` selects 4800 bps | use the menu number (`5` for 9600); the header is zero-based |
-| The header line is pasted back | the entry falls back to the prompts | type the six menu values; the `brg` field shifts the rest |
+| The header line is pasted back | the entry falls back to the prompts | type the fields without `brg`; the header is an echo, not an input form |
 | An incomplete one-line list | the prompts run and the typed values are discarded | give all fields through `output`; `duplex` may be omitted |
 | Setup values separated by commas | the entry falls back to the prompts | use spaces; the setup parser consumes only spaces between fields |
-| `spd 10` with the `brg` field missing or out of range | a missing `brg` consumes the next field; the entry then falls back to the prompts | always give `brg` with `spd 10`: v4 bps 62–65535, v3 raw 1–32767 |
-| v3 one-line `brg` given in bps | the port runs at the wrong rate: `9600` loads divider 9600 (about 416 bps) | on v3 use the raw divider (`416` for about 9600 bps) |
+| A custom/raw baud was expected | `Terminal UART presets only: … No custom/raw BRG or programming fallback.` and a re-ask | choose one of the ten presets; there is no custom route |
 | `Idle 0` plus half duplex | `Invalid choice, try again` at `Duplex:`; a one-line combination falls back to the prompts | use `Idle 1` for half duplex |
-| A custom baud below 62 on v4 | `Invalid choice, try again` | use 62 or higher |
-| MIDI expected in the speed menu | it is not listed | use `m3 10 127 …` (v3), `m3 10 31250 …` (v4), or binary `0x69` |
+| MIDI expected as a custom rate | it is a fixed preset | choose speed `10` (31250 bps) |
 | Output type left at the default | the open-drain TX line needs a pull-up | choose `2. Normal`, or fit a pull-up |
 | A quoted string contains `\r` | the characters `A`, `T`, `\` and `r` are sent, not a carriage return | use `0x0D`; quoted strings have no escape syntax |
 | A 9-bit value above 511 | only the low 9 bits are on the wire | use `0`–`511` |
 
-## Bridges and macros
+## Macros
 
 | Trigger | Observable symptom | Behaviour / recovery |
 |---|---|---|
-| Answering the bridge prompt with a space | the bridge is not entered | type `y`/`Y`; any other byte cancels |
-| **v3:** host opens the FTDI port at the wrong rate during a bridge | garbled exchange | set the Bus Pirate terminal rate with `b` (default 115200) and open the host port at that same rate, then start the bridge |
-| **v4:** host opens the CDC port at any rate during a bridge | no effect — the rate is host metadata | only the target UART speed matters; `b` is a no-op |
-| Exiting the v4 bridge without the button | it keeps forwarding | press the NORMAL button; on v3 only a hardware reset exits |
-| Expecting flow control from `(3)` on v4 | none | `(3)` is identical to `(1)` on v4; flow control needs the v3 wiring |
-| A number other than 0–4 as a macro | `Unknown macro, try ? or (0) for help` | use `(0)` to list the valid macros |
+| `(1)`, `(2)` or `(3)` selected | `Legacy UART programming path removed; board left in HiZ. Use the programming owner.` | the bridge/monitor paths are removed; re-enter UART and use `r`/the live display, or the v4 owner |
+| `(5)`/`(6)` on the default build | `UART programming unavailable: no qualified V4 clock/transport profile record.` and HiZ | expected: production profiles are gated; use a qualified build |
+| `(5)`/`(6)` on v3 | `Unknown macro, try ? or (0) for help` | the programming owner is v4 only |
+| `(7)` before any owner run | a result/fault/abort line for the last attempt | it reports stored state; it does not start a session |
 | `(4)` with words already queued | if the port is engaged, the setup re-run clears the receive ring | read the queue before measuring |
 | `(4)` while the measurement timer is in use | `** Early Exit!`; no rate is reported | stop the other timer user, then retry |
 | `(4)` above about 150 kbaud | `** Baud>150k: The BP cannot measure above 150000, Done.` | no measurement is reported |
-| `(2)` exit key | the key is consumed and not echoed | normal; the prompt returns |
+| A number other than 0–4 (or 0–7 on v4) | `Unknown macro, try ? or (0) for help` | use `(0)` to list the valid macros |
 
-## Binary interface
+## Programming owner (v4)
 
 | Trigger | Observable symptom | Behaviour / recovery |
 |---|---|---|
-| Treating every reply byte as data | command ACKs are `0x01`; queued RX echo appears between commands | read the expected ACK count (one command ACK plus one per bulk byte), then treat extra bytes as RX |
-| `0x5x` pull-up feed on v3 | answered `0x00` | that group is v4 only |
-| `0x5x` in normal output | answered `0x00`; no source selected | set open drain first (`0x8x` with bit 4 clear) |
-| `0x5x` with a voltage already on Vpullup | answered `0x00` | remove the external feed, or use it instead of the on-board source |
-| `0x6x` operand `0xA`–`0xF` | answered `0x00`; the port is not reconfigured | use only `0`–`9` |
-| `0x07` with divider `0` | about 4 Mbaud; not a default | the divider is used as given; do not send `0` unless intended |
-| `0x07`, `0x6x` or `0x8x`/`0x9x` | queued receive words are lost | the port is re-enabled; expect the flush |
-| Expecting a read-config command (`0x9x`) | it set the config instead | there is **no binary read-config**; track the last write host-side |
-| Sent `0x0F` inside `ART1` | the byte stream becomes the bridge and commands stop | v4: NORMAL button returns to the `ART1` loop; v3: hardware reset only — do not send unless you can reach it |
-| `0x03` inside `ART1` | it turns echo off, it does not re-enter UART | the byte meanings differ between BBIO1 and `ART1`; check the state |
-| `0x00` inside `ART1` | it leaves to BBIO1; it does not reset the board | from BBIO1, `0x00` re-prints `BBIO1` |
-| Forgetting the board bring-up | open-drain default means no idle-high | v4: send `0x51` then `0x4C`; v3: feed `Vpu` externally then `0x4C`, or send `0x90`; see [binary.md](binary.md) |
-| 9-bit frame with a bulk write | the ninth bit is zero | bulk is byte-wide; use the terminal for 9-bit data |
-| Terminal UART settings expected in `ART1` | the port comes up at 300 bps, 8/NONE, open drain, echo off | set speed, frame and echo explicitly |
+| Host opens the port before the owner re-enumerates | no transport; the old handle is gone | reopen the port after enumeration; the owner waits up to ten seconds |
+| Payload sent before `APPLIED` is valid | rejected/undefined profile | wait for the applied report before sending data |
+| DTR/RTS assumed to be reset/boot | the target does not enter its bootloader | CS=DTR#, CLK=RTS# are logical active-low controls; wire and invert as the target requires |
+| Payload sent during BREAK | `UART_BRIDGE_BREAK_DATA` abort | stop BREAK, clear the fault, re-enter the owner |
+| Target never completes a TX/echo wait | abort after about five seconds | check target pacing and the selected tuple |
+| NORMAL pressed | session cancelled; terminal returns | this is cancellation, not a delivery confirmation; check the target and `(7)` |
+| USB reset or disconnect | the owner does not resume automatically | reconnect and re-enter `(5)`/`(6)` |
+| 460800 or 921600 requested | not in the qualified tuple set | use a listed rate; there is no silent substitution |
+| 115200 reported as exact | it is not: about 114285.7 bps at 16 MHz | the profile only passes if the clock budget allows it |
 
 ## Related docs
 
@@ -105,4 +95,6 @@ concrete trigger, the observable symptom, and the behaviour or recovery.
 - [terminal-usage.md](terminal-usage.md) — the receive ring and display.
 - [errors.md](errors.md) — flags, overruns and failed reads.
 - [hduart.md](hduart.md) — the half-duplex failure modes in context.
-- [binary.md](binary.md) — the binary command set and its limits.
+- [programming-owner.md](programming-owner.md) — the v4 transport.
+- [binary/commands.md](../binary/commands.md#core-command-table) — `0x03`
+  refusal in `BBIO1`.

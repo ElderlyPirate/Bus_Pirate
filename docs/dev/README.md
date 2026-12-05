@@ -19,9 +19,11 @@ of each user set and each developer page.
 This README is a map, not the manual — the details live in the files below.
 
 The final combined **v9.0** image (V3/V4 with 5.0 bootloaders) is recorded as
-image-ready in [release.md](release.md) §Current combined image. The composition,
-merge order, sizes and per-component licensing are in
-[COMBINED.md](../../COMBINED.md).
+image-ready in [release.md](release.md) §Current combined image, with the build
+head and image hashes.  The composition, merge order, sizes and per-component
+licensing are in [COMBINED.md](../../COMBINED.md).  The documentation tree was
+produced by a DeepSeek docs worker without owner authorization and is under
+owner audit; see [release.md](release.md#documentation-provenance).
 
 | File | Covers |
 |---|---|
@@ -62,9 +64,10 @@ hello is `F1 05 00 4B`: device ID `F1` (241), loader version `05 00` (5.0), `K`.
 - **Build v4:** `make -C Firmware BP_VERSION=V4` → `Firmware/bpv4.hex`.
 - **Build v3:** `make -C Firmware BP_VERSION=V3` → `Firmware/bpv3.hex`.
 - **Flash:** enter the bootloader (`$` then `y`; v3 also accepts the PGC/PGD
-  jumper, v4 the NORMAL button), close the terminal, then run
-  `pirate-loader` with `Firmware/bpv3.hex` or `Firmware/bpv4.hex`; the exact
-  order and the v4 port rule are in [flashing.md](flashing.md).
+  jumper, v4 the NORMAL button or the PGC/PGD jumper as a fallback), close the
+  terminal, then run `pirate-loader` with `Firmware/bpv3.hex` or
+  `Firmware/bpv4.hex`; the exact order and the v4 port rule are in
+  [flashing.md](flashing.md).
 - **Host work:** install the frontend from `scripts/bp/`, then `bp ports`,
   `bp version` and the mode subcommands; see [tooling.md](tooling.md).
 - **Verify:** power-cycle, open the port **115200 8N1**, press Enter, type `i`.

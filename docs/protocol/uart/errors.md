@@ -46,29 +46,20 @@ increment the same overrun counter:
 The counter counts **events** since the port was last enabled.  It is **not a
 lost-character count**: one hardware-overrun event can correspond to more
 than one missing character.  The counter resets whenever the port is enabled
-— after `W`, after a binary speed/frame change, and when `(4)` re-runs the
-setup.  A `w` disable leaves it intact.  **The count is internal: no command
+— after `W`, and when `(4)` re-runs the setup.  A `w` disable leaves it intact.  **The count is internal: no command
 or status field prints it.**
 
-Outside a bridge/monitor nothing is printed and no LED changes; no
-`*Bytes dropped*` message is produced.  In the **terminal bridge `(1)`**, the
-**live monitor `(2)`** and the **`ART1` bridge `0x0F`**, **any** counter change
-turns the **MODE LED** off — the only visible signal.  The MODE LED is the
-LED the firmware turns on when a non-HiZ mode is entered (not the USB LED).
-No message is printed and the link does not stop.  The LED stays off until the
-mode is re-entered.
+No overrun message is printed and no LED changes; no `*Bytes dropped*`
+message is produced.  The removed bridge/monitor macros are not an alternative
+read path.  The only visible effect is that words are missing from `r` or the
+live display.
 
-On **v3** the terminal bridge also clears the terminal UART's own overrun
-flag and turns the MODE LED off for it.  Separately, v3 prints
-`WARNING: Possible buffer overflow` at setup when the target baud is above
-the terminal link rate (and again after `(4)`); slow the target or raise the
-terminal rate.
+On **v3** the firmware prints `WARNING: Possible buffer overflow` at setup
+when the target baud is above the terminal link rate (and again after `(4)`);
+slow the target or raise the terminal rate.
 
 **Recovery / avoidance:**
 
-- Use the **transparent bridge `(1)`** or the **live monitor `(2)`**.  They do
-  less per word than the formatted display and check host readiness before
-  dequeuing, but the 127-word ring is still finite; pacing is not optional.
 - Reduce the host-side polling interval, or slow the sender.
 - After an overrun, the link is still alive.  Read out what is queued and
   continue; nothing needs to be reset.
@@ -100,19 +91,17 @@ shown as they arrive.
 
 ## Auto-baud messages
 
-These appear while measuring a rate (entry option `11` on v4, or the `(4)`
-macro), not as data errors:
+These appear while measuring a rate with the `(4)` macro, not as data errors:
 
 | Message | Meaning |
 |---|---|
-| `Baud detection selected..` | option `11` recorded; the measurement runs at `W` |
 | `Waiting activity...` | listening for edges on the active receive input (MISO in full duplex, MOSI in half duplex) |
 | `Estimated:  <n> bps` | measured rate |
 | `Calculated: <n> bps` | nearest common rate from the measurement |
 | `** Baud>150k: The BP cannot measure above 150000, Done.` | the measured rate exceeded the 150 kbaud check |
 | `** Early Exit!` | a key was pressed, the five-second window expired, or the measurement timer was busy; aborted |
 
-See [macros.md](macros.md) and [entry-and-setup.md](entry-and-setup.md).
+See [macros.md](macros.md).
 
 ## Flag cautions
 
@@ -132,15 +121,13 @@ See [macros.md](macros.md) and [entry-and-setup.md](entry-and-setup.md).
 | Item | v3 | v4 |
 |---|---|---|
 | `-f` / `-p` reporting | same | same |
-| overrun message | none (silent outside a bridge) | none (silent outside a bridge) |
+| overrun message | none | none |
 | receiving buffer | 127 usable words | 127 usable words |
-| overrun LED (bridge/monitor/`ART1`) | any counter change | any counter change |
 | rate above the terminal link | `WARNING: Possible buffer overflow` | — |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes | 4096 bytes |
 
 ## Related docs
 
 - [terminal-usage.md](terminal-usage.md) — the receive ring and examples.
-- [bridge.md](bridge.md) — overruns during a bridge.
-- [macros.md](macros.md) — the monitor and auto-baud.
+- [macros.md](macros.md) — passive baud `(4)` and the removed paths.
 - [edge-cases.md](edge-cases.md) — concrete failure modes.

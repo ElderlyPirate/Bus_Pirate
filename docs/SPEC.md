@@ -51,10 +51,11 @@ elements/features they control are listed here.
 | **UART** | 3 / 3 | x | x | — | ✓ [protocol/uart/](protocol/uart/README.md) |
 | · full duplex | — | x | x | — | ✓ |
 | · half-duplex single-wire (HDUART) | — | x | x | open drain + pull-up; no self-echo | ✓ |
-| · bridge / live monitor / flow-control bridge | — | x | x | macros 1–3; flow control is v3-only (`(3)` = `(1)` on v4) | ✓ |
-| · auto-baud detection | — | x | x | macro 4 on both builds; entry-time option 11 is v4-only | ✓ |
+| · fixed terminal presets (300–115200, 31250) | — | x | x | ten presets; no custom/raw baud | ✓ |
+| · passive baud estimate | — | x | x | macro 4; reports only | ✓ |
+| · v4 CDC programming owner | — | — | gated | macros 5/6/7; no production profile enabled by default | ✓ |
 | · parity/framing reporting | — | x | x | overruns counted, not printed | ✓ |
-| · custom baud | — | x | x | raw BRG (v3) / bps (v4) | ✓ |
+| · transparent bridge / live monitor / ART1 | — | — | — | removed; no binary UART path | ✓ |
 | **I2C** | 4 / 4 | x | x | — | ✓ [protocol/i2c/](protocol/i2c/README.md) |
 | · software (bit-banged) | — | x | x | ~6k/~60k/~150k/max | ✓ |
 | · hardware engine | — | off | x | 100k/400k/1M (nominal) | ✓ |
@@ -97,7 +98,7 @@ XSVF player — are entered from the binary layer; see §6.
 
 | Function | v3 | v4 | Notes | Docs |
 |---|---|---|---|---|
-| SUMP protocol | x | x | client: sigrok / PulseView; 4096-byte sample memory on both boards | ✓ [protocol/sump/](protocol/sump/README.md) |
+| SUMP protocol | x | x | client: sigrok / PulseView; sample memory 4096 bytes on v4, 2048 bytes on v3 | ✓ [protocol/sump/](protocol/sump/README.md) |
 | · regular capture | x | x | — | ✓ |
 | · enhanced profiles (`enh`) | x | x | timer depths 4k–32k; 1/2/4/8/16 MHz engines; trigger position; v3 unverified | ✓ |
 | entry sequence | x | x | hidden: 5–19× `0x00` then raw STX (`0x02`); 20 NULs enter binary instead | ✓ |
@@ -115,7 +116,7 @@ XSVF player — are entered from the binary layer; see §6.
 | Core (pin I/O, return to terminal, reset) | x | x | — | ✓ [protocol/binary/](protocol/binary/README.md) |
 | PWM, frequency, wait-for-edge (`0x12`/`0x13`/`0x16`/`0x70`) | x | x | units and limits | ✓ [capabilities/auxiliary/](capabilities/auxiliary/README.md) |
 | ADC (`0x14` / `0x15`) | x | x | one sample / stream | ✓ [capabilities/adc/](capabilities/adc/README.md) |
-| SPI / I2C / UART / 1W01 / RAW sub-protocols | x | x | per-protocol libraries | ✓ [protocol/binary/](protocol/binary/sub-protocols.md) |
+| SPI / I2C / 1W01 / RAW sub-protocols | x | x | per-protocol libraries; `0x03` UART entry refused | ✓ [protocol/binary/](protocol/binary/sub-protocols.md) |
 | PIC (`0x07`) | x | x | — | ✓ [programmers/pic/](programmers/pic/README.md) |
 | OpenOCD JTAG (`0x06`) | x | x | client: OpenOCD | ✓ [protocol/jtag/](protocol/jtag/README.md) · [tools/openocd/](tools/openocd/README.md) |
 | XSVF (`0x18`) | - | x | — | ✓ [protocol/jtag/xsvf.md](protocol/jtag/xsvf.md) · [tools/xsvf/](tools/xsvf/README.md) |

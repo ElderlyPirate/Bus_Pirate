@@ -88,7 +88,7 @@ the code.
 | 79 | `keypad +` | 7A | `keypad 3` |
 | 7B | `keypad -` | 7C | `keypad *` |
 | 7D | `keypad 9` | 7E | `Scroll Lock` |
-| 83 | `F7` | | |
+| 83 | `F7` | — | — |
 
 Prefixed codes, also in numeric order:
 

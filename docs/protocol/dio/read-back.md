@@ -81,7 +81,8 @@ labels, the directions and the levels:
 On v4 the five direct I/O pins are the last five columns (`AUX`, `CS`, `MISO`,
 `CLK`, `MOSI`); `AUX2` and `AUX1` are inputs unless the AUX-target path drives
 them.  The first five columns are fixed for this table: `GND`, `5.0V`,
-`3.3V`, `VPU`, `ADC`.  The rail values shown are examples, and the floating input levels are examples too.
+`3.3V`, `VPU`, `ADC`.  The rail values shown are examples.  The floating input
+levels are examples too.
 
 Use `v`, not `r`, when you need directions, the supply rails or the VPU
 voltage.  The table is a shared base command; its rows and the v3 column order

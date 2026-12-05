@@ -5,10 +5,11 @@ the adapter revisions, the Bus Pirate pins, the shift-register outputs, the
 display power and contrast path, and the pull-up requirements.  The README
 carries only the headline.
 
-The published designs in the repository document the connector and supply
-path for the revisions named below.  A different board or a clone may differ;
-statements marked `unverified` need confirmation on the board you have.  The
-last section lists what to confirm.
+Only the v3a design is tracked in this repository (`hardware/lcd-adapter/`).
+The v2/v2a–v2c/v3 and v4b connector/supply details are taken from the archived
+Dangerous Prototypes pages linked below; confirm the board revision you have.
+A different board or a clone may differ; statements marked `unverified` need
+confirmation on the board you have.  The last section lists what to confirm.
 
 ## The adapter
 
@@ -97,7 +98,7 @@ lands on output Q7 and bit 0 on Q0.  The assignment is fixed:
 
 | Bit | Output | Display signal | Behaviour |
 |---|---|---|---|
-| 0 | Q0 | adapter activity LED | set high for each data/command nibble; high lights the LED in the published designs |
+| 0 | Q0 | adapter activity LED | the firmware sets the bit high for each data/command nibble; whether that lights or extinguishes the LED is **unverified** (the source comments disagree) |
 | 1 | Q1 | RS — register select | `0` command, `1` data |
 | 2 | Q2 | RW — read/write | always `0` (write); the mode never reads |
 | 3 | Q3 | EN — enable | low, then high, then low for each nibble |
@@ -106,8 +107,9 @@ lands on output Q7 and bit 0 on Q0.  The assignment is fixed:
 | 6 | Q6 | D6 | data |
 | 7 | Q7 | D7 | data |
 
-The reset's first all-zero write clears all eight outputs, so the activity LED
-is off until the first nibble.
+The reset's first all-zero write clears all eight outputs, so the LED state
+after reset follows the adapter's actual polarity (unverified; do not assume
+off).  The firmware sets the bit high for each nibble.
 
 The display's D0-D3 are not driven (4-bit interface).  The shift register's
 serial output (Q7') is not used by the firmware.  The published v3-era and v4

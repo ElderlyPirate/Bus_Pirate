@@ -150,7 +150,7 @@ recovery. The owning page is linked where the detail matters. Topics:
 | `0x00` is sent mid-transaction | the pins are released without a stop | send `0x03` first |
 | `0x0F` is sent mid-transaction | the pins are released for sniffing without a stop | send `0x03` first |
 | `0x08` has a zero write count | `0x00`; no payload read, no bus traffic | send at least the address byte |
-| `0x08` has a count above 4096 | `0x00`; no payload read, no bus traffic | split the transfer; 4096 is the limit on both builds |
+| `0x08` has a count above the terminal buffer | `0x00`; no payload read, no bus traffic | split the transfer; the limit is 2048 bytes on v3 and 4096 on v4 |
 | `0x08` is refused | the two count words were consumed; `0x0A` is unchanged | do not send the payload; the next byte is a new command |
 | `0x08` payload is short | the command stalls waiting for bytes | send exactly the write count |
 | `0x08` read count 0 | only `0x01` is returned; no data | expected; set the read count |

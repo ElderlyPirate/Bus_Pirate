@@ -51,8 +51,8 @@ the recovery.  Entry and framing are in
   group its high nibble selects a command group.
 - **Recovery:** send `0x00` to the active mode and repeat until `BBIO1`
   appears, then send `0x0F`.  Do **not** start with `0x0F`: inside I2C it
-  starts the sniffer, inside UART it enters the bridge, inside SPI/1-Wire/raw
-  wire/`PIC1` it is refused, and `OCD1` answers `0x00`.  The XSVF player is the
+  starts the sniffer, inside SPI/1-Wire/raw wire/`PIC1` it is refused, and
+  `OCD1` answers `0x00`.  The XSVF player is the
   exception: it ignores `0x00`, so leave it with `0x0F`.
 
 ## A `0x4x` or `0x5x` byte sent in BBIO1 changes pin directions
@@ -90,14 +90,11 @@ the recovery.  Entry and framing are in
   |---|---|---|
   | SPI, 1-Wire, raw wire, `PIC1` | refused | `0x00` |
   | I2C | starts the sniffer; next byte ends it | `0x01` after the exit |
-  | UART | enters the transparent bridge | `0x01`, then the bridge |
   | `OCD1` | refused | `0x00` |
   | `XSV1` | leaves the player, back to BBIO1 | none |
 
 - **Recovery:** send `0x00` to return to BBIO1, then `0x0F` from there.  In
-  UART the bridge can be left with the NORMAL button on v4, which returns to
-  the `ART1` command loop; on v3 the only way out is a reset.  In `XSV1`,
-  `0x0F` already returned to BBIO1, so send `0x0F` again.
+  `XSV1`, `0x0F` already returned to BBIO1, so send `0x0F` again.
 
 ## A command waits for payload bytes that never arrive
 
@@ -239,13 +236,13 @@ the recovery.  Entry and framing are in
 ## Sub-protocol transfer exceeds the buffer
 
 - **Trigger:** an I2C write-then-read whose write or read count is larger than
-  the 4096-byte terminal output buffer.
+  the terminal output buffer (2048 bytes on v3, 4096 on v4).
 - **Symptom:** a single `0x00` failure with no bus traffic.
 - **Behaviour:** both 16-bit counts have already been consumed when the check
   runs; only the **payload** bytes are untouched.  A zero write count is also
   refused, because the write payload must include the address byte.  The limit
-  is 4096 bytes on both v3 and v4.  This is the terminal output buffer, not the
-  128/256-byte command line.
+  is `BP_TERMINAL_BUFFER_SIZE`: 2048 bytes on v3 and 4096 bytes on v4.  This
+  is the terminal output buffer, not the 128/256-byte command line.
 - **Recovery:** split the transfer into chunks within the limit.
 
 ## A bulk count larger than sixteen

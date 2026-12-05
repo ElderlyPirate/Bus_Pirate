@@ -115,9 +115,9 @@ In the display a flag is printed **immediately after** the value, with no
 space between them, for example `READ: 0x40-f` and `READ: 0x41-p -f`.  This
 is the opposite placement from `r`; the flag strings still end with a space.
 
-The high-throughput alternative to the display is the live monitor macro
-`(2)`, which forwards raw bytes with no `READ:` formatting — see
-[macros.md](macros.md).
+There is no raw monitor or bridge macro in this image; `(1)`–`(3)` are
+removed.  The formatted display and `r` are the terminal read paths — see
+[macros.md](macros.md#removed-paths).
 
 ## Receive buffer and overruns
 
@@ -128,25 +128,23 @@ keeps the word's **ninth data bit** and its **parity/framing flags**, so
 
 This absorbs short bursts at any speed.  Sustained traffic faster than the
 host drains it eventually fills the ring; the next word is read and dropped,
-and the overrun counter increments.  Outside a bridge/monitor nothing is
-printed and no LED changes; no `*Bytes dropped*` message is produced.  See
-[errors.md §Overruns](errors.md#overruns) for the counter and the MODE LED.
+and the overrun counter increments.  Nothing is printed and no LED changes; no
+`*Bytes dropped*` message is produced.  See
+[errors.md §Overruns](errors.md#overruns) for the counter.
 
-To move a lot of data, use the transparent bridge `(1)` or the live monitor
-`(2)`, which hand bytes straight to the host in a 1:1 stream.  The
-bridge and monitor check that the host link can accept a byte before
-dequeuing the next word (v4 CDC readiness; v3 terminal transmitter space).
-That is a **liveness aid, not flow control**: a stalled host can still fill
-and overrun the finite ring.  Pace the traffic.
+To move a lot of data, use `r` repeatedly or open the live display.  Neither
+is a raw bridge; the 127-word ring is finite and the display still formats
+each word.  Pace the traffic.
 
 Two buffer sizes are often confused:
 
-| Object | Size | Meaning |
-|---|---|---|
-| UART receive ring | 127 usable words | the per-mode receive queue described above |
-| terminal output buffer | 4096 bytes on both builds | the firmware's shared terminal output buffer, separate from the UART ring |
+| Object | v3 | v4 | Meaning |
+|---|---|---|---|
+| UART receive ring | 127 usable words | 127 usable words | the per-mode receive queue described above |
+| terminal output buffer | 2048 bytes | 4096 bytes | the shared terminal output buffer, separate from the UART ring |
 
-The 4096-byte terminal output buffer is not extra receive capacity for UART.
+The v3 terminal buffer is smaller so the image fits the PIC24FJ64GA002 RAM.
+The terminal output buffer is not extra receive capacity for UART.
 
 The ring is reset when the port is enabled — after `W`, after a binary
 speed/frame change, and when `(4)` re-runs the setup — and it is also cleared
@@ -205,7 +203,7 @@ a loopback shows the same values without a second device.
 | `[`/`{` start, `]`/`}` stop | same | same |
 | live-display wording | `UART LIVE DISPLAY, } TO STOP` | same |
 | receive ring | 127 usable words | 127 usable words |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes | 4096 bytes |
 | no-data token | `FAILED, NO DATA` + zero | same |
 | 9-bit width suffix | same | same |
 
@@ -213,5 +211,5 @@ a loopback shows the same values without a second device.
 
 - [entry-and-setup.md](entry-and-setup.md) — the settings and `W`.
 - [errors.md](errors.md) — flags, overruns and failed reads.
-- [macros.md](macros.md) — the live monitor `(2)` and the macros.
-- [bridge.md](bridge.md) — the transparent bridge.
+- [macros.md](macros.md) — passive baud `(4)` and the removed paths.
+- [programming-owner.md](programming-owner.md) — the v4 programming transport.

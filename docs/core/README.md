@@ -21,6 +21,8 @@ carry **no line numbers**.
 | add or renumber a mode | [system.md §Adding a mode](system.md#adding-a-mode) |
 | add or change a dispatcher key | [system.md §Command dispatcher](system.md#command-dispatcher) |
 | change the board-reset order | [system.md §Board-state reset](system.md#board-state-reset-bp_reset_board_state) |
+| add a programming lease or safe-pin policy | [programming.md](programming.md) |
+| solve or validate a UART baud rate | [uart-baud.md](uart-baud.md) |
 | add or regenerate a string | [messages.md §Generation and catalog contracts](messages.md#generation-and-catalog-contracts) |
 | find a missing message identifier | [messages.md §Failure modes](messages.md#failure-modes-and-edge-cases) |
 | diagnose a hung terminal | [usb.md §Failure modes](usb.md#failure-modes-and-edge-cases) |
@@ -73,7 +75,7 @@ byte -> serviceuser() -> cmdbuf ring -> dispatcher
 
 | Group | Source files | Detail |
 |---|---|---|
-| `core_system/` | `main.c`, `core.c/h`, `base.c/h`, `proc_menu.c/h` | [system.md](system.md) — boot, dispatcher, registry, resets |
+| `core_system/` | `main.c`, `core.c/h`, `base.c/h`, `proc_menu.c/h`, `programming.c/h`, `uart_baud.c/h` | [system.md](system.md) — boot, dispatcher, registry, resets; [programming.md](programming.md) — leases, safe pins, Timer1; [uart-baud.md](uart-baud.md) — fixed-clock solver |
 | `core_usb/` | `cdc.c/h`, `usb_stack.c/h`, `picusb.h`, `descriptors.h`, `prj_usb_config.h`, `usb_stack_globals.h` | [usb.md](usb.md) — v4 CDC stack, control transfers, data path |
 | `core_bitbang/` | `bitbang.c/h` | [bitbang.md](bitbang.md) — GPIO/clock primitives, profiles, I2C |
 | `core_messages/` | `messages.c/h`, `messages_v3.s/h`, `messages_v4.s/h` | [messages.md](messages.md) — catalogs, reader, help, `agree()` |
@@ -94,6 +96,7 @@ lists the registry strings and owns the one `1WIRE` / `1-Wire` /
 |---|---|---|
 | firmware build | yes | yes |
 | terminal transport | hardware UART1 through the FTDI link | USB CDC (`core_usb`) |
+| fixed-clock UART solver / programming lease | compiled (shared) | compiled (shared) |
 | onboard EEPROM driver | not compiled | compiled |
 | documentation basis | build-only; **not verified on v3 hardware** | primary target |
 

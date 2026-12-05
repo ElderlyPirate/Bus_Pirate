@@ -109,8 +109,7 @@ host <- <2048 sample bytes>    the actual 16 MHz capture
 On v4 the fast buffer holds 2048 samples at every fast rate, so half of this
 reply is padding.  The padding comes first, which a newest-first client shows at
 the newest end of the trace.  Ask for 2048 samples or fewer at 16 MHz to avoid
-it.  On v3 the 8/16 MHz paths are capped at 2048 as well; only its 2/4 MHz fast
-paths hold 4096 samples.
+it.  On v3 the fast paths cap at 2048 samples at 2/4 MHz and 1024 at 8/16 MHz.
 
 ## Leaving from a terminal
 

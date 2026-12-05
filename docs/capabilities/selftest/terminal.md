@@ -147,7 +147,9 @@ The v3 run has the same shape without the EEPROM block.  The order is:
    `Found <n> errors.`
 
 Each measurement line prints its own reading, so the volts differ from the v4
-example.  The v3 column is **not verified on v3**.
+example.  The v3 column is **not verified on v3 hardware**; `PULLUP H` is
+reported passing on v3.5 hardware, while v3.a is unverified and no v3.a pass
+is claimed.
 
 ## Reading a failure
 

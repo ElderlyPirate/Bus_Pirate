@@ -36,12 +36,12 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 | [wire/3wire](../protocol/wire/3wire/README.md) | source + v4 history | CS polarity, bulk-byte reply, clock idle; VPU/wiring values unverified |
 | [spi](../protocol/spi/README.md) | source-only | terminal, sniffer and binary contracts from source |
 | [i2c](../protocol/i2c/README.md) | source + v4 history | terminal legs, sniffer, on-board EEPROM path; scanner, hardware rates, the binary layer and the `bp eeprom` frontend are source-only |
-| [uart](../protocol/uart/README.md) | source + v4 history | HDUART, bridge, loopback, error flags; the receive path is a **127-usable-word ring** (128 slots, one held free) and the terminal output buffer is **4096 bytes** on both builds; binary presets source-only |
+| [uart](../protocol/uart/README.md) | source + v4 history | HDUART and terminal loops; the receive path is a **127-usable-word ring**; the terminal output buffer is **2048 bytes on v3 / 4096 on v4**.  The binary `ART1` path and the terminal bridge/monitor are removed; the v4 CDC programming owner is gated and not production-qualified |
 | [jtag](../protocol/jtag/README.md) | source + v4 history | XSVF player history; OpenOCD adapter source-only; host-tool caveats in the XSVF set |
 | [dio](../protocol/dio/README.md) | source + v4 history | read-back (`r` bits 4–0); the safe-park contract covers five pins on v3 and seven on v4 (`AUX1`/`AUX2` included); v3 unverified |
 | [keyboard](../protocol/keyboard/README.md) | source-only | frame/parity/ACK from source; `TIMEOUT` is a line message; host-write timing and pull-ups unverified |
 | [binary](../protocol/binary/README.md) | source-only | byte layer and sub-protocol entry; v3 unverified |
-| [sump](../protocol/sump/README.md) | source-only | entry, exit bytes, tiers and capacities; the v3 sample buffer is **4096 bytes**; v3 large captures unverified |
+| [sump](../protocol/sump/README.md) | source-only | entry, exit bytes, tiers and capacities; the v4 sample buffer is **4096 bytes**, the v3 buffer is **2048 bytes** (v3 depth tiers one step lower); v3 large captures unverified |
 | [tools/basic](../tools/basic/README.md) | source-only | interpreter limits from source; `FREQ`/`DUTY` are usable, `DEBUG` is off in the default image and a build option, the EEPROM filesystem is disabled |
 | [tools/xsvf](../tools/xsvf/README.md) | source + v4 history | firmware player history; the 400-bit shift, 4096-byte chunk limits, bounded chain scan and standalone scan/reset behaviour are source-only; the host side is `bp xsvf` (see [tooling.md](tooling.md)) |
 | [tools/openocd](../tools/openocd/README.md) | source-only | version matrix and shift contract from source; v3 build-only |
@@ -59,7 +59,7 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 |---|---|
 | [building.md](building.md) | Makefile, `configuration.h`, the MPLAB-X project, `tools/packstrings/` and `Firmware/tests/`; the combined default v3/v4 link results are reproducible build results |
 | [flashing.md](flashing.md) | the firmware `$` path, the two bootloader sources and `pirate-loader`; the `pk2cmd` switch set and per-OS driver installation are unverified |
-| [bootloaders.md](bootloaders.md) | the v3 ds30 and v4 USB bootloader sources, their image/native tests and the directory Makefiles; v3 is build/host-evidence only; the v4 5.0 physical NORMAL/jumper entry cases are not re-confirmed |
+| [bootloaders.md](bootloaders.md) | the v3 ds30 and v4 USB bootloader sources, their image/native tests and the directory Makefiles; v3 is build/host-evidence only; the v4 5.0 NORMAL/PGC-PGD entry is supported and confirmed |
 | [tooling.md](tooling.md) | the tracked host tree, `scripts/bp/` package metadata and command source; the removed legacy tools are mapped to their `bp` replacements |
 | [tests.md](tests.md) | the current `Firmware/tests/test_*.py` set and each suite's source/docstring; no aggregate runner exists |
 | [release.md](release.md) | the combined default image state from §Current combined image, the Makefile, bootloader Makefiles and `scripts/bp/pyproject.toml`; the MPLAB-X `dist/` output directory is IDE-generated and unverified |
@@ -73,10 +73,30 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 sessions.  The no-target hardware paths that its own README records as
 exercised are the port listing, banner read, binary entry/reset/pins, mode
 configuration, 1-Wire reset/scan, I2C scan, a script reset and the XSVF
-reset/scan/leave sequence.  EEPROM, LCD, UART send/receive/bridge, 1-Wire
-device commands and SPI chip-ID/read/write remain fake-transport and
-source-level only.  These are coverage statements, not pass counts; the
-authoritative list is `scripts/bp/README.md` §Limitations and known issues.
+reset/scan/leave sequence.  EEPROM, LCD, UART send/receive and 1-Wire device
+commands and SPI chip-ID/read/write remain fake-transport and source-level
+only.  The legacy `bp uart` group is not exercised against the current image
+because the firmware refuses the `0x03` entry.  These are coverage statements,
+not pass counts; the authoritative list is `scripts/bp/README.md`
+§Limitations and known issues.
+
+The release-record host run (host suite) and its environment are recorded in
+the build record at [release.md §Current combined image](release.md#current-combined-image)
+and the audit fix record; they are not duplicated per page.
+
+## Documentation provenance
+
+The rebuilt `docs/` tree and the documentation edits at `2bd3239b`/`85a80b52`
+were produced by a **DeepSeek docs worker without owner authorization**.  The
+tree is under owner audit and is **not owner-approved**.  The round-1 audit
+fixes in this documentation head were applied by a DeepSeek docs fixer under
+the same caveat.  Documentation changes cannot establish firmware behaviour,
+electrical safety, target qualification or a hardware pass.
+
+This record separates the documentation-approval status from the image/code
+facts: the build head, image hashes and test results in
+[release.md](release.md) describe what was built and run, not an owner approval
+of this documentation.
 
 ## Limits
 

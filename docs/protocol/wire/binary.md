@@ -153,12 +153,15 @@ Examples:
 | `0x8C` | normal output + 3 wires + MSB-first |
 | `0x88` | normal output + 2 wires + MSB-first |
 
-Bit 3 follows the original Bus Pirate `RAW1` contract. Older affected
-ElderlyPirate images and their bundled `bp` host inverted this bit together;
-update both firmware and host when moving from those versions. The `RAW1`
-identifier does not distinguish them, and there is no configuration read-back
-or safe automatic polarity detection against a connected target. Entry still
-defaults to open drain; the correction only changes `0x8x` interpretation.
+Bit 3 follows the original Bus Pirate `RAW1` contract.  The corrected behavior
+is in this combined image (firmware #226 and the host `bp` #245 correction).
+Earlier affected ElderlyPirate images and their bundled `bp` host inverted this
+bit together; update both firmware and host when moving from those versions.
+The `RAW1` identifier does not distinguish them, and there is no configuration
+read-back or safe automatic polarity detection against a connected target.
+If a host and firmware disagree, treat the output as unsafe and update both to
+this image before driving a target. Entry still defaults to open drain; the
+correction only changes `0x8x` interpretation.
 
 The reply is `0x01`, and the command also sets CS high (driven high in normal
 output, released in open drain).  A 3-Wire host must re-assert CS with `0x04`

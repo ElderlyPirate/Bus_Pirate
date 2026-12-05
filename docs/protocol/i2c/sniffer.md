@@ -48,13 +48,13 @@ The scanner and the `READ:` lines do follow `o`.
 ## Output buffering and overflow
 
 Sniffer output goes through the terminal output path. The terminal output buffer
-is 4096 bytes on both builds, but it is not the command line buffer and it is
-not on the v4 sniffer path. On v3 the sniffer appends to that ring; on v4 the
+is 2048 bytes on v3 and 4096 on v4, but it is not the command line buffer and it
+is not on the v4 sniffer path. On v3 the sniffer appends to that ring; on v4 the
 same calls write straight to the USB CDC queue.
 
 | Build | Path | When it fills |
 |---|---|---|
-| v3 | the shared 4096-byte output ring | further bytes are dropped silently and the MODE LED turns off |
+| v3 | the shared 2048-byte output ring | further bytes are dropped silently and the MODE LED turns off |
 | v4 | the USB CDC queue (the ring is not used) | the writer waits, the sniffer stalls, and bus edges are missed |
 
 Neither path prints a message when output cannot keep up. For a long or fast
@@ -90,7 +90,7 @@ grammar is in [binary.md](binary.md#sniffer-in-binary-mode-0x0f).
 |---|---|---|
 | macro `(2)` | yes | yes |
 | text output format | same | same |
-| sniffer output path | 4096-byte ring | USB CDC queue |
+| sniffer output path | 2048-byte ring | USB CDC queue |
 | overflow symptom | silent drop; MODE LED off | stall; missed edges |
 
 ## Related docs

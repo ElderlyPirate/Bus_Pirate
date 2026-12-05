@@ -10,24 +10,69 @@ independent versions relate.  Building the firmware is
 
 ## Current combined image
 
-**Status:** image-ready at the final combined head. The combined V3/V4
+**Status:** image-ready at the recorded build head. The combined V3/V4
 application is **v9.0** with the **5.0** bootloaders, built with the #203
-command-line `Firmware/Makefile` at the documentation head. This is a local
+command-line `Firmware/Makefile` at the head shown below. This is a local
 build result; no hardware, USB or bench qualification is claimed.
+
+| Item | V3 | V4 |
+|---|---|---|
+| Build head (`-DVERSION`) | `TBD-BUILD-HEAD` | `TBD-BUILD-HEAD` |
+| Intel HEX | `Firmware/bpv3.hex` | `Firmware/bpv4.hex` |
+| HEX size | TBD | TBD |
+| HEX SHA-256 | TBD | TBD |
+| Program memory | 63,369 bytes (`0xF789`, 99%) | 110,367 bytes (`0x1AF1F`, 44%) |
+| Data memory | 4,512 bytes (`0x11A0`, 55%) | 14,412 bytes (`0x384C`, 87%) |
+| Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,964 bytes (`0x7AC`) |
+| State | near the program-flash limit | fits; data at 87% |
+
+The bootloaders were built at the same head:
+
+| Item | v3 loader | v4 loader |
+|---|---|---|
+| Intel HEX | `Bootloaders/v3/build/bpv3-bootloader.hex` | `Bootloaders/v4/build/bpv4-bootloader.hex` |
+| HEX size | TBD | TBD |
+| HEX SHA-256 | TBD | TBD |
+
+The `-DVERSION` value embedded by the Makefile is the Git short head at build
+time.  The documentation head that contains this record is a later docs-only
+commit; it changes no firmware source.  The exact relationship is recorded
+under §Build provenance below.
 
 The composition and merge order are recorded in
 [COMBINED.md](../../COMBINED.md): core, then the family branches, then
-#233 -> #245 -> #203 -> #214 -> #244 -> #215 (docs last).
-
-| Build | Program | Data | Maximum dynamic memory (stack capacity) | State |
-|---|---|---|---|---|
-| V3 `BP_VERSION=V3` | 63,369 bytes (99%) | 4,512 bytes (55%) | 3,674 bytes | near the program-flash limit |
-| V4 `BP_VERSION=V4` | 110,367 bytes (44%) | 14,412 bytes (87%) | 1,964 bytes | fits; data at 87% |
+#233 -> #245 -> #203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire
+bit-3 follow-up.  The round-1 documentation audit fixes follow as docs-only
+commits.
 
 The stack figures are the linker's maximum dynamic-memory capacity, not a
 measured worst-case stack depth; no high-water or runtime-load measurement is
 claimed. The V3 image is at 99% of its linker region, so further V3 growth
 needs a deliberate feature or optimization decision.
+
+## Build provenance
+
+- **Code/build head:** `TBD-BUILD-HEAD`.  The firmware and bootloader sources
+  at this head are the ones compiled into the images above.
+- **Documentation head:** the commit containing this page.  Its parent chain
+  includes the build-head commit; the difference is documentation only.  A
+  rebuild at the documentation head changes only the four-character
+  `-DVERSION` string embedded by the Makefile, because the docs tree is not
+  compiled.
+- **Image status:** image-ready means the four HEX files were produced by the
+  documented command-line build at the recorded head and passed the native,
+  bootloader and host checks.  It does **not** mean hardware-qualified,
+  USB-qualified or target-qualified.
+
+## Documentation provenance
+
+The rebuilt `docs/` tree and the edits at `2bd3239b`/`85a80b52` were produced by
+a **DeepSeek docs worker without owner authorization**.  They are under owner
+audit and are **not owner-approved**.  The round-1 audit fixes in this
+documentation head were applied by a DeepSeek docs fixer under the same caveat.
+The image/code facts above are separate from that documentation-approval
+status; see
+[verification.md §Documentation provenance](verification.md#documentation-provenance).
 
 ## Licensing
 
@@ -123,9 +168,9 @@ python -m pip wheel . --no-deps -w dist
 The package requires Python 3.12 or newer.  Its console entry point is `bp`;
 installing from source is enough for a release that ships the source tree.
 The host frontend version is independent of the firmware and bootloader
-versions.  Its `README.md` records the command surface and the known
-firmware-side quirks; check that file when pairing a newer frontend with an
-older image.
+versions.  Its [README.md](../../scripts/bp/README.md) records the command
+surface and the known firmware-side quirks; check that file when pairing a newer
+frontend with an older image.
 
 A smoke check on a machine with a board:
 

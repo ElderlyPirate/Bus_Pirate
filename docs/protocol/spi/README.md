@@ -67,7 +67,7 @@ wiring and one transaction.
 | binary `SPI1` | yes | yes |
 | `0x5x` VPU source select | no (`0x00`) | yes |
 | `0x06` AVR bulk read | yes | yes |
-| terminal output buffer | 4096 B | 4096 B |
+| terminal output buffer | 2048 B | 4096 B |
 
 The v3 column is **not verified**.
 
@@ -85,9 +85,11 @@ The v3 column is **not verified**.
 The settings header is `SPI (spd ckp ske smp csl hiz)=( 4 0 1 0 1 0 )`; the
 fields are explained in [entry-and-setup.md](entry-and-setup.md).
 
-**Buffers.** The *terminal output buffer* is the 4096 B queue that holds
-output until the host link drains it. The *command buffer* is the input line
-buffer, 128 B on v3 and 256 B on v4. They are separate buffers.
+**Buffers.** The *terminal output buffer* is the queue that holds output until
+the host link drains it: **2048 B on v3, 4096 B on v4**.  The *command buffer*
+is the input line buffer, 128 B on v3 and 256 B on v4.  They are separate
+buffers.  The v3 value is a RAM-fitting decision; a 4 kB buffer prevents the
+PIC24FJ64GA002 link.
 
 ## Limits & out of scope
 

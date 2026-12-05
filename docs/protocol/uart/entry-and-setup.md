@@ -1,10 +1,11 @@
 # UART — entry & setup
 
 Part of the UART documentation set (`docs/protocol/uart/`).  This page owns
-how the mode is entered, the six setup questions and their defaults, custom
-baud, entry-time auto-baud, the settings header, and the one-line settings
-form.  Wiring is in [wiring.md](wiring.md); the half-duplex behaviour is in
-[hduart.md](hduart.md); bring-up with `W` is below.
+how the terminal mode is entered, the six setup questions and their defaults,
+the settings header, and the one-line settings form.  Wiring is in
+[wiring.md](wiring.md); the half-duplex behaviour is in
+[hduart.md](hduart.md); the separate v4 programming owner is in
+[programming-owner.md](programming-owner.md); bring-up with `W` is below.
 
 ## Entering UART
 
@@ -88,8 +89,7 @@ Set serial port speed: (bps)
  7. 38400
  8. 57600
  9. 115200
-10. Input Custom BAUD
-11. Auto-Baud Detection (Activity Required)
+ 10. 31250
 
 (1)>5
 Data bits and parity:
@@ -131,138 +131,39 @@ change; the direct `m3` form prints neither.
 
 ## The speed menu
 
-On **v4** the prompt is `Set serial port speed: (bps)` and offers eleven
-entries:
+Both builds offer the **same ten fixed presets**.  The prompt is
+`Set serial port speed: (bps)`:
 
-| Prompt | Option | Text | Rate |
-|---|---|---|---|
-| `Set serial port speed: (bps)` | `1` | `300` | 300 bps |
-| | `2` | `1200` | 1200 bps |
-| | `3` | `2400` | 2400 bps |
-| | `4` | `4800` | 4800 bps |
-| | `5` | `9600` | 9600 bps |
-| | `6` | `19200` | 19200 bps |
-| | `7` | `38400` | 38400 bps |
-| | `8` | `57600` | 57600 bps |
-| | `9` | `115200` | 115200 bps |
-| | `10` | `Input Custom BAUD` | see §Custom baud |
-| | `11` | `Auto-Baud Detection (Activity Required)` | see §Entry-time auto-baud |
-
-On **v3** the menu has ten entries; option `10` is a raw divider:
-
-| Prompt | Option | Text | Meaning |
-|---|---|---|---|
-| `Set serial port speed: (bps)` | `1`–`9` | `300` … `115200` | same rates as above |
-| | `10` | `BRG raw value` | raw divider, see §Custom baud |
-
-The presets are nominal.  The divider is the nearest whole number to
-`4,000,000 / rate`, minus one, so the actual rate is quantised: the 9600
-preset lands at about 9592 bps and the 115200 preset at about 114.3 kbaud.
-
-## Custom baud (option 10)
-
-| Build | Prompt | Range | Unit | Default |
-|---|---|---|---|---|
-| v4 | `Input a custom BAUD rate:` | 62–999999 | bps | 115200 |
-| v3 | `Raw value for BRG (MIDI=127)` | 1–32767 | divider | 34 |
-
-On **v4** the firmware chooses the nearest representable divider for the
-requested rate; the achieved rate is quantised, not exact.  A value below 62
-is rejected and the prompt re-asks.  Options above 999999 are rejected the
-same way.
-
-On **v3** the value is the divider itself.  The relationship is
-`rate = 4,000,000 / (BRG + 1)`, so `127` is 31250 bps (MIDI), `34` is about
-115200 bps, and `416` is about 9592 bps.  An empty line takes the default 34.
-Zero, a value above 32767, or an over-long entry prints
-`Invalid choice, try again` and re-asks at `(34)>`; non-digit characters are
-ignored.
-
-```
-(1)>10
-Input a custom BAUD rate:
-
-(115200)>31250
-```
-
-On v3 the same choice reads:
-
-```
-(1)>10
-Raw value for BRG (MIDI=127)
-
-(34)>127
-```
-
-### One-line `brg` is not the same on both builds
-
-The one-line form has a `brg` field only when `spd` is `10`.  Its meaning
-follows the build, not the prompt:
-
-| Build | One-line `brg` | Range |
+| Prompt | Option | Rate |
 |---|---|---|
-| v4 | a **baud rate in bps** | 62–65535 |
-| v3 | a **raw BRG divider** | 1–32767 |
+| `Set serial port speed: (bps)` | `1` | 300 bps |
+| | `2` | 1200 bps |
+| | `3` | 2400 bps |
+| | `4` | 4800 bps |
+| | `5` | 9600 bps |
+| | `6` | 19200 bps |
+| | `7` | 38400 bps |
+| | `8` | 57600 bps |
+| | `9` | 115200 bps |
+| | `10` | 31250 bps (MIDI) |
 
-So `m3 10 9600 …` means 9600 bps on **v4**, but on **v3** it loads divider
-9600 (about 416 bps).  On v3 use the raw divider, for example `m3 10 416 …`
-for about 9600 bps.  The one-line field is 16-bit on v4, so the highest rate
-it can express is 65535 bps; use the prompt path for higher rates.
+The presets are **nominal**.  The firmware solves the divider for the fixed
+16 MHz clock and applies a 1 % default policy; it does not rename a rejected
+rate.  At 16 MHz, 115200 is not exact: the closest plan is BRGH=1, BRG=34,
+about 114285.7 bps.  The 31250 preset is also a solved divider, not a raw
+BRG entry.  See [docs/core/uart-baud.md](../../core/uart-baud.md) for the
+solver and the rejection policy.
 
-### MIDI (31250 bps)
-
-MIDI is not a speed-menu entry in either build.  It is reachable by several
-routes:
-
-| Build | Route | Value |
-|---|---|---|
-| v3 | custom prompt | `127` |
-| v4 | custom prompt | `31250` |
-| either | one-line form | `m3 10 127 …` (v3) or `m3 10 31250 …` (v4) |
-| either | binary preset | `0x69` |
-| either | binary divider | `0x007F` |
-
-The binary preset index `9` is 31250; see [binary.md](binary.md).
-
-## Entry-time auto-baud (v4, option 11)
-
-Choosing `11` at the speed prompt only **records** the choice and prints
-`Baud detection selected..`.  The measurement runs when `W` starts the
-supplies, after the remaining five prompts.  This option is **v4 only**; the
-`(4)` macro is the portable way to measure a rate (see [macros.md](macros.md)).
-
-At `W` the mode listens on the **active receive input** — MISO in full
-duplex, the shared MOSI line in half duplex — measures the bit period, and
-prints an estimated and a nearest-common rate:
+There is **no custom or raw-BRG entry**.  Sending an out-of-range speed, or
+a line with a removed custom field, prints:
 
 ```
-UART>W
-POWER SUPPLIES ON
-Waiting activity...
-
-Estimated:  9601 bps
-Calculated: 9600 bps
-Clutch engaged!!!
-UART>
+Terminal UART presets only: 1=300 2=1200 3=2400 4=4800 5=9600
+6=19200 7=38400 8=57600 9=115200 10=31250. No custom/raw BRG or programming fallback.
 ```
 
-| Condition | Result |
-|---|---|
-| key pressed during the wait | `** Early Exit!`; the measurement is abandoned |
-| no usable activity within five seconds | `** Early Exit!` |
-| measurement timer already in use | `** Early Exit!` |
-| early exit, or no rate matched | the port stays at **115200 bps**, not the 300 bps menu default |
-| measured rate above about 150000 bps | `** Baud>150k: The BP cannot measure above 150000, Done.`; a reading up to the 256000 table end still maps to 128000 or 256000, above it falls back to 115200 |
-| later `W` | no second measurement; the first result is stored |
-
-Until `W` runs, the stored speed is the temporary 115200 (`spd 8` in the `i`
-header); the measured result replaces it at `W`.  `Calculated:` is picked from
-a wider table than the menu and can report 600, 14400, 28800, 56000, 128000,
-and 31250 bps.  The port is configured to that rate (shown as `spd 9` with the
-divider in `brg`).  A measured rate above 150000 prints the overflow message
-instead of the `Estimated:`/`Calculated:` pair; the entry-time path still
-selects 128000 or 256000 from the table, and a reading above the 256000 end
-falls back to 115200.
+and re-asks at `(1)>`.  There is also **no entry-time auto-baud option**; the
+`(4)` macro measures a rate passively (see [macros.md](macros.md)).
 
 ## Frame and line settings
 
@@ -296,7 +197,8 @@ idle 0 with half duplex falls back to the full prompt chain.
 
 The 9-bit choice sets the frame to nine data bits.  Values are then written
 and read as 0–511; the generic `;N` width changes the displayed width, not
-the frame.
+the frame.  Nine-bit operation is terminal I/O only; the v4 programming owner
+is eight-bit.
 
 ## The settings header
 
@@ -313,8 +215,8 @@ block.  The prompt chain and `v` do not print it:
 A complete one-line entry:
 
 ```
-HiZ>m3 5 1 1 1 1 1
-UART (spd brg dbp sb rxp hiz dup)=( 4 416 0 0 0 1 0 )
+HiZ>m3 5 1 1 1 2 1
+UART (spd brg dbp sb rxp hiz dup)=( 4 416 0 0 0 0 0 )
 Ready
 UART>
 ```
@@ -324,33 +226,32 @@ after `W` it still reports the stored values.  The fields are:
 
 | Field | Meaning | Values |
 |---|---|---|
-| `spd` | speed index | **zero-based** — `0` is the first menu entry (300 bps), `4` is 9600, `8` is 115200, `9` is custom baud or an auto-baud result |
-| `brg` | the divider loaded into the generator | preset divider, custom v4 divider, or v3 raw value |
+| `spd` | speed index | **zero-based** — `0` is the first menu entry (300 bps), `4` is 9600, `8` is 115200, `9` is 31250 |
+| `brg` | the divider produced by the baud solver | divider, for example `416` at 9600 or `34` at 115200 |
 | `dbp` | data bits / parity | `0`=8/NONE, `1`=8/EVEN, `2`=8/ODD, `3`=9/NONE |
 | `sb` | stop bits | `0`=1, `1`=2 |
 | `rxp` | receive polarity | `0`=idle 1, `1`=idle 0 |
 | `hiz` | effective output type | `0`=normal, `1`=open drain; half duplex shows `1` |
 | `dup` | duplex | `0`=full, `1`=half (single wire) |
 
-The header numbers are **not** the one-line input numbers for `spd`, `brg`,
-`hiz` and `dup`:
+The header `spd` is **not** the one-line input number:
 
 | Menu number (prompt) | One-line `spd` | Header `spd` |
 |---|---|---|
 | `1` (300 bps) | `1` | `0` |
 | `5` (9600 bps) | `5` | `4` |
 | `9` (115200 bps) | `9` | `8` |
-| `10` (custom) | `10` + `brg` | `9` (custom or auto-baud) |
+| `10` (31250 bps) | `10` | `9` |
 
 In particular, header `spd 4` is 9600 bps, but one-line `4` is menu entry 4
-= 4800 bps, and the header `brg` is always a divider.  Do not paste a header
-line back as a settings line; the `brg` field shifts the rest and the entry
-falls back to the prompts.
+= 4800 bps, and the header `brg` is always the solved divider.  Do not paste
+a header line back as a settings line; the `brg` field shifts the rest and
+the entry falls back to the prompts.
 
 ## The one-line settings form
 
 ```
-m3 spd [brg] dbp sb rxp output duplex
+m3 spd dbp sb rxp output duplex
 ```
 
 Spaces are allowed between `m`, the mode number and the values; `m 3` works
@@ -358,8 +259,7 @@ too.  The fields are one integer each, in this order:
 
 | Field | Accepted | Notes |
 |---|---|---|
-| `spd` | `1`–`10` | menu number; `11` (auto-baud) is prompt-only |
-| `brg` | present only with `spd` `10` | v4 bps 62–65535; v3 raw 1–32767 |
+| `spd` | `1`–`10` | menu number; 1–9 are 300–115200, 10 is 31250 |
 | `dbp` | `1`–`4` | `1` 8/NONE, `2` 8/EVEN, `3` 8/ODD, `4` 9/NONE |
 | `sb` | `1`–`2` | `1` one stop, `2` two |
 | `rxp` | `1`–`2` | `1` idle 1, `2` idle 0 |
@@ -372,18 +272,8 @@ full.  If any **required** field (through `output`) is missing or out of
 range, the firmware falls back to the full prompt chain and asks everything
 again; the typed values are discarded.
 
-`m3 5 1 1 1 1 1` selects 9600 bps, 8/NONE, one stop, idle 1, open drain,
-full duplex.  A custom-baud example on v4:
-
-```
-HiZ>m3 10 9600 1 1 1 2 1
-UART (spd brg dbp sb rxp hiz dup)=( 9 416 0 0 0 0 0 )
-Ready
-UART>
-```
-
-The header shows `spd 9` (the zero-based custom entry), the divider 416, and
-`hiz 0` because `output 2` chose normal.
+`m3 5 1 1 1 2 1` selects 9600 bps, 8/NONE, one stop, idle 1, normal output,
+full duplex.  On v3 and v4 alike, `m3 10 1 1 1 1 1` selects 31250 bps.
 
 ## Bring-up with `W`
 
@@ -440,15 +330,14 @@ terminal `W`; see [BASIC bus access](../../tools/basic/bus-access.md).
 | Item | v3 | v4 |
 |---|---|---|
 | mode number 3 | yes | yes |
-| speed menu | 10 entries (option `10` = raw BRG) | 11 entries (option `10` = custom baud, `11` = auto-baud) |
-| custom prompt | raw BRG, 1–32767 | bps, 62–999999 |
-| one-line `brg` with `spd 10` | raw BRG, 1–32767 | bps, 62–65535 |
-| entry-time auto-baud | — | option `11` |
+| speed menu | 10 presets | 10 presets |
+| custom/raw baud | — | — |
+| entry-time auto-baud | — | — |
 | data bits / parity / stop / polarity | same | same |
 | output-type prompt | asked | asked |
 | duplex prompt | asked; idle 0 allows full only | same |
 | half duplex | idle 1 required; output forced open drain | same |
-| terminal output buffer | 4096 bytes | 4096 bytes |
+| terminal output buffer | 2048 bytes | 4096 bytes |
 | `W` required to configure | yes | yes |
 
 ## Related docs
@@ -457,5 +346,5 @@ terminal `W`; see [BASIC bus access](../../tools/basic/bus-access.md).
 - [terminal-usage.md](terminal-usage.md) — sending, reading and the live
   display.
 - [hduart.md](hduart.md) — the half-duplex single-wire mode.
-- [macros.md](macros.md) — the `(4)` auto-baud macro.
-- [binary.md](binary.md) — the binary layer's own setup defaults.
+- [macros.md](macros.md) — the `(4)` baud macro and the v4 programming macros.
+- [programming-owner.md](programming-owner.md) — the gated v4 transport.

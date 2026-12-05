@@ -151,9 +151,9 @@ I2C and 2WIRE:
 
 | Menu | Profile | Settle | Clock | Derived bit rate |
 |---|---|---|---|---|
-| `1` `~6kHz` | 0 | 19 µs | 80 µs | ≈ 5.6 kHz |
-| `2` `~60kHz` | 1 | 1 µs | 9 µs | ≈ 53 kHz |
-| `3` `~150kHz` | 2 | 1 µs | 4 µs | ≈ 111 kHz |
+| `1` `~6kHz` | 0 | 20 µs | 80 µs | ≈ 5.6 kHz |
+| `2` `~60kHz` | 1 | 1 µs | 8 µs | ≈ 59 kHz |
+| `3` `~150kHz` | 2 | 1 µs | 3 µs | ≈ 143 kHz |
 | `4` `Maximum speed` | 3 | 0 | 0 | as fast as the loop runs |
 
 A bit transfer is one settle phase plus two clock phases.  The rate column is

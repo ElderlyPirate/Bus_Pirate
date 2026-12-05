@@ -104,8 +104,7 @@ The `WRITE:` echo appears once; the read does not show the sent byte.
 ## Speeds
 
 The speed menu and its entries are the same as full duplex — see
-[entry-and-setup.md](entry-and-setup.md).  MIDI 31250 is reachable by the
-custom/raw route or binary preset `0x69`.
+[entry-and-setup.md](entry-and-setup.md).  MIDI 31250 is terminal preset `10`.
 
 **115200 needs a matched peer, not a firmware change.**  A 16 MHz peer's
 divider truncates to about 125 kbaud against the Bus Pirate's preset of
@@ -114,29 +113,19 @@ a shared wire.  Use a peer whose baud generator hits 115200 exactly.
 
 ## Auto-baud
 
-Both auto-baud paths follow the **active receive input** — MISO in full
-duplex, the shared MOSI line in half duplex:
+The `(4)` macro follows the **active receive input** — MISO in full duplex,
+the shared MOSI line in half duplex (see [macros.md](macros.md)).  In HDUART
+the measurement works, provided the peer transmits during the measurement
+window.  It only reports; it does not change the configured speed.  There is
+no entry-time auto-baud option.
 
-- the v4 entry-time option `11` at the speed prompt (runs at `W`);
-- the `(4)` macro (see [macros.md](macros.md)).
+## Removed bridge and monitor
 
-In HDUART the measurement therefore works, provided the peer transmits
-during the measurement window.  The entry-time path keeps the same
-five-second window, `** Early Exit!` message and 115200 fallback as in full
-duplex; the `(4)` macro only reports.
-
-## Bridge, monitor and binary
-
-The macros work in half duplex exactly as in full duplex: `(1)` transparent
-bridge, `(2)` live monitor, `(3)` flow-control bridge.  Two caveats:
-
-- The **flow-control bridge `(3)`** follows the v3/v4 rules in
-  [bridge.md](bridge.md); on v4 it carries no flow-control signals.
-- The bridge and monitor forward only the **low eight data bits**; the ninth
-  data bit and the error flags are not encoded into the stream.
-
-The **binary `ART1` protocol stays full duplex** — it does not use the
-shared-wire mode, and entering it sets the port back to separate TX/RX pins.
+The transparent bridge `(1)`, live monitor `(2)` and flow-control bridge `(3)`
+are **removed** on both builds.  Selecting any of them reports the removal and
+leaves the board in HiZ.  There is no raw byte stream in the terminal UART and
+no binary `ART1` path.  Use the v4 **programming owner** (`(5)`/`(6)`) for a
+host-driven transport — see [programming-owner.md](programming-owner.md).
 
 ## Behaviour of this engine
 
@@ -154,7 +143,8 @@ The only difference is the **self-echo suppression** described above.
 - **115200 needs a matched peer** (see §Speeds).
 - **The `v` pin row is misleading**: it always shows the full-duplex
   `RxD`/MISO label, although the receiver is on MOSI.
-- **The binary layer is full duplex only.**
+- **The terminal has no raw bridge or binary path.**  Programmed transport is
+  the separate v4 owner, not a macro inside this mode.
 
 ## v3 / v4
 
@@ -165,16 +155,16 @@ The only difference is the **self-echo suppression** described above.
 | output forced open drain | yes | yes |
 | idle-high required | yes | yes |
 | speed menu | same | same |
-| entry-time auto-baud | — | option `11` |
-| auto-baud macro `(4)` | yes | yes |
+| passive auto-baud macro `(4)` | yes | yes |
 | no self-echo | yes | yes |
-| bridge / monitor | yes | yes |
-| binary stays full duplex | yes | yes |
+| bridge / monitor | — (removed) | — (removed) |
+| programming owner | — | gated `(5)`/`(6)` |
 
 ## Related docs
 
 - [wiring.md](wiring.md) — the pin table and the pull-up.
 - [entry-and-setup.md](entry-and-setup.md) — duplex selection and the
   one-line form.
-- [macros.md](macros.md) — auto-baud and the monitor.
+- [macros.md](macros.md) — passive baud `(4)` and the removed paths.
+- [programming-owner.md](programming-owner.md) — the v4 transport.
 - [edge-cases.md](edge-cases.md) — HDUART failure modes.

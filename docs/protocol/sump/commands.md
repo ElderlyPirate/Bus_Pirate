@@ -91,7 +91,7 @@ The keys are sent in this order:
 | Key | Type | Value |
 |---|---|---|
 | `0x01` | string | `BPv4` or `BPv3` |
-| `0x21` | 32-bit | sample memory in bytes, 4096 |
+| `0x21` | 32-bit | sample memory in bytes: 2048 on v3, 4096 on v4 |
 | `0x23` | 32-bit | maximum sample rate, 16 000 000 |
 | `0x03` | string | ancillary version string `enh` (the enhanced-profile marker) |
 | `0x40` | 8-bit | probe slots, 8 on v4 (7 wired) or 5 on v3 |
@@ -158,13 +158,14 @@ Nothing about the rate, depth, trigger or flags survives a capture.
 | Setting | Default after a reset |
 |---|---|
 | divider | not set; the default timer period is 1601 ticks, about 9.994 kHz |
-| read count | 4096 samples |
-| delay count | 4096 samples (trigger at the start) |
+| read count | 4096 samples on v4; 2048 on v3 |
+| delay count | 4096 samples on v4; 2048 on v3 (trigger at the start) |
 | trigger mask | 0 (no trigger) |
 | storage format | one sample per byte, every channel |
 
 A host that sends `0x01` without configuring anything gets a 4096-sample
-capture at about 9.994 kHz, with no trigger and every channel recorded.
+capture on v4 (2048 on v3) at about 9.994 kHz, with no trigger and every
+channel recorded.
 
 There is **no read-back** of the current configuration.  `0x04` reports static
 limits, not the divider, counts or mask; a host must track what it sent.

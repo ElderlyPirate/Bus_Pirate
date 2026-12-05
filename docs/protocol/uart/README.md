@@ -3,23 +3,29 @@
 **Status:** documented for v3 and v4; v3 hardware behaviour is unverified.
 
 UART is asynchronous serial: start/stop-framed data on a data line.  This
-mode is a full-duplex UART (**TX** + **RX** + ground), a half-duplex
-**single-wire** UART (HDUART — the firmware's `Half (single wire)` duplex
-option), a transparent USB↔serial bridge, a live monitor, and a binary
-(`ART1`) sub-protocol.  One engine covers all of them; the terminal modes
-share one command set, and the binary layer has its own.
+set covers two separate uses that share the same pins:
+
+- the **terminal UART** — a manual inspection tool with ten fixed presets,
+  formatted word reads/writes, a live display and passive baud measurement;
+- the **v4 programming owner** — a gated CDC personality for host-driven
+  target programming, with logical DTR/RTS on CS/CLK and BREAK.
+
+The terminal UART is **not** a programming transport.  The old `ART1` binary
+UART sub-protocol and the raw-BRG/transparent-bridge paths were removed.  A
+`0x03` sent to `BBIO1` is refused with `0x00`, the layer stays in `BBIO1`, and
+there is no binary UART route.  There is no custom/raw baud entry, no
+entry-time auto-baud option, and no raw byte tunnel.
 
 This README is a map, not the manual — the details live in the files below.
 
 | File | Covers |
 |---|---|
-| [entry-and-setup.md](entry-and-setup.md) | entering UART, the speed menu, custom baud, auto-baud, bits/parity/stop/polarity, output type, duplex, the settings header, the one-line form, `W` |
+| [entry-and-setup.md](entry-and-setup.md) | entering UART, the ten-preset speed menu, frame/polarity/output/duplex, the settings header, the one-line form, `W` |
 | [wiring.md](wiring.md) | full-duplex pins, the HDUART single wire and its **required** pull-up, open drain, VPU feeding, `v` pin names, voltage limit, v3/v4 |
 | [terminal-usage.md](terminal-usage.md) | sending, `r` / `r:N` / `r;bits`, the live display `[`/`{` and `]`/`}`, the 127-word receive ring, examples |
-| [hduart.md](hduart.md) | half-duplex single wire: selection, forced open drain, idle-high, no self-echo, speeds, auto-baud |
-| [macros.md](macros.md) | the `(0)` list, the live monitor `(2)`, auto-baud `(4)` |
-| [bridge.md](bridge.md) | the transparent bridge `(1)` and the flow-control bridge `(3)` |
-| [binary.md](binary.md) | the `ART1` binary sub-protocol and a worked exchange |
+| [hduart.md](hduart.md) | half-duplex single wire: selection, forced open drain, idle-high, no self-echo, speeds |
+| [macros.md](macros.md) | the `(0)` list, the removed `(1)`–`(3)` paths, passive baud measurement `(4)`, v4 programming macros `(5)`–`(7)` |
+| [programming-owner.md](programming-owner.md) | v4 only: gated CDC programming, supported rates, DTR/RTS, BREAK, abort and status |
 | [errors.md](errors.md) | parity, framing and overrun reporting, failed reads |
 | [edge-cases.md](edge-cases.md) | failure modes and known quirks |
 
@@ -27,13 +33,13 @@ This README is a map, not the manual — the details live in the files below.
 
 | Topic | Where |
 |---|---|
-| speed menu, custom baud, MIDI | [entry-and-setup.md §The speed menu](entry-and-setup.md#the-speed-menu), [§Custom baud](entry-and-setup.md#custom-baud-option-10), [§MIDI](entry-and-setup.md#midi-31250-bps) |
+| speed menu, MIDI preset | [entry-and-setup.md §The speed menu](entry-and-setup.md#the-speed-menu) |
 | one-line form, settings header | [entry-and-setup.md §The one-line settings form](entry-and-setup.md#the-one-line-settings-form), [§The settings header](entry-and-setup.md#the-settings-header) |
 | frame, polarity, output, duplex | [entry-and-setup.md §Frame and line settings](entry-and-setup.md#frame-and-line-settings) |
 | failed reads | [errors.md §Failed reads](errors.md#failed-reads) |
 | overruns and the MODE LED | [errors.md §Overruns](errors.md#overruns) |
-| binary commands | [binary.md §Commands](binary.md#commands) |
-| `0x0F` bridge trap | [binary.md §The `0x0F` bridge trap](binary.md#the-0x0f-bridge-trap) |
+| v4 programming owner | [programming-owner.md](programming-owner.md) |
+| removed bridge and binary paths | [macros.md §Removed paths](macros.md#removed-paths) |
 
 ## Worked sessions
 
@@ -43,8 +49,7 @@ This README is a map, not the manual — the details live in the files below.
 | full-duplex loopback read/write | [terminal-usage.md §Example session](terminal-usage.md#example-session) |
 | live display | [terminal-usage.md §The live display](terminal-usage.md#the-live-display) |
 | HDUART selection and no self-echo | [hduart.md §No self-echo](hduart.md#no-self-echo--what-is-sent-vs-what-comes-back) |
-| bridge prompt | [bridge.md §Transparent bridge](bridge.md#1--transparent-bridge) |
-| binary exchange | [binary.md §Worked exchange](binary.md#worked-exchange) |
+| programming-owner entry | [programming-owner.md §Entry](programming-owner.md#entry) |
 
 ## The five-minute version
 
@@ -67,9 +72,10 @@ This README is a map, not the manual — the details live in the files below.
   mode), or `"text"`; `r` reads one value; `r:N` reads N.  `[`/`{` open the
   live display, `]`/`}` stop it; the receive ring keeps filling while UART is
   engaged.
-- `(0)` opens the macro menu — see [macros.md](macros.md).  `(1)` is the
-  transparent bridge, `(2)` the `Live monitor`, `(3)` `Bridge with flow
-  control` (handshake relay on v3), `(4)` auto-baud.
+- `(0)` opens the macro menu — see [macros.md](macros.md).  `(1)`–`(3)` are
+  removed and leave the board in HiZ; `(4)` measures a baud rate passively.
+  On v4, `(5)` and `(6)` enter the full-duplex and single-wire programming
+  owner and `(7)` reports its last status.
 - Failures are reported inline: `-f ` (framing), `-p ` (parity), and
   `FAILED, NO DATA` (nothing to read) — see [errors.md](errors.md).
 
@@ -80,51 +86,44 @@ This README is a map, not the manual — the details live in the files below.
 | build | present | present (default image) |
 | full duplex | yes | yes |
 | half-duplex single wire (HDUART) | yes | yes |
-| presets 300–115200 | yes | yes |
-| MIDI 31250 | raw BRG `127` / binary `0x69` | custom `31250` / binary `0x69` |
-| custom baud (prompt) | raw BRG (1–32767) | bps (62–999999) |
-| entry-time auto-baud (option `11`) | — | yes |
-| auto-baud macro `(4)` | yes | yes |
-| bridge `(1)` / monitor `(2)` | yes | yes |
-| flow-control bridge `(3)` | CTS/RTS on CS/CLK | no flow control (= `(1)`) |
-| bridge exit | hardware reset | NORMAL button |
+| terminal presets | 10: 300–115200, plus 31250 | same |
+| custom/raw baud | — | — |
+| entry-time auto-baud | — | — |
+| passive baud macro `(4)` | yes | yes |
+| transparent bridge `(1)` / monitor `(2)` | — (removed) | — (removed) |
+| flow-control bridge `(3)` | — (removed) | — (removed) |
+| programming owner `(5)`–`(7)` | — | gated; no production profile enabled by default |
 | host link | FTDI; `b` sets the terminal rate | CDC; host-controlled (`b` is a no-op) |
-| binary `ART1` | yes | yes |
-| `0x5x` VPU feed (binary) | — | yes |
-| 9-bit frames | yes | yes |
+| binary `ART1` | — (refused) | — (refused) |
+| 9-bit frames (terminal only) | yes | yes |
 
 ## Names used in this set
 
 | Firmware form | Meaning |
 |---|---|
 | `UART` / `UART>` | terminal mode name / prompt |
-| `ART1` | binary sub-protocol identifier returned by `0x01` (the UART binary layer) |
+| `ART1` | removed binary sub-protocol identifier; `0x03` is refused in `BBIO1` |
 | `TxD` / `RxD` | the `v` column labels for MOSI / MISO |
 | `Half (single wire)` | the duplex option called **HDUART** in this set |
-| `Live monitor` | the `(2)` macro; the raw byte monitor |
-| `Bridge with flow control` | the `(3)` macro; the flow-control bridge |
 | `spd` `brg` `dbp` `sb` `rxp` `hiz` `dup` | settings-header fields |
+| `programming owner` | the gated v4 CDC transport behind macros 5/6/7 |
 | `Vpullup` (`Vpu`, `VPU`) | the pull-up reference pin: `Vpullup` in messages, `Vpu` in the `e` menu, `VPU` in `v` |
 
 ## Limits & out of scope
 
 - No protocol above the byte layer: no MODBUS/AT command parsing, no
-  address/checksum handling.  UART is a manual byte bus and a bridge.
+  address/checksum handling.
 - The half-duplex variant has **no collision detection**: words the peer
   sends while the Bus Pirate is transmitting are not kept.
+- The terminal UART has **no custom/raw baud, no raw tunnel and no binary
+  sub-protocol**.  The v4 programming owner is the only programming path.
+- The v4 programming owner requires a qualification record before a
+  production profile is enabled; the default build rejects entry.  The owner
+  transports a host implementation; it does not contain target flash
+  algorithms.
 - The receive path is a **127-usable-word ring**.  Sustained traffic faster
-  than the host drains it fills the ring and drops words; outside a
-  bridge/monitor the drop is silent (the counter is not printed) — see
-  [errors.md](errors.md).
-- The target UART has **no flow control**.  Macro `(3)` only relays the host
-  serial handshake lines on v3; on v4 it is the plain bridge.
-- MIDI is not a menu entry; 31250 bps is reachable through the binary speed
-  operand or a custom baud value — see
-  [entry-and-setup.md](entry-and-setup.md).
-- The binary layer is **full duplex only** and its bulk writes are 8-bit; it
-  does not inherit the terminal UART settings.
-- `0x0F` is a terminal return only in `BBIO1`; inside `ART1` it is a one-way
-  bridge (v4: NORMAL button; v3: reset).
+  than the host drains it fills the ring and drops words; the drop is silent
+  (the counter is not printed) — see [errors.md](errors.md).
 - Shared prompt grammar (`r`, `W`, `P`, `(n)`, wrappers, bit ops, safe reset
   `#`, bootloader `$`) lives in
   [docs/generic/](../../generic/README.md) and is not repeated here.

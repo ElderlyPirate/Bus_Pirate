@@ -8,8 +8,10 @@ This page covers getting a built image onto a real Bus Pirate v3 or v4:
 entering the bootloader, finding the right port, running `pirate-loader`, and
 checking the result.  How to build the image is [building.md](building.md); the
 bootloaders themselves are [bootloaders.md](bootloaders.md).  The combined
-v9.0 V3/V4 image is recorded as image-ready in [release.md](release.md)
-§Current combined image; this page does not claim a hardware or bench result.
+v9.0 V3/V4 image is recorded as image-ready, with its build head and image
+hashes, in [release.md](release.md) §Current combined image; this page does not
+claim a hardware or bench result.  The documentation tree itself is under
+owner audit; see [release.md §Documentation provenance](release.md#documentation-provenance).
 
 ## Scope
 

@@ -56,8 +56,9 @@ This README is a map, not the manual — the details live in the files below.
 - **USB route:** the device re-enumerates as `AVRISP mkII`; program with
   `avrdude -c avrispmkII -P usb -p m328p -U flash:w:app.hex:i`.  Host
   drivers and permissions are in [host-tools.md](host-tools.md).  A
-  first-time Windows libusb/WinUSB binding is retried by re-entering if it
-  resets the device or takes longer than the two-minute startup budget; see
+  first-time Windows libusb/WinUSB binding can reset the device or take longer
+  than the two-minute startup budget; re-enter with `0x08` and repeat the
+  binding if that happens.  See
   [host-tools.md](host-tools.md) §Windows USB first use.  For ISP first
   use, prefer the serial route.
 - **Serial route:** after `0x09`, use

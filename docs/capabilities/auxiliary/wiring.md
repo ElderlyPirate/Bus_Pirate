@@ -58,9 +58,9 @@ The pin names are the header and `v`-table names.  The `?` tokens (`A0`, `CS`,
 - As an input the pin is high impedance.  `f` makes the pin an input; `@`
   also does, as part of the read.  The edge wait does not change direction,
   so configure the pin as an input before using it.
-- The v4 header I/O is **5 V class**: keep applied signals within 0–5 V and
-  use a common ground.  Treat **5.5 V as the absolute maximum**, the same
-  limit used by the SPI, JTAG and keyboard pages; the exact rating of this pin
+- The v4 header I/O is **5 V class**: keep applied signals at or below 5 V and
+  use a common ground.  **5.5 V is the working ceiling used elsewhere in this
+  documentation, not a verified absolute maximum**; the exact rating of this pin
   is not documented here (unverified).  The board's 3.3 V output high is not a
   5 V logic high; use a driver or level shifter for a 5 V logic input.
 - The output type is whatever the active mode configured for that pin.  In a

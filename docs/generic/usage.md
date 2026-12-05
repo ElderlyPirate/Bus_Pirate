@@ -49,8 +49,7 @@ Set serial port speed: (bps)
  7. 38400
  8. 57600
  9. 115200
-10. Input Custom BAUD
-11. Auto-Baud Detection (Activity Required)
+10. 31250
 
 (1)>1
 Data bits and parity:
@@ -182,7 +181,7 @@ settings, not the menu numbers.  Six answers produce seven fields because
 
 | Token | Meaning | Values |
 |---|---|---|
-| `spd` | speed menu entry, zero-based | `0`–`8` for the nine preset rates; `9` for a custom rate or raw BRG |
+| `spd` | speed menu entry, zero-based | `0`–`8` for the 300–115200 presets; `9` for 31250 |
 | `brg` | baud-rate generator value computed from the speed settings | `34` is the 115200 bps preset, `416` the 9600 bps preset |
 | `dbp` | data bits and parity, zero-based | `0` 8N, `1` 8E, `2` 8O, `3` 9N |
 | `sb` | stop bits, zero-based | `0` one, `1` two |

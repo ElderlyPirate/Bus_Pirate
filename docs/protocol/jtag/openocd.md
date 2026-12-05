@@ -213,7 +213,8 @@ Details: [clock.md](clock.md).
 ## TCK delay (`0x08`)
 
 Two bytes set the inter-bit delay as a 16-bit big-endian value; larger is
-slower.  There is no reply and no read-back.  Default `1`; `0` is accepted.
+slower.  Values above `0x3FFF` are clamped to `0x3FFF`, silently.  There is no
+reply and no read-back.  Default `1`; `0` is accepted.
 Both builds apply it.  Details: [clock.md](clock.md).
 
 ## Unknown bytes

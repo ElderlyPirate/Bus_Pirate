@@ -18,7 +18,8 @@ changing the TCK delay does not change the link.
 ## OpenOCD path — TCK delay (`0x08`)
 
 `0x08` is followed by a 16-bit big-endian delay value.  There is no reply.
-The default at entry is `1`; `0` is accepted.
+The default at entry is `1`; `0` is accepted.  Values above **`0x3FFF` are
+clamped to `0x3FFF`**; the firmware does not report the clamp.
 
 | Value | Effect |
 |---|---|

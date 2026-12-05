@@ -78,7 +78,7 @@ not see it.
 | edge detection | off; enabled only while a capture waits for its trigger |
 | sampling timer | stopped |
 | MODE LED | off |
-| analyzer state | reset: 4096-sample read count, 1601-tick default timer period (about 9.994 kHz), no trigger |
+| analyzer state | reset: 4096-sample read count on v4 (2048 on v3), 1601-tick default timer period (about 9.994 kHz), no trigger |
 | identification | `1ALS` sent immediately, once |
 
 Entry does **not** change the target supplies (`3.3V`, `5.0V`) or the `P`

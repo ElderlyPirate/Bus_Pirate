@@ -329,8 +329,9 @@ pages: [aux-pin.md](aux-pin.md), [pwm-servo.md](pwm-servo.md),
 - Why: the binary command reruns at 1:1 only when the first gate counted 255
   or fewer edges; the terminal reruns up to 16,383.  At exactly 65,536 Hz the
   gate can hold 255 or 256 counts depending on phase.
-- Do: use the terminal `f` when 1 Hz resolution is needed below 4.194304 MHz,
-  or accept the 256 Hz step.
+- Do: use the terminal `f` when 1 Hz or better resolution is needed below
+  4.194304 MHz (period averaging below about 4 kHz), or accept the 256 Hz
+  step.
 
 ### `0x16` while a terminal generator is running
 

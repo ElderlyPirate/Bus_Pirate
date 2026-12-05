@@ -52,12 +52,18 @@ step (20 × `0x00`); this page owns the personality entry that follows it.
 **Python / pyserial** (the same shape works on Windows, Linux and macOS):
 
 ```python
+import time
+
 import serial
 
 ser = serial.Serial("COM5", 115200, timeout=0.2)
 for _ in range(20):
     ser.write(b"\x00")
-print(ser.read(5))          # BBIO1
+reply = b""
+deadline = time.monotonic() + 2.0
+while len(reply) < 5 and time.monotonic() < deadline:
+    reply += ser.read(5 - len(reply))
+print(reply)                 # BBIO1; a partial read is retried
 
 ser.write(b"\x08")           # 0x09 for the serial route
 ser.close()                  # release the port for avrdude

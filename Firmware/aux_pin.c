@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 /**
  * @file aux_pin.c
  *
@@ -1174,4 +1184,12 @@ void stop_timers(void) {
    * +---------------- TON:   Timer OFF.
    */
   T2CON = 0x0000;
+}
+
+
+void bp_aux_pin_reset_state(void) {
+  /* Detach any output source and clear the matching mode flag, so a board
+     reset leaves a consistent idle AUX state instead of a phantom PWM. */
+  AUXPIN_RPOUT = OFF;
+  state.mode = AUX_MODE_IO;
 }

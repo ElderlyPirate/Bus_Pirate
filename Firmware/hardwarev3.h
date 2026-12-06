@@ -15,6 +15,24 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and protocol_jtag/NOTICE.
+ * Scope: the #227 ODC register-bit aliases only, not inherited board definitions.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #ifndef BP_HARDWAREV3_H
 #define BP_HARDWAREV3_H
 
@@ -59,6 +77,9 @@
 #define BP_LEDMODE PORTAbits.RA1 // single MODE led on v2a
 #define BP_VREGEN PORTAbits.RA0  // single vreg enable pin on v2a
 #define BP_PULLUP PORTBbits.RB11 // Pull-up pin on V2a
+#define BP_VREGEN_LAT LATAbits.LATA0
+#define BP_PULLUP_LAT LATBbits.LATB11
+#define BP_LEDMODE_LAT LATAbits.LATA1
 #define BP_PGD PORTBbits.RB0     // PGD pin on programming header
 
 // these macros set the direction registers for each IO pin
@@ -78,6 +99,7 @@
 #define BP_MISO_ODC ODCBbits.ODB7
 #define BP_CS_ODC ODCBbits.ODB6
 #define BP_AUX0_ODC ODCBbits.ODB10
+#define BP_PGD_ODC ODCBbits.ODB0
 
 // Change notice assignment
 #define BP_MOSI_CN CNEN2bits.CN21IE
@@ -114,7 +136,7 @@
 #define BP_AUX_RPIN 10
 #define BP_AUX_RPOUT RPOR5bits.RP10R
 #define BP_CS_RPIN 6
-#define BP_CS_RPOUT RPOR5bits.RP6R
+#define BP_CS_RPOUT RPOR3bits.RP6R
 
 // define the PPS input/output for CLK pin
 #define BP_CLK_RPIN 8

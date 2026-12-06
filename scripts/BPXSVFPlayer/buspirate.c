@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../Firmware/protocol_jtag/NOTICE.
+ * Scope: the #227 host protocol/framing fixes only; the inherited host tool retains its existing terms.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -18,6 +26,25 @@ const char *modes[]={
     "ART",
     "1W0",
     "RAW",
+    "0x06",
+    "0x07",
+    "0x08",
+    "0x09",
+    "0x0a",
+    "0x0b",
+    "0x0c",
+    "0x0d",
+    "0x0e",
+    "0x0f",
+    "0x10",
+    "0x11",
+    "0x12",
+    "0x13",
+    "0x14",
+    "0x15",
+    "0x16",
+    "0x17",
+    "XSVF",
 };
 
 //static struct BP_t pBP;
@@ -184,6 +211,12 @@ int BP_EnableMode(int fd, char bbmode)
                  break;
             case RAW:
                if ( (ret==4) && (strncmp(tmp, "RAW1", 4) == 0))
+                     response=bbmode;
+               else
+                     response=ERR;
+               break;
+            case JTAG:
+               if ( (ret==4) && (strncmp(tmp, "XSV1", 4) == 0))
                      response=bbmode;
                else
                      response=ERR;

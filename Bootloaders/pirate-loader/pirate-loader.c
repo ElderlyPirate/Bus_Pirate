@@ -61,6 +61,15 @@
 
  */
 
+/*
+ * Expose the platform's POSIX declarations (including struct timespec,
+ * clock_gettime and CLOCK_MONOTONIC) to strict -std=c99 builds. This selects
+ * existing declarations only and does not change loader behavior.
+ */
+#if !defined(_WIN32) && !defined(_DEFAULT_SOURCE)
+#define _DEFAULT_SOURCE 1
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <memory.h>

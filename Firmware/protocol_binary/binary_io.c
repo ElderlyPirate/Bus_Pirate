@@ -127,6 +127,9 @@
 #ifdef BP_ENABLE_AVRISP_MKII_SUPPORT
 #include "programmer_avrisp/avrisp_mkii.h"
 #endif /* BP_ENABLE_AVRISP_MKII_SUPPORT */
+#ifdef BP_ENABLE_CMSIS_DAP_SUPPORT
+#include "programmer_cmsis_dap/cmsis_dap.h"
+#endif /* BP_ENABLE_CMSIS_DAP_SUPPORT */
 
 extern mode_configuration_t mode_configuration;
 extern bus_pirate_configuration_t bus_pirate_configuration;
@@ -216,6 +219,7 @@ typedef enum {
   BITBANG_COMMAND_PIC,
   BITBANG_COMMAND_AVRISP_MKII_USB = 0x08,
   BITBANG_COMMAND_AVRISP_MKII_SERIAL = 0x09,
+  BITBANG_COMMAND_CMSIS_DAP_USB = 0x0A,
   BITBANG_COMMAND_RETURN_TO_TERMINAL = 0x0F,
   BITBANG_COMMAND_SHORT_SELF_TEST,
   BITBANG_COMMAND_FULL_SELF_TEST,
@@ -544,6 +548,17 @@ int handle_bitbang_command(const bitbang_command command) {
 #else
     REPORT_IO_FAILURE();
 #endif /* BP_ENABLE_AVRISP_MKII_SUPPORT */
+    reset_state();
+    send_binary_io_mode_identifier();
+    break;
+
+  case BITBANG_COMMAND_CMSIS_DAP_USB:
+#if defined(BP_ENABLE_CMSIS_DAP_SUPPORT) && defined(BUSPIRATEV4)
+    reset_state();
+    cmsis_dap_enter();
+#else
+    REPORT_IO_FAILURE();
+#endif /* BP_ENABLE_CMSIS_DAP_SUPPORT && BUSPIRATEV4 */
     reset_state();
     send_binary_io_mode_identifier();
     break;

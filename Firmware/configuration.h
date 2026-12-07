@@ -302,6 +302,19 @@
  */
 
 /**
+ * #define BP_ENABLE_CMSIS_DAP_SUPPORT
+ *
+ * Enables the native CMSIS-DAP v2 SWD/SWO probe on the v4.  It is entered
+ * from the binary bitbang layer (BBIO1) with byte 0x0A: the CDC device
+ * detaches, the v4 enumerates as a vendor-class USB bulk device (VID/PID
+ * 04D8:FB01) for OpenOCD and pyOCD, and CDC is restored when the personality
+ * ends.  This is part of the default v4 image, not a separate firmware.
+ *
+ * @note BPv3 firmware status: NOT AVAILABLE
+ * @note BPv4 default firmware status: ENABLED
+ */
+
+/**
  * #define BP_ENABLE_SMPS_SUPPORT
  *
  * Enables support for driving a switched mode power supply via binary I/O
@@ -356,6 +369,7 @@
 #define BP_ENABLE_SUMP_SUPPORT
 #define BP_ENABLE_UART_SUPPORT
 #define BP_ENABLE_AVRISP_MKII_SUPPORT
+#define BP_ENABLE_CMSIS_DAP_SUPPORT
 #endif /* BUSPIRATEV4 */
 
 #ifdef BUSPIRATEV3
@@ -396,6 +410,9 @@
 
 #if defined(BP_ENABLE_AVRISP_MKII_SUPPORT) && !defined(BUSPIRATEV4)
 #error "The AVRISP-MKII personality requires Bus Pirate v4 hardware."
+#endif
+#if defined(BP_ENABLE_CMSIS_DAP_SUPPORT) && !defined(BUSPIRATEV4)
+#error "The CMSIS-DAP v2 personality requires Bus Pirate v4 hardware."
 #endif
 
 /* 1-Wire module configuration definitions. */

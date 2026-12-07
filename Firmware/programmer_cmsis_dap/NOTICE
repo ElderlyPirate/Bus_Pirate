@@ -1,0 +1,27 @@
+﻿Bus Pirate v4 CMSIS-DAP SWD personality
+Copyright 2026 the respective authors
+
+The Bus Pirate-authored SWD port, USB/build code and tests in this directory
+are Apache-2.0; see LICENSE.  The Free-DAP core in dap/ remains BSD-3-Clause;
+see dap/LICENSE.  Existing Bus Pirate components retain their own terms.
+
+Third-party components included or adapted:
+
+- Free-DAP (dap/dap.c, dap/dap.h)
+  Copyright (c) 2016 Alex Taradov <alex@taradov.com>
+  BSD-3-Clause. Imported unmodified. Full text in dap/LICENSE.
+
+- AVRISP-MKII / LUFA pattern (USB re-enumeration and descriptor structure in
+  usb_cmsis_dap.c)
+  Copyright (C) Dean Camera, 2021.
+  LUFA permissive license. See docs/programmers/avrisp/license.md.
+
+- Bus Pirate v4 USB stack (Firmware/core_usb/)
+  Creative Commons Attribution 3.0 Unported.
+  See the license header in the core_usb source files.
+
+- Bus Pirate base firmware
+  CC0 1.0 public-domain dedication where noted in the file headers.
+
+The v3/v4 bootloaders are separate GPL components and are not part of this
+application personality.

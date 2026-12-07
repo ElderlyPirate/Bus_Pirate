@@ -144,6 +144,24 @@
  */
 void uart2_set_single_wire(const bool single_wire);
 
+#if defined(BUSPIRATEV4) && defined(BP_ENABLE_CMSIS_DAP_SUPPORT)
+/**
+ * Takes over UART2 RX for CMSIS-DAP SWO capture.
+ *
+ * The receiver is mapped to MISO/RD3 and the RX interrupt calls @p handler
+ * instead of the normal UART ring.  The SWDIO/MOSI pin and its PPS output are
+ * left untouched so SWD transfers keep working while trace is captured.
+ *
+ * @param[in] brg UART2 baud-rate generator value.
+ * @param[in] brgh Non-zero for 4x (high-speed) sampling.
+ * @param[in] handler UART2 RX interrupt handler; must drain U2RXREG.
+ */
+void uart2_swo_start(uint16_t brg, uint8_t brgh, void (*handler)(void));
+
+/** Stops SWO capture and releases the UART2 receiver. */
+void uart2_swo_stop(void);
+#endif
+
 /* Apply both fields of a validated core plan while UART2 is disabled. */
 void uart2_setup_plan(const bp_uart_baud_result_t *plan,
                      bool open_drain_output, bool invert_polarity,

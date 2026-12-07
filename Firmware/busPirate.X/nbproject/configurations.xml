@@ -87,6 +87,14 @@ portions retain their existing terms.
       <itemPath>../protocol_uart/uart_programming.h</itemPath>
       <itemPath>../capability_aux/aux_pin.h</itemPath>
       <itemPath>../protocol_wire/raw_common.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_config.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_internal.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap.h</itemPath>
       <itemPath>../types.h</itemPath>
       <itemPath>../hardware.h</itemPath>
       <itemPath>../hardwarev4.h</itemPath>
@@ -158,6 +166,13 @@ portions retain their existing terms.
       <itemPath>../protocol_uart/uart_programming.c</itemPath>
       <itemPath>../protocol_uart/uart_personality.c</itemPath>
       <itemPath>../capability_aux/aux_pin.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo_hw.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap_build.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -385,7 +400,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -636,7 +651,7 @@ portions retain their existing terms.
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../capability_hd44780;../tool_basic;../protocol_sump;../programmer_pic;../protocol_keyboard;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>

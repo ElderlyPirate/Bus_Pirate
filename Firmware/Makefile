@@ -123,6 +123,13 @@ SOURCES += \
 	core_usb/cdc.c \
 	core_usb/usb_stack.c \
 	core_eeprom/onboard_eeprom.c \
+	programmer_cmsis_dap/cmsis_dap.c \
+	programmer_cmsis_dap/usb_cmsis_dap.c \
+	programmer_cmsis_dap/dap_core.c \
+	programmer_cmsis_dap/dap_queue.c \
+	programmer_cmsis_dap/dap_swo.c \
+	programmer_cmsis_dap/dap_swo_hw.c \
+	programmer_cmsis_dap/dap/dap_build.c \
 	core_messages/messages_v4.s
 else
 SOURCES += \
@@ -160,7 +167,7 @@ CFLAGS := \
 	-Icapability_hd44780 -Itool_basic -Iprotocol_sump -Icapability_aux \
 	-Iprotocol_i2c -Iprotocol_spi -Iprotocol_uart -Iprotocol_wire \
 	-Iprotocol_jtag -Itool_openocd -Itool_xsvf -Iprogrammer_pic \
-	-Iprogrammer_avrisp -Icapability_adc -Icapability_smps \
+	-Iprogrammer_avrisp -Iprogrammer_cmsis_dap -Icapability_adc -Icapability_smps \
 	-Icapability_selftest -Iprotocol_binary -Iprotocol_keyboard -Iprotocol_dio \
 	-Wall \
 	-MMD -MP \
@@ -179,8 +186,11 @@ endif
 
 # The combined feature set is close to the PIC24FJ64GA002 program-memory
 # limit.  Function/data sections let --gc-sections discard unreferenced
-# helpers on that part; the larger V4 image links conventionally (function
-# sections move the fixed-range calls far enough to need a large-code model).
+# helpers on that part.  The larger V4 image needs the large-code model once
+# the CMSIS-DAP personality is linked in.
+ifeq ($(BP_VERSION),V4)
+CFLAGS += -mlarge-code
+endif
 ifeq ($(BP_VERSION),V3)
 CFLAGS += -ffunction-sections -fdata-sections
 endif

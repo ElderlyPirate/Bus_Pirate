@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 /**
  * @file aux_pin.h
  *
@@ -126,5 +136,8 @@ unsigned long bp_measure_frequency(void);
  * @brief Starts the setup process for generating a PWM signal.
  */
 void bp_pwm_setup(void);
+
+/* Accepted board-reset ownership of AUX output and mode flag. */
+void bp_aux_pin_reset_state(void);
 
 #endif /* !BP_AUX_PIN_H */

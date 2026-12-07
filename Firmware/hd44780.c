@@ -15,11 +15,29 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#204 additions only).
+ * Original #204 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and protocol_spi/NOTICE.
+ * Scope: the #204 shared bounded SPI byte primitive integration only, not the inherited LCD implementation.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "hd44780.h"
 
 #ifdef BP_ENABLE_HD44780_SUPPORT
 
-#include "spi.h"
+#include "protocol_spi/spi.h"
 #include "base.h"
 #include "proc_menu.h"
 
@@ -94,7 +112,6 @@
 
 //configuration structure
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 
 struct _HD44780_interface {
         unsigned char EN:1; //clock, active high

@@ -47,6 +47,15 @@ static volatile bool uart2_echo_expected, uart2_echo_fault;
 static volatile uint16_t uart2_echo_word;
 static volatile uint16_t uart2_tx_progress;
 
+#if defined(BUSPIRATEV4) && defined(BP_ENABLE_CMSIS_DAP_SUPPORT)
+/*
+ * CMSIS-DAP SWO capture takes over the UART2 receiver without touching the
+ * UART2 transmitter or the SWDIO/MOSI pin.  The normal ring remains unused
+ * while this handler is installed.
+ */
+static void (*uart2_rx_alt_handler)(void);
+#endif
+
 #ifdef BUSPIRATEV4
 /* One foreground producer, one TX ISR consumer. Publication of head follows
  * all queue writes; UART interrupts remain enabled during foreground copies. */
@@ -277,6 +286,12 @@ check_overrun:
 
 void __attribute__((interrupt, no_auto_psv)) _U2RXInterrupt(void) {
   IFS1bits.U2RXIF = OFF;
+#if defined(BUSPIRATEV4) && defined(BP_ENABLE_CMSIS_DAP_SUPPORT)
+  if (uart2_rx_alt_handler != NULL) {
+    uart2_rx_alt_handler();
+    return;
+  }
+#endif
 #if defined(BUSPIRATEV4) && defined(BP_UART_OWNER_MEASUREMENT_ONLY)
   ++uart2_rx_irqs;
 #endif
@@ -697,6 +712,61 @@ void uart2_disable(void) {
   uart2_echo_fault = false;
 
 }
+
+#if defined(BUSPIRATEV4) && defined(BP_ENABLE_CMSIS_DAP_SUPPORT)
+void uart2_swo_start(uint16_t brg, uint8_t brgh, void (*handler)(void)) {
+  /* Stop the normal TX/RX owners without touching the SWDIO/MOSI pin. */
+  IEC1bits.U2RXIE = OFF;
+  uart2_service_stop();
+  IEC1bits.U2TXIE = OFF;
+  IFS1bits.U2TXIF = OFF;
+  uart2_tx_head = uart2_tx_tail = 0;
+  uart2_hd_echo_tail = 0;
+  uart2_tx_running = false;
+
+  U2MODEbits.UARTEN = OFF;
+  U2STAbits.UTXEN = OFF;
+
+  /* Remove any UART2 transmitter PPS assignment from MOSI/SWDIO. */
+  UARTTX_PIN = 0;
+
+  /*
+   * Receive-only 8N1 on MISO/RD3.  U2STA is written to zero so UTXEN stays
+   * off, the RX interrupt fires on every character and OERR is cleared.
+   */
+  U2BRG = brg;
+  U2MODE = brgh ? _U2MODE_BRGH_MASK : 0;
+  U2STA = 0;
+
+  RPINR19bits.U2RXR = UARTRX_PIN;
+  BP_MISO_ODC = PUSH_PULL;
+  BP_MISO_DIR = INPUT;
+
+  uart2_rx_alt_handler = handler;
+  uart2_rx_head = uart2_rx_tail = 0;
+  uart2_rx_overruns = 0;
+  uart2_single_wire = false;
+  uart2_break_held = uart2_async_tx = uart2_echo_expected = false;
+  uart2_echo_fault = false;
+
+  IFS1bits.U2RXIF = OFF;
+  IEC1bits.U2RXIE = ON;
+  U2MODEbits.UARTEN = ON;
+}
+
+void uart2_swo_stop(void) {
+  IEC1bits.U2RXIE = OFF;
+  uart2_rx_alt_handler = NULL;
+
+  U2MODEbits.UARTEN = OFF;
+  U2STAbits.UTXEN = OFF;
+  UARTTX_PIN = 0;
+  RPINR19bits.U2RXR = 0x1F;
+  BP_MISO_DIR = INPUT;
+
+  IFS1bits.U2RXIF = OFF;
+}
+#endif
 
 void uart2_retire(void) {
 #ifdef BUSPIRATEV4

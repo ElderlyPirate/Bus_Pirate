@@ -50,6 +50,14 @@
       <itemPath>../core_system/uart_baud.h</itemPath>
       <itemPath>../protocol_uart/uart2.h</itemPath>
       <itemPath>../protocol_uart/uart_programming.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_config.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_internal.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap.h</itemPath>
       <itemPath>../aux_pin.h</itemPath>
       <itemPath>../raw_common.h</itemPath>
       <itemPath>../types.h</itemPath>
@@ -115,6 +123,13 @@
       <itemPath>../protocol_uart/uart2.c</itemPath>
       <itemPath>../protocol_uart/uart_programming.c</itemPath>
       <itemPath>../protocol_uart/uart_personality.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo_hw.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap_build.c</itemPath>
       <itemPath>../aux_pin.c</itemPath>
     </logicalFolder>
   </logicalFolder>
@@ -343,7 +358,7 @@
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -594,7 +609,7 @@
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom"/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>

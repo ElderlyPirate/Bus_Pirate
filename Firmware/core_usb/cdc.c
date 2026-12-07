@@ -34,6 +34,9 @@ or send a letter to
 #ifdef BP_ENABLE_AVRISP_MKII_SUPPORT
 #include "../programmer_avrisp/avrisp_mkii.h"
 #endif
+#ifdef BP_ENABLE_CMSIS_DAP_SUPPORT
+#include "../programmer_cmsis_dap/usb_cmsis_dap.h"
+#endif
 
 /* CDC PSTN 1.2 Table 17: seven wire bytes, not a native enum/struct ABI. */
 static BYTE line_coding[7];
@@ -135,6 +138,12 @@ void initCDC(void) {
 }
 
 void user_configured_init(void) {
+#ifdef BP_ENABLE_CMSIS_DAP_SUPPORT
+    if (cmsis_dap_usb_personality_active) {
+        usb_cmsis_dap_configure_endpoints();
+        return;
+    }
+#endif
 #ifdef BP_ENABLE_AVRISP_MKII_SUPPORT
     if (avrisp_usb_personality_active) {
         avrisp_usb_configure_endpoints();

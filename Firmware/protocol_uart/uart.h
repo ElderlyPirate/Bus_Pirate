@@ -15,6 +15,15 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#229 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #229. The notice above applies to inherited CC0 material.
+ * Original new contributions are licensed under Apache-2.0; see
+ * ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0 grants remain.
+ */
+
 #ifndef BP_UART_H
 #define BP_UART_H
 
@@ -25,8 +34,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-void uartProcess(void);
-void binUART(void);
 
 /**
  * Reads a value from the UART.

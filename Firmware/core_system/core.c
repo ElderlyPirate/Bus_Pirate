@@ -16,13 +16,13 @@
  */
 
 /*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART additions)
  * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
  *
- * Modified for the #209 core foundation. The inherited notice above applies
- * to the pre-existing material. Original new contributions are licensed under
- * Apache-2.0; see ../../LICENSES/Apache-2.0.txt and ../../NOTICE. Existing CC0
- * grants remain.
+ * Modified for the #209 core foundation and #229 UART source grouping. The
+ * inherited notice above applies to the pre-existing material. Original new
+ * contributions are licensed under Apache-2.0; see ../../LICENSES/Apache-2.0.txt
+ * and ../../NOTICE. Existing CC0 grants remain.
  */
 
 #include "configuration.h"
@@ -36,7 +36,7 @@
 #endif /* BP_ENABLE_1WIRE_SUPPORT */
 
 #ifdef BP_ENABLE_UART_SUPPORT
-#include "uart.h"
+#include "protocol_uart/uart.h"
 #endif /* BP_ENABLE_UART_SUPPORT */
 
 #ifdef BP_ENABLE_I2C_SUPPORT

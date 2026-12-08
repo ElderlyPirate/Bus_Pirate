@@ -24,8 +24,8 @@ This directory contains the native CMSIS-DAP v2 personality for the Bus Pirate
 v4.  It is not a separate image: like AVRISP-MKII, it is entered from the
 binary bitbang layer (`BBIO1`) with byte `0x0A`, re-enumerates the v4 as a
 vendor-class bulk device, and restores the CDC device when it ends.  The
-complete build specification is
-[`docs/dev/swd-cmsis-dap-investigation.md`](../../docs/dev/swd-cmsis-dap-investigation.md);
+architecture and build specification is
+[`docs/dev/swd-architecture.md`](../../docs/dev/swd-architecture.md);
 the user-facing page is
 [`docs/programmers/cmsis_dap/README.md`](../../docs/programmers/cmsis_dap/README.md).
 

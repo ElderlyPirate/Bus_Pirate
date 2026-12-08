@@ -12,17 +12,17 @@ license policy, the build/test state and the image-ready documentation step.
   branch, no new PR; both existing branches were updated in place).
 - Base core: `fix/cdc-volatile` at
   `5c1c42642be7b06d651f4cb26c485033dac284f7`.
-- Combined build head: **`3614f611`** (`git rev-parse flash/combined-final`).
-  The documentation head is a later docs-only tip; it changes no firmware
-  source.  The image sizes and SHA-256 hashes are in
-  [docs/dev/release.md](docs/dev/release.md#current-combined-image).
+- Combined build head: **`3614f611`**.  The documentation head is a later
+  docs-only tip; it changes no firmware source.  The image sizes and SHA-256
+  hashes are in [docs/dev/release.md](docs/dev/release.md#current-combined-image).
 - Documentation PR #215 (`docs/flashing-firmware`) is the **single
   documentation publication and merges last** in the required order. Its
   rebuilt `docs/` tree is preserved, `Documentation/` is removed, and no old
   combined code commit was replayed.  The **CMSIS-DAP v2 SWD/SWO family** is
   part of the family block and merges before `#233` in the required order; the
-  local combined-branch tip `3614f611` and its commit chain are recorded
-  separately as local composition history, not as a PR merge order.  See
+  combined build head `3614f611` and its commit chain are recorded separately
+  as local composition history, not as a PR merge order.  Later docs-only
+  commits do not change the image.  See
   [Merge order](#merge-order).  The round-1 documentation audit fixes are
   applied on top as docs-only changes.
 - The V3 and V4 application images were built locally at **`3614f611`**.  Both

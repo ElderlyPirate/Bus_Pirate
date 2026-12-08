@@ -60,9 +60,9 @@ then every family branch (including the **CMSIS-DAP SWD/SWO family**, in the
 family block), then the integration steps `#233 -> #245 -> #214`, with #245 at
 its final head `a49b5e63` (including the raw-wire bit-3 and legacy-UART-removal
 follow-ups), and the **#215 documentation publication last**; #203 (build) and
-#244 (hardware) are build/hardware units, not PR-order rows.  The local
-combined-branch tip is `3614f611`; the SWD
-firmware adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
+#244 (hardware) are build/hardware units, not PR-order rows.  The combined
+build head is `3614f611`; later docs-only commits do not change the image.
+The SWD firmware adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
 `protocol_binary/binary_io.c`, the UART2 SWO receive takeover in
 `protocol_uart/uart2.c`, and a small CDC dispatch touch, plus the Makefile and
 project wiring.  The round-1 documentation audit fixes follow as docs-only

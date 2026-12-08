@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "hd44780.h"
 
 #ifdef BP_ENABLE_HD44780_SUPPORT
@@ -94,7 +104,6 @@
 
 //configuration structure
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 
 struct _HD44780_interface {
         unsigned char EN:1; //clock, active high

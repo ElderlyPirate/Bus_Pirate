@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "spi.h"
 
 #ifdef BP_ENABLE_SPI_SUPPORT
@@ -25,7 +35,7 @@
 #include "proc_menu.h"
 
 #ifdef BUSPIRATEV4
-#include "dp_usb/cdc.h"
+#include "core_usb/cdc.h"
 #endif
 
 /* Pin assignments. */
@@ -44,7 +54,6 @@
 #define SPICS_RPIN BP_CS_RPIN
 
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 extern bus_pirate_configuration_t bus_pirate_configuration;
 
 typedef enum {

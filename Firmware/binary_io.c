@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include <stdbool.h>
 
 /* Binary access modes for Bus Pirate scripting */
@@ -23,6 +33,15 @@
 #include "base.h"
 #include "binary_io.h"
 #include "bitbang.h"
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#229 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #229 UART entry retirement. Inherited portions retain the
+ * CC0 notice above; original new contributions are Apache-2.0. See
+ * ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0 grants remain.
+ */
+
 #include "configuration.h"
 #include "core.h"
 #include "selftest.h"
@@ -36,7 +55,7 @@
 #endif /* BP_ENABLE_I2C_SUPPORT */
 
 #ifdef BP_ENABLE_UART_SUPPORT
-#include "uart.h"
+#include "protocol_uart/uart.h"
 #endif /* BP_ENABLE_UART_SUPPORT */
 
 #ifdef BP_ENABLE_1WIRE_SUPPORT
@@ -57,6 +76,10 @@
 #ifdef BP_ENABLE_SMPS_SUPPORT
 #include "smps.h"
 #endif /* BP_ENABLE_SMPS_SUPPORT */
+
+#ifdef BP_ENABLE_CMSIS_DAP_SUPPORT
+#include "programmer_cmsis_dap/cmsis_dap.h"
+#endif /* BP_ENABLE_CMSIS_DAP_SUPPORT */
 
 extern mode_configuration_t mode_configuration;
 extern bus_pirate_configuration_t bus_pirate_configuration;
@@ -135,6 +158,7 @@ typedef enum {
   BITBANG_COMMAND_RAW_WIRE,
   BITBANG_COMMAND_OPENOCD,
   BITBANG_COMMAND_PIC,
+  BITBANG_COMMAND_CMSIS_DAP_USB = 0x0A,
   BITBANG_COMMAND_RETURN_TO_TERMINAL = 0x0F,
   BITBANG_COMMAND_SHORT_SELF_TEST,
   BITBANG_COMMAND_FULL_SELF_TEST,
@@ -401,12 +425,8 @@ int handle_bitbang_command(const bitbang_command command) {
     break;
 
   case BITBANG_COMMAND_UART:
-#if defined(BP_ENABLE_UART_SUPPORT)
-    reset_state();
-    binUART();
-#endif /* BP_ENABLE_UART_SUPPORT */
-    reset_state();
-    send_binary_io_mode_identifier();
+    /* ART1 and its raw-BRG/byte bridges are not programming fallbacks. */
+    REPORT_IO_FAILURE();
     break;
 
   case BITBANG_COMMAND_1WIRE:
@@ -439,6 +459,17 @@ int handle_bitbang_command(const bitbang_command command) {
     reset_state();
     binary_io_enter_pic_mode();
 #endif /* BP_ENABLE_PIC_SUPPORT */
+    reset_state();
+    send_binary_io_mode_identifier();
+    break;
+
+  case BITBANG_COMMAND_CMSIS_DAP_USB:
+#if defined(BP_ENABLE_CMSIS_DAP_SUPPORT) && defined(BUSPIRATEV4)
+    reset_state();
+    cmsis_dap_enter();
+#else
+    REPORT_IO_FAILURE();
+#endif /* BP_ENABLE_CMSIS_DAP_SUPPORT && BUSPIRATEV4 */
     reset_state();
     send_binary_io_mode_identifier();
     break;
@@ -740,8 +771,8 @@ void send_bits(const uint8_t value, const size_t count) {
 void pic614_read(const uint8_t value) {
   send_bits(value, 6);
 
-  user_serial_transmit_character(bitbang_read_value());
-  user_serial_transmit_character(bitbang_read_value());
+  user_serial_transmit_character(bitbang_read_value(false));
+  user_serial_transmit_character(bitbang_read_value(false));
 }
 
 void pic614_write(const uint8_t command, const uint8_t data_low,
@@ -749,16 +780,16 @@ void pic614_write(const uint8_t command, const uint8_t data_low,
   send_bits(command, 6);
 
   if ((command & 0x80) == 0x00) {
-    bitbang_write_value(data_low);
-    bitbang_write_value(data_high);
+    bitbang_write_value(data_low, false);
+    bitbang_write_value(data_high, false);
   }
 }
 
 void pic416_read(const uint8_t value) {
   send_bits(value, 4);
 
-  bitbang_read_value();
-  user_serial_transmit_character(bitbang_read_value());
+  bitbang_read_value(false);
+  user_serial_transmit_character(bitbang_read_value(false));
 }
 
 void pic416_write(const uint8_t command, const uint8_t data_low,
@@ -778,8 +809,8 @@ void pic416_write(const uint8_t command, const uint8_t data_low,
     id >>= 1;
   }
 
-  bitbang_write_value(data_low);
-  bitbang_write_value(data_high);
+  bitbang_write_value(data_low, false);
+  bitbang_write_value(data_high, false);
 }
 
 void pic24_send_six_payload(const uint8_t *payload) {
@@ -790,9 +821,9 @@ void pic24_send_six_payload(const uint8_t *payload) {
   bitbang_write_bit(LOW);
 
   /* Send payload. */
-  bitbang_write_value(*payload++);
-  bitbang_write_value(*payload++);
-  bitbang_write_value(*payload++);
+  bitbang_write_value(*payload++, false);
+  bitbang_write_value(*payload++, false);
+  bitbang_write_value(*payload++, false);
 }
 
 void pic24_send_nop_opcode(void) {
@@ -815,10 +846,10 @@ void pic424_read(void) {
   bitbang_write_bit(LOW);
   bitbang_write_bit(LOW);
 
-  bitbang_write_value(0x00);
+  bitbang_write_value(0x00, false);
 
-  uint8_t value = bitbang_read_value();
-  user_serial_transmit_character(bitbang_read_value());
+  uint8_t value = bitbang_read_value(false);
+  user_serial_transmit_character(bitbang_read_value(false));
   user_serial_transmit_character(value);
 
   /* Send two NOPs after a read. */
@@ -858,7 +889,7 @@ bool handle_wire_generic_command(const wire_generic_command command) {
 
   case IO_COMMAND_BITBANG_READ_BYTE: {
     uint16_t value = (io_state.wires == BINARY_IO_2_WIRES)
-                         ? bitbang_read_value()
+                         ? bitbang_read_value(false)
                          : bitbang_read_with_write(0xFF);
     if (mode_configuration.little_endian == YES) {
       value = bp_reverse_integer(value, mode_configuration.numbits);
@@ -868,7 +899,7 @@ bool handle_wire_generic_command(const wire_generic_command command) {
   }
 
   case IO_COMMAND_BITBANG_READ_BIT:
-    user_serial_transmit_character(bitbang_read_bit());
+    user_serial_transmit_character(bitbang_read_bit(false));
     break;
 
   case IO_COMMAND_PEEK_INPUT_BIT:
@@ -919,14 +950,14 @@ void handle_bulk_byte_transfer(const uint8_t command) {
     }
 
     if (io_state.wires == BINARY_IO_2_WIRES) {
-      bitbang_write_value(value & 0xFF);
+      bitbang_write_value(value & 0xFF, false);
       REPORT_IO_SUCCESS();
     } else {
       value = bitbang_read_with_write(value & 0xFF);
       if (mode_configuration.little_endian == YES) {
         value = bp_reverse_integer(value, mode_configuration.numbits);
       }
-      bitbang_write_value(value & 0xFF);
+      bitbang_write_value(value & 0xFF, false);
     }
   }
 }
@@ -1061,8 +1092,8 @@ void handle_pic_command_write_and_read_bits(void) {
     for (size_t counter = 0; counter < commands_count; counter++) {
       send_bits(command, 4);
 
-      bitbang_read_value();
-      user_serial_transmit_character(bitbang_read_value());
+      bitbang_read_value(false);
+      user_serial_transmit_character(bitbang_read_value(false));
     }
 
     return;

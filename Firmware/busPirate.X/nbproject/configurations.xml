@@ -1,41 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 core and #229 UART changes)
+  SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+  Modified for the #209 core foundation and #229 UART source-list/optimization
+  changes. Inherited project configuration retains its existing terms; original
+  new changes are Apache-2.0. See ../../../LICENSES/Apache-2.0.txt and
+  ../../../NOTICE. Existing CC0 grants remain.
+-->
 <configurationDescriptor version="65">
   <logicalFolder name="root" displayName="root" projectFiles="true">
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
       <itemPath>../1wire.h</itemPath>
-      <itemPath>../base.h</itemPath>
+      <itemPath>../core_system/base.h</itemPath>
       <itemPath>../basic.h</itemPath>
-      <itemPath>../bitbang.h</itemPath>
-      <itemPath>../dp_usb/cdc.h</itemPath>
-      <itemPath>../descriptors.h</itemPath>
+      <itemPath>../core_bitbang/bitbang.h</itemPath>
+      <itemPath>../core_usb/cdc.h</itemPath>
+      <itemPath>../core_usb/descriptors.h</itemPath>
       <itemPath>../dio.h</itemPath>
       <itemPath>../hardwarev3.h</itemPath>
       <itemPath>../pc_at_keyboard.h</itemPath>
       <itemPath>../pic.h</itemPath>
-      <itemPath>../dp_usb/picusb.h</itemPath>
+      <itemPath>../core_usb/picusb.h</itemPath>
       <itemPath>../raw2wire.h</itemPath>
       <itemPath>../raw3wire.h</itemPath>
       <itemPath>../selftest.h</itemPath>
       <itemPath>../sump.h</itemPath>
-      <itemPath>../dp_usb/usb_stack.h</itemPath>
-      <itemPath>../onboard_eeprom.h</itemPath>
+      <itemPath>../core_usb/usb_stack.h</itemPath>
+      <itemPath>../core_usb/usb_stack_globals.h</itemPath>
+      <itemPath>../core_usb/prj_usb_config.h</itemPath>
+      <itemPath>../core_eeprom/onboard_eeprom.h</itemPath>
       <itemPath>../i2c.h</itemPath>
       <itemPath>../configuration.h</itemPath>
       <itemPath>../hd44780.h</itemPath>
       <itemPath>../spi.h</itemPath>
-      <itemPath>../uart.h</itemPath>
+      <itemPath>../protocol_uart/uart.h</itemPath>
       <itemPath>../jtag.h</itemPath>
       <itemPath>../smps.h</itemPath>
       <itemPath>../openocd.h</itemPath>
-      <itemPath>../messages_v3.h</itemPath>
-      <itemPath>../messages_v4.h</itemPath>
-      <itemPath>../messages.h</itemPath>
+      <itemPath>../core_messages/messages_v3.h</itemPath>
+      <itemPath>../core_messages/messages_v4.h</itemPath>
+      <itemPath>../core_messages/messages.h</itemPath>
       <itemPath>../binary_io.h</itemPath>
-      <itemPath>../proc_menu.h</itemPath>
-      <itemPath>../core.h</itemPath>
-      <itemPath>../uart2.h</itemPath>
+      <itemPath>../core_system/proc_menu.h</itemPath>
+      <itemPath>../core_system/core.h</itemPath>
+      <itemPath>../core_system/programming.h</itemPath>
+      <itemPath>../core_system/uart_baud.h</itemPath>
+      <itemPath>../protocol_uart/uart2.h</itemPath>
+      <itemPath>../protocol_uart/uart_programming.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_config.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_internal.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.h</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap.h</itemPath>
       <itemPath>../aux_pin.h</itemPath>
       <itemPath>../raw_common.h</itemPath>
       <itemPath>../types.h</itemPath>
@@ -65,16 +87,16 @@
                    displayName="Source Files"
                    projectFiles="true">
       <itemPath>../1wire.c</itemPath>
-      <itemPath>../base.c</itemPath>
+      <itemPath>../core_system/base.c</itemPath>
       <itemPath>../basic.c</itemPath>
-      <itemPath>../bitbang.c</itemPath>
-      <itemPath>../dp_usb/cdc.c</itemPath>
+      <itemPath>../core_bitbang/bitbang.c</itemPath>
+      <itemPath>../core_usb/cdc.c</itemPath>
       <itemPath>../dio.c</itemPath>
       <itemPath>../jtag.c</itemPath>
       <itemPath>../jtag/lenval.c</itemPath>
       <itemPath>../jtag/micro.c</itemPath>
       <itemPath>../jtag/ports.c</itemPath>
-      <itemPath>../main.c</itemPath>
+      <itemPath>../core_system/main.c</itemPath>
       <itemPath>../pc_at_keyboard.c</itemPath>
       <itemPath>../pic.c</itemPath>
       <itemPath>../raw2wire.c</itemPath>
@@ -82,21 +104,32 @@
       <itemPath>../selftest.c</itemPath>
       <itemPath>../smps.c</itemPath>
       <itemPath>../sump.c</itemPath>
-      <itemPath>../dp_usb/usb_stack.c</itemPath>
-      <itemPath>../onboard_eeprom.c</itemPath>
+      <itemPath>../core_usb/usb_stack.c</itemPath>
+      <itemPath>../core_eeprom/onboard_eeprom.c</itemPath>
       <itemPath>../i2c.c</itemPath>
       <itemPath>../hd44780.c</itemPath>
       <itemPath>../spi.c</itemPath>
-      <itemPath>../uart.c</itemPath>
+      <itemPath>../protocol_uart/uart.c</itemPath>
       <itemPath>../openocd.c</itemPath>
       <itemPath>../openocd_asm.s</itemPath>
-      <itemPath>../messages_v3.s</itemPath>
-      <itemPath>../messages_v4.s</itemPath>
-      <itemPath>../messages.c</itemPath>
+      <itemPath>../core_messages/messages_v3.s</itemPath>
+      <itemPath>../core_messages/messages_v4.s</itemPath>
+      <itemPath>../core_messages/messages.c</itemPath>
       <itemPath>../binary_io.c</itemPath>
-      <itemPath>../proc_menu.c</itemPath>
-      <itemPath>../core.c</itemPath>
-      <itemPath>../uart2.c</itemPath>
+      <itemPath>../core_system/proc_menu.c</itemPath>
+      <itemPath>../core_system/core.c</itemPath>
+      <itemPath>../core_system/programming.c</itemPath>
+      <itemPath>../core_system/uart_baud.c</itemPath>
+      <itemPath>../protocol_uart/uart2.c</itemPath>
+      <itemPath>../protocol_uart/uart_programming.c</itemPath>
+      <itemPath>../protocol_uart/uart_personality.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/usb_cmsis_dap.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_core.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_queue.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap_swo_hw.c</itemPath>
+      <itemPath>../programmer_cmsis_dap/dap/dap_build.c</itemPath>
       <itemPath>../aux_pin.c</itemPath>
     </logicalFolder>
   </logicalFolder>
@@ -146,7 +179,7 @@
         <makeCustomizationEnableLongLines>false</makeCustomizationEnableLongLines>
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
-      <item path="../dp_usb/cdc.c" ex="true" overriding="false">
+      <item path="../core_usb/cdc.c" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -160,7 +193,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../dp_usb/cdc.h" ex="true" overriding="false">
+      <item path="../core_usb/cdc.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -174,7 +207,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../dp_usb/picusb.h" ex="true" overriding="false">
+      <item path="../core_usb/picusb.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -188,7 +221,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../dp_usb/usb_stack.c" ex="true" overriding="false">
+      <item path="../core_usb/usb_stack.c" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -202,7 +235,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../dp_usb/usb_stack.h" ex="true" overriding="false">
+      <item path="../core_usb/usb_stack.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -230,7 +263,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../messages_v4.h" ex="true" overriding="false">
+      <item path="../core_messages/messages_v4.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -244,7 +277,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../messages_v4.s" ex="true" overriding="false">
+      <item path="../core_messages/messages_v4.s" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -258,7 +291,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../onboard_eeprom.c" ex="true" overriding="false">
+      <item path="../core_eeprom/onboard_eeprom.c" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -272,7 +305,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../onboard_eeprom.h" ex="true" overriding="false">
+      <item path="../core_eeprom/onboard_eeprom.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -300,6 +333,16 @@
         <C30Global>
         </C30Global>
       </item>
+      <item path="../protocol_uart/uart2.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
+      <item path="../protocol_uart/uart_programming.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
       <C30>
         <property key="code-model" value="small-code"/>
         <property key="const-model" value="const-in-code"/>
@@ -315,7 +358,7 @@
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value=""/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>
@@ -485,7 +528,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../messages_v3.h" ex="true" overriding="false">
+      <item path="../core_messages/messages_v3.h" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -499,7 +542,7 @@
         <C30Global>
         </C30Global>
       </item>
-      <item path="../messages_v3.s" ex="true" overriding="false">
+      <item path="../core_messages/messages_v3.s" ex="true" overriding="false">
         <C30>
         </C30>
         <C30-AR>
@@ -541,6 +584,16 @@
         <C30Global>
         </C30Global>
       </item>
+      <item path="../protocol_uart/uart2.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
+      <item path="../protocol_uart/uart_programming.c" ex="false" overriding="true">
+        <C30>
+          <property key="optimization-level" value="2"/>
+        </C30>
+      </item>
       <C30>
         <property key="code-model" value="large-code"/>
         <property key="const-model" value="const-in-code"/>
@@ -556,7 +609,7 @@
         <property key="enable-short-double" value="false"/>
         <property key="enable-symbols" value="true"/>
         <property key="enable-unroll-loops" value="false"/>
-        <property key="extra-include-directories" value=""/>
+        <property key="extra-include-directories" value="..;../core_system;../core_bitbang;../core_messages;../core_eeprom;../protocol_uart;../programmer_cmsis_dap"/>
         <property key="isolate-each-function" value="false"/>
         <property key="keep-inline" value="true"/>
         <property key="oXC16gcc-align-arr" value="false"/>

@@ -1,0 +1,5 @@
+*.o
+*.elf
+*.bin
+*.map
+build.log

@@ -52,6 +52,7 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 | [capabilities/lcd](../capabilities/lcd/README.md) | unverified | no adapter available for an electrical check; board revisions and connector/supply are described from the legacy design material; `hardware/lcd-adapter/` tracks only the v3a photo and SketchUp model; on-glass glyphs and timing code-derived |
 | [programmers/avrisp](../programmers/avrisp/README.md) | source + partial history | ISP/PDI had a hardware basis; TPI and the remainder are source-only; see [avrisp-design-notes.md](avrisp-design-notes.md) |
 | [programmers/pic](../programmers/pic/README.md) | source-only | ICSP bit engine pinned by the native ICSP fixture; the state reset and display-width checks are source/native; v3 unverified |
+| [programmers/cmsis_dap](../programmers/cmsis_dap/README.md) | source + partial history | SWD, RP2040 multi-drop, STM32F103RBT6 flash/boot, NRZ SWO and source-level GDB on the SWD family probe images; the merged image at `d82945f6` is build/native-verified; v3 is not available |
 
 ## Developer pages
 
@@ -66,6 +67,14 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 | [shared-machinery.md](shared-machinery.md) | the shipped core helpers named in its table |
 | [code-map.md](code-map.md) | file + symbol locations; no line numbers |
 | [avrisp-design-notes.md](avrisp-design-notes.md) | the AVRISP sources and the user set; AVR053 and the custom-build omission are recorded there |
+| [swd-architecture.md](swd-architecture.md) | the shipped `programmer_cmsis_dap/` sources, the imported Free-DAP boundary and the build wiring |
+| [swd-testing.md](swd-testing.md) | the native `test_cmsis_dap.py`, the host batteries, the UART/AVRISP regression set and the target/scope helpers |
+| [swd-verification.md](swd-verification.md) | the independent audit, the bench evidence and the verified/unverified limits |
+| [swd-rp2040-e2e.md](swd-rp2040-e2e.md) | the RP2040 multi-drop procedure and recorded result |
+| [swd-stm32f103-e2e.md](swd-stm32f103-e2e.md) | the STM32F103RBT6 flash/boot/GDB procedure and result |
+| [swd-swo-e2e.md](swd-swo-e2e.md) | the NRZ SWO/ITM procedure and result |
+| [swd-locked-dp-scan.md](swd-locked-dp-scan.md) | the no-reset locked-chip DPIDR scan |
+| [swd-cmsis-dap-investigation.md](swd-cmsis-dap-investigation.md) | the SWD design decisions and rejected alternatives |
 
 ## Host frontend basis
 
@@ -84,24 +93,51 @@ The release-record host run (host suite) and its environment are recorded in
 the build record at [release.md §Current combined image](release.md#current-combined-image)
 and the audit fix record; they are not duplicated per page.
 
+## CMSIS-DAP / SWD evidence
+
+The v4 CMSIS-DAP v2 personality has its own audit record in
+[swd-verification.md](swd-verification.md).  Summary of status:
+
+| Area | Status | Detail |
+|---|---|---|
+| Independent audit | PASS (two sessions) | STM32F103RBT6 matrix and RP2040 multi-drop matrix on the SWD family probe images |
+| Native simulation | PASS | `test_cmsis_dap.py`; see [swd-testing.md](swd-testing.md) |
+| SWD / flash / GDB | PASS | [swd-stm32f103-e2e.md](swd-stm32f103-e2e.md) |
+| Multi-drop | PASS | [swd-rp2040-e2e.md](swd-rp2040-e2e.md) |
+| NRZ SWO | PASS | [swd-swo-e2e.md](swd-swo-e2e.md) |
+| Windows / WSL2 | PASS | [swd-verification.md](swd-verification.md) |
+| Locked-DP scan | diagnostic only | [swd-locked-dp-scan.md](swd-locked-dp-scan.md) |
+| Manchester SWO / WinUSB streaming | not implemented | [swd-verification.md](swd-verification.md) |
+| Merged image `d82945f6` full bench re-run | not recorded | build/native verified; audit ran on the family images |
+| v3 | not available | compile-time refusal |
+
+The module design and the Free-DAP boundary are in
+[swd-architecture.md](swd-architecture.md).  The user set is
+[programmers/cmsis_dap](../programmers/cmsis_dap/README.md).
+
 ## Release-check record
 
-At build head `2c632c52` (the documentation record began at `bf5b0cb8`):
+At build head `d82945f6` (the documentation record base is `af014198`):
 
 | Check | Result |
 |---|---|
-| V3/V4 firmware build | clean; sizes and hashes in [release.md](release.md#current-combined-image) |
-| v3/v4 bootloader build | clean; sizes and hashes in [release.md](release.md#current-combined-image) |
-| `Firmware/tests` | 49 suite scripts passed; `test_platform.py` is the shared helper, not a suite |
-| `Bootloaders/tests` | 8 tests passed |
-| `scripts/bp/tests` | 460 passed |
-| Reproducibility | clean V3/V4 rebuilds at `2c632c52` with `VERSION=2c632c52` matched the recorded SHA-256 |
-| Markdown link/anchor check | 206 pages, 0 broken targets/anchors |
+| V3/V4 firmware build | build record at `d82945f6`; sizes and hashes in [release.md](release.md#current-combined-image) |
+| `Firmware/tests` inventory | 50 suite scripts plus the `test_platform.py` helper; the SWD slice is in [swd-testing.md](swd-testing.md) |
+| Full 50-suite re-run at `d82945f6` | not run in this docs step; the audit ran the SWD, UART and AVRISP sets on the family image |
+| Reproducibility | documented condition for the recorded hashes is `VERSION=d82945f6`; not re-run in this docs step |
+| SWD dev pages | the 8 `swd-*.md` pages plus the 7 updated dev pages: 0 missing link targets, 0 bad anchors, 0 tab characters (read-only check) |
 | Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
+
+The bootloader and host-frontend checks were run on an earlier combined record
+(`2c632c52`): both bootloaders pass their image tests, and the host frontend
+suite passes.  Those artifacts did not change at `d82945f6` (the bootloaders
+were not rebuilt; the SWD family did not touch `scripts/bp/`), so the results
+carry to the same images.
 
 These are host/native and image-structure checks.  They are not a hardware,
 USB, electrical or target-qualification result.  The two AVRISP XC16 gates
-passed with the XC16 2.10 compiler.
+passed with the XC16 2.10 compiler.  The SWD bench evidence is separate and is
+recorded in [swd-verification.md](swd-verification.md).
 
 ## Documentation provenance
 

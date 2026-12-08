@@ -13,20 +13,29 @@ independent versions relate.  Building the firmware is
 **Status:** image-ready at the recorded build head. The combined V3/V4
 application is **v9.0** with the **5.0** bootloaders, built with the #203
 command-line `Firmware/Makefile` at the head shown below. This is a local
-build result; no hardware, USB or bench qualification is claimed.
+build result; no hardware, USB or bench qualification is claimed.  The default
+v4 image includes the native CMSIS-DAP v2 SWD/SWO personality; the v3 image
+does not.
 
 | Item | V3 | V4 |
 |---|---|---|
-| Build head (`-DVERSION`) | `2c632c52` | `2c632c52` |
+| Build head (`-DVERSION`) | `d82945f6` | `d82945f6` |
 | Intel HEX | `Firmware/bpv3.hex` | `Firmware/bpv4.hex` |
-| HEX size | 266,008 bytes | 433,103 bytes |
-| HEX SHA-256 | `52749b76dbb9a1d052e44e9b4d9e782d6fce1b7a33c0eb72aabc32d298587006` | `411379dc51e5909cdcd017089f975540a02925292a05d062ee1322f392f86d86` |
-| Program memory | 63,369 bytes (`0xF789`, 99%) | 110,367 bytes (`0x1AF1F`, 44%) |
-| Data memory | 4,512 bytes (`0x11A0`, 55%) | 14,412 bytes (`0x384C`, 87%) |
-| Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,964 bytes (`0x7AC`) |
-| State | near the program-flash limit | fits; data at 87% |
+| HEX size | 266,078 bytes | 497,665 bytes |
+| HEX SHA-256 | `fad70ebfdcad7c26733fd504c118dce9536c179d8b8dcaebcaf0a16221be8a06` | `91e22e12ac7e180fe5207e333beac6222adbf0c00c545d06591f993cd4853f5a` |
+| Program memory | 63,384 bytes (`0xF798`, 99%) | 127,587 bytes (`0x1F263`, 51%) |
+| Data memory | 4,512 bytes (`0x11A0`, 55%) | 15,312 bytes (`0x3BD0`, 93%) |
+| Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,066 bytes (`0x42A`) |
+| State | near the program-flash limit | fits; data at 93% |
 
-The bootloaders were built at the same head:
+These are the values from a clean `Firmware/Makefile` build with
+`VERSION=d82945f6`; the `i` banner of each image carries `d82945f6`.  The earlier
+no-version build (empty `VERSION`) produced different sizes and hashes and is
+not the recorded image.  This table is the single full size/hash source for the
+developer set; the other pages link here.
+
+The bootloaders remain **5.0** on both boards and were **not rebuilt** at
+`d82945f6`; the loader images are unchanged from the 5.0 build:
 
 | Item | v3 loader | v4 loader |
 |---|---|---|
@@ -42,8 +51,13 @@ under §Build provenance below.
 The composition and merge order are recorded in
 [COMBINED.md](../../COMBINED.md): core, then the family branches, then
 #233 -> #245 -> #203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire
-bit-3 follow-up and the #245 legacy UART removal.  The round-1 documentation
-audit fixes follow as docs-only commits.
+bit-3 follow-up and the #245 legacy UART removal.  The current head `d82945f6`
+is the merge of the **CMSIS-DAP SWD/SWO family** onto that combined image; its
+firmware tree adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
+`protocol_binary/binary_io.c`, the UART2 SWO receive takeover in
+`protocol_uart/uart2.c`, and a small CDC dispatch touch, plus the Makefile and
+project wiring.  The round-1 documentation audit fixes follow as docs-only
+commits.
 
 The stack figures are the linker's maximum dynamic-memory capacity, not a
 measured worst-case stack depth; no high-water or runtime-load measurement is
@@ -52,22 +66,27 @@ needs a deliberate feature or optimization decision.
 
 ## Build provenance
 
-- **Code/build head:** `2c632c52`.  The firmware and bootloader sources
-  at this head are the ones compiled into the images above.
-- **Documentation head:** the docs-only branch tip after the build.  The
-  round-1 audit record was committed at `bf5b0cb8`; later documentation-only
-  commits change no firmware source.  A rebuild at the documentation head
-  changes only the eight-character `-DVERSION` string embedded by the
-  Makefile, because the docs tree is not compiled.
-- **Reproducibility:** clean `Firmware/Makefile` builds at `2c632c52` with
-  `VERSION=2c632c52` reproduce the recorded SHA-256 values.  The HEX embeds
-  that short version string, so a build at a different head produces a
-  different hash by design; compare hashes only at the same source head and
-  `VERSION`.
+- **Code/build head:** `d82945f6`.  The firmware sources at this head are the
+  ones compiled into the images above.  This head supersedes the earlier
+  `2c632c52` record; the bootloaders are still the 5.0 images and were not
+  rebuilt.
+- **Documentation head:** the docs-only branch tip after the build.  The base
+  for this record is `af014198`; later documentation-only commits change no
+  firmware source.  A rebuild at the documentation head changes only the
+  short `-DVERSION` string embedded by the Makefile, because the docs tree is
+  not compiled.
+- **Reproducibility:** clean `Firmware/Makefile` builds at `d82945f6` with
+  `VERSION=d82945f6` reproduce the recorded sizes and SHA-256 values above.
+  The banner and HEX embed that short version string (`d82945f6`), so a build
+  at a different head produces a different hash by design; compare hashes only
+  at the same source head and `VERSION`.  A docs-tip build without `VERSION`
+  embeds the docs commit hash and differs only in the banner and hash.
 - **Image status:** image-ready means the four HEX files were produced by the
   documented command-line build at the recorded head and passed the native,
   bootloader and host checks.  It does **not** mean hardware-qualified,
-  USB-qualified or target-qualified.
+  USB-qualified or target-qualified.  The SWD personality has separate bench
+  evidence on its family probe images; see
+  [swd-verification.md](swd-verification.md).
 
 ## Documentation provenance
 
@@ -85,9 +104,15 @@ The combined tree is **not uniformly Apache-2.0**. Original contributions are
 Apache-2.0 only where a scoped notice identifies them; inherited Dangerous
 Prototypes material remains CC0 where dedicated, the V4 USB/CDC stack remains
 CC BY 3.0, the V3 ds30 bootloader remains GPL-3.0-or-later, and LUFA-derived
-AVRISP-MKII material remains under its MIT-style terms. The complete policy and
-component list are in [COMBINED.md](../../COMBINED.md) and the root
-[NOTICE](../../NOTICE). Original documentation text is covered by the scoped
+AVRISP-MKII material remains under its MIT-style terms.  The CMSIS-DAP v2
+SWD/SWO personality adds two more scoped layers: the Bus Pirate SWD port, USB
+and build integration are **Apache-2.0**, and the imported Free-DAP core is
+**BSD-3-Clause** (Copyright Alex Taradov).  The scoped notices are
+`Firmware/programmer_cmsis_dap/LICENSE`, `NOTICE`, `README.licensing.md` and
+`Firmware/programmer_cmsis_dap/dap/LICENSE`; the design boundary is
+[swd-architecture.md](swd-architecture.md) §Licensing boundary.  The complete
+policy and component list are in [COMBINED.md](../../COMBINED.md) and the root
+[NOTICE](../../NOTICE).  Original documentation text is covered by the scoped
 grant in [docs/NOTICE](../NOTICE); inherited documentation material keeps its
 own terms, and no personal email address is added.
 
@@ -221,7 +246,8 @@ application windows.  See [bootloaders.md](bootloaders.md) §Build and test.
 The artifact names and paths are taken from the Makefile, the bootloader
 Makefiles and the package metadata.  The MPLAB-X output directory is IDE
 generated and is marked unverified.  The per-set documentation basis is in
-[verification.md](verification.md).
+[verification.md](verification.md); the CMSIS-DAP/SWD audit and bench evidence
+is in [swd-verification.md](swd-verification.md).
 
 ## Limits & out of scope
 

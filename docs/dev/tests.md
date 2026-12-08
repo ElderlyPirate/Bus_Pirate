@@ -15,7 +15,7 @@ mocks; none emulates PIC24 timing, USB enumeration or electrical behaviour.
 
 ## Running the suites
 
-There are **50 `test_*.py` files**: 49 standalone suite scripts plus the
+There are **51 `test_*.py` files**: 50 standalone suite scripts plus the
 imported `test_platform.py` path helper.  Each suite is a standalone script run
 from the repository root; there is **no aggregate runner**, so a pass in one
 says nothing about the others.
@@ -23,6 +23,7 @@ says nothing about the others.
 ```
 python Firmware/tests/test_core_system.py
 python Firmware/tests/test_spi.py --case manual
+python Firmware/tests/test_cmsis_dap.py
 python Firmware/tests/test_avrisp_board_gate.py "C:/Program Files (x86)/Microchip/MPLABXC16/v2.10/bin/xc16-gcc.exe"
 ```
 
@@ -42,9 +43,11 @@ python Firmware/tests/test_avrisp_board_gate.py "C:/Program Files (x86)/Microchi
   and are never linked into the shipping image.
 
 Support files next to the suites are `avrisp_mock.h`, `avrisp_test.c` (the
-AVRISP mock harness), `eeprom_diagnostic_selftest.c`, `BASIC-REVIEW.md` and
-`test_platform.py` (portable temporary-directory and XC16 discovery helpers
-imported by the other harnesses).
+AVRISP mock harness), `cmsis_dap_mock_config.h`, `cmsis_dap_test_base.h`,
+`cmsis_dap_sim.c/.h`, `cmsis_dap_swo_sim.c/.h`, `cmsis_dap_test.c` (the
+CMSIS-DAP host simulation), `eeprom_diagnostic_selftest.c`,
+`BASIC-REVIEW.md` and `test_platform.py` (portable temporary-directory and
+XC16 discovery helpers imported by the other harnesses).
 
 ## Shared machinery and core
 
@@ -99,6 +102,22 @@ imported by the other harnesses).
 | `test_uart_tx_stream.py` | actual V4 TX queue/ISR under an independently timed four-word FIFO, including the starvation boundary | direct; `gcc` |
 | `test_basic.py` | production BASIC tokenizer/interpreter with deterministic hardware stubs | direct; `gcc` |
 
+## CMSIS-DAP / SWD (v4 personality)
+
+| Suite | Covers | Runner / needs |
+|---|---|---|
+| `test_cmsis_dap.py` | production `dap.c`, `dap_core.c`, `dap_queue.c`, `dap_swo.c` against a mock `dap_config.h` and simulated SWD target/SWO receiver: DAP_Info, Connect, TransferConfigure, Delay, SWJ_Pins, clock bounds, DP IDCODE, AP memory and posted reads, TransferBlock, WriteABORT, ResetTarget, SWJ/SWD sequences incl. zero-count 256 clocks and TARGETSEL, TransferAbort, both atomic forms, malformed/oversized replies, buffer-error isolation, the full SWO command surface, 512-byte ring, cursor wrap | direct; `gcc` |
+
+The harness is not a PIC24 or electrical simulation.  Full detail, the test
+group list and the host benches are in [swd-testing.md](swd-testing.md).
+
+The SWD-related files that are **not** hardware-free suites are inventoried
+there too: `cmsis_dap_battery.py`, `cmsis_dap_swo_test.py`,
+`cmsis_dap_usb_lifecycle.py`, `stm32f103_minimal_image.py`,
+`cmsis_dap_uf2.py`, the `stm32f103_swo/` and `stm32f103_gdb/` images, and the
+`cmsis_dap_scope_*.py` helpers.  They need a probe, a target or a scope and are
+therefore not part of this native table.
+
 ## Programmers and feature gates
 
 | Suite | Covers | Runner / needs |
@@ -119,6 +138,9 @@ imported by the other harnesses).
   a physical bus.
 - The v3 hardware path.  v3 suites compile and execute host code; no v3 board
   is used.
+- The SWD personality's electrical and target behaviour; `test_cmsis_dap.py`
+  simulates the SWD stream, and the real SWD/SWO/UART/target checks need a
+  probe and a target (see [swd-testing.md](swd-testing.md)).
 
 A new suite belongs in `Firmware/tests/`, must be added to this table with its
 coverage and runner, and must not require a board.  A suite that changes a
@@ -134,3 +156,4 @@ The per-set documentation basis is in [verification.md](verification.md).
 - [building.md](building.md) — build and message generation.
 - [bootloaders.md](bootloaders.md) — bootloader test tree.
 - [tooling.md](tooling.md) — host frontend tests.
+- [swd-testing.md](swd-testing.md) — CMSIS-DAP/SWD tests and bench helpers.

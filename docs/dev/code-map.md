@@ -83,6 +83,31 @@ a A @ W w d D & % s S O < ( " [ { ] } r
 | AVRISP-MKII | `programmer_avrisp/` — `avrisp_v2_process_command()` (`avrisp_v2.c`), `avrisp_usb_run()` / `avrisp_usb_configure_endpoints()` (`avrisp_mkii.c`), `avrisp_isp_transfer_byte()` (`avrisp_isp.c`), `avrisp_xprog_send_byte()`, `avrisp_xmega_enable_pdi()`, `avrisp_tiny_enable_tpi()` |
 | Build version | `Makefile` — `VERSION` (git short hash baked into the banner) |
 
+## CMSIS-DAP / SWD (v4 personality)
+
+The personality is entered from `protocol_binary/binary_io.c` (`0x0A`,
+`BITBANG_COMMAND_CMSIS_DAP_USB`).  The **imported Free-DAP core** is
+`programmer_cmsis_dap/dap/dap.c` + `dap.h` (BSD-3-Clause, unmodified); it is
+compiled through `programmer_cmsis_dap/dap/dap_build.c`, not listed directly in
+the Makefile.  Every Bus Pirate addition is in the wrapper files below.
+
+| Area | Where |
+|---|---|
+| Entry and request loop | `programmer_cmsis_dap/cmsis_dap.c` — `cmsis_dap_enter()`, `cmsis_dap_wait_configured()`, `cmsis_dap_timed_out()`; `0x0A` dispatch in `protocol_binary/binary_io.c` |
+| Public wrapper | `programmer_cmsis_dap/dap_core.c` — `dap_core_init()`, `dap_core_process()`, `dap_core_should_exit()`, `dap_core_shutdown()`, `dap_internal_process_one()`, `dap_core_delay()`, `dap_core_swj_pins()`, `dap_core_scale_clock()`, `dap_core_swj_sequence_256()` |
+| Atomic commands | `programmer_cmsis_dap/dap_queue.c` — `dap_queue_handle_block()`, `dap_expected_request_length()`, `dap_queue_run_block()` |
+| SWO command/ring | `programmer_cmsis_dap/dap_swo.c` — `dap_swo_process()`, `dap_swo_init()`, `dap_swo_shutdown()`, `dap_swo_rx_byte()`, `dap_swo_rx_error()`, `dap_swo_rx_overrun()` |
+| SWO hardware | `programmer_cmsis_dap/dap_swo_hw.c` — `dap_swo_hw_baudrate()`, `dap_swo_hw_start()`, `dap_swo_hw_stop()`, `dap_swo_rx_isr()`; UART2 takeover in `protocol_uart/uart2.c` — `uart2_swo_start()`, `uart2_swo_stop()` |
+| Pin map and PHY | `programmer_cmsis_dap/dap_config.h` — `DAP_CONFIG_*`, `bp_cmsis_dap_pins_release()`, `bp_cmsis_dap_reset_target()` |
+| USB bulk transport | `programmer_cmsis_dap/usb_cmsis_dap.c` — `usb_cmsis_dap_switch_to_dap()`, `usb_cmsis_dap_restore_cdc()`, `usb_cmsis_dap_configure_endpoints()`, `usb_cmsis_dap_read_request()`, `usb_cmsis_dap_send_response()`, `usb_cmsis_dap_flush_response()` |
+| Imported core | `programmer_cmsis_dap/dap/dap.c` — `dap_init()`, `dap_process_request()`, `dap_filter_request()`, `dap_is_buf_error()`; build shim `dap/dap_build.c` |
+| Native test | `tests/test_cmsis_dap.py` — mock config and simulated target; see [swd-testing.md](swd-testing.md) |
+
+The boundary rule: the core is not edited; extensions and workarounds live in
+`dap_core.c`, `dap_queue.c`, `dap_swo.c` or the USB module.  The design is in
+[swd-architecture.md](swd-architecture.md); the module licence split is in
+[swd-architecture.md](swd-architecture.md) §Licensing boundary.
+
 ## Host frontend and development
 
 | Area | Where |
@@ -108,6 +133,9 @@ a A @ W w d D & % s S O < ( " [ { ] } r
 | [../core/messages.md](../core/messages.md) | catalogs, program-memory reader, help, `agree()` |
 | [../core/eeprom.md](../core/eeprom.md) | onboard EEPROM driver |
 | [../core/README.md](../core/README.md) | layering and boundary rules for every group above |
+| [swd-architecture.md](swd-architecture.md) | CMSIS-DAP v2 SWD/SWO personality, Free-DAP absorption and build wiring |
+| [swd-testing.md](swd-testing.md) | SWD native simulation, host batteries and bench helpers |
+| [swd-verification.md](swd-verification.md) | SWD audit, bench evidence and limits |
 
 Related: `docs/SPEC.md` (capability matrix),
 [shared-machinery.md](shared-machinery.md) (shared helper contract),

@@ -2,12 +2,15 @@
 
 **Status:** maintainer-facing.  Derived from the tracked `Firmware/Makefile`,
 `Firmware/configuration.h`, the MPLAB-X project files, the message tooling and
-the native suites.  The combined default v3/v4 link results are recorded below.
+the native suites.  The combined default v3/v4 link results are recorded below
+at build head `d82945f6`; the default v4 image includes the CMSIS-DAP v2
+SWD/SWO personality.
 
 This page covers how to compile the Bus Pirate v3 / v4 community firmware,
 which feature set goes into the image, and which artifacts are produced.
 Flashing the result is [flashing.md](flashing.md); the test inventory is
-[tests.md](tests.md).
+[tests.md](tests.md); the SWD personality's build wiring is
+[swd-architecture.md](swd-architecture.md).
 
 ## Scope
 
@@ -73,18 +76,31 @@ defined as the same recipe.
 A default combined v4 build from this tree links as:
 
 ```
-$ make -C Firmware BP_VERSION=V4
+$ make -C Firmware BP_VERSION=V4 VERSION=d82945f6
 ...
-                 Total "program" memory used (bytes):        0x1AF1F  (110367) 44%
-                 Total "data" memory used (bytes):         0x384C  (14412) 87%
+                 Total "program" memory used (bytes):        0x1F263  (127587) 51%
+                 Total "data" memory used (bytes):         0x3BD0  (15312) 93%
 ```
 
-The default v3 image is much closer to the part limit: `0xF789` (63,369)
+The default v3 image is much closer to the part limit: `0xF798` (63,384)
 program bytes (**99%**) and `0x11A0` (4,512) data bytes (55%). The linker also
 reports a maximum dynamic memory (stack) capacity of `0xE5A` (3,674) on v3 and
-`0x7AC` (1,964) on v4; those are capacity figures, not measured worst-case
+`0x42A` (1,066) on v4; those are capacity figures, not measured worst-case
 stack depths. V3 is near its program-flash limit. The composition and exact
-merge order behind these figures are in [COMBINED.md](../../COMBINED.md).
+merge order behind these figures are in [COMBINED.md](../../COMBINED.md), and
+the CMSIS-DAP personality's build wiring is in
+[swd-architecture.md](swd-architecture.md).
+
+These figures are at build head **`d82945f6`**; the HEX sizes and SHA-256
+values for both boards are in
+[release.md §Current combined image](release.md#current-combined-image).
+
+The Makefile embeds `git rev-parse --short HEAD` as `VERSION`.  A build from
+the documentation tip without `VERSION=d82945f6` embeds the docs commit hash
+and differs only in the banner and the resulting HEX hash.  Use
+`VERSION=d82945f6` for a reproducible image at the recorded head; that build's
+banner carries `d82945f6`.  The bootloaders remain **5.0** and were not rebuilt
+at this head.
 
 ### Selecting the toolchain and options
 
@@ -125,17 +141,18 @@ defines the PIC macro, `configuration.h` turns that into `BUSPIRATEV3` or
 | `BUSPIRATEV3` default | v3 build, `BP_CUSTOM_FEATURE_SET` not defined | the shipped v3 set: no AVRISP, no keyboard, smaller buffers |
 | `BP_CUSTOM_FEATURE_SET` | that macro is defined | one all-features list, written for v4 |
 
-The custom block is not a menu — it is a single fixed list that enables every
-`BP_ENABLE_*` module **except AVRISP-MKII**, including HD44780 and SMPS.  It is
-only usable on v4: the SMPS module raises a compile-time error on v3, so a v3
-build with the custom block stops at the `#error` in `configuration.h`.
+The custom block is not a menu — it is a single fixed list that enables the
+listed `BP_ENABLE_*` modules, including HD44780 and SMPS, but **not**
+AVRISP-MKII or CMSIS-DAP.  It is only usable on v4: the SMPS module raises a
+compile-time error on v3, so a v3 build with the custom block stops at the
+`#error` in `configuration.h`.
 
-The omission of AVRISP is deliberate in the current tree: the custom list has
-no `BP_ENABLE_AVRISP_MKII_SUPPORT`.  To include the programmer in a custom v4
-build, add that switch to the `BP_CUSTOM_FEATURE_SET` block.  The custom
-all-features build is a local experiment, not part of the image-ready default
-combined image.  See [avrisp-design-notes.md](avrisp-design-notes.md) §Build
-selection.
+The omission of AVRISP and CMSIS-DAP is deliberate in the current tree: the
+custom list has neither switch.  To include the programmer, add
+`BP_ENABLE_AVRISP_MKII_SUPPORT`; to keep the SWD personality, add
+`BP_ENABLE_CMSIS_DAP_SUPPORT`.  The custom all-features build is a local
+experiment, not part of the image-ready default combined image.  See
+[avrisp-design-notes.md](avrisp-design-notes.md) §Build selection.
 
 Per-module switches and their default state:
 
@@ -156,10 +173,12 @@ Per-module switches and their default state:
 | `BP_ENABLE_SUMP_SUPPORT` | on | on |
 | `BP_ENABLE_UART_SUPPORT` | on | on |
 | `BP_ENABLE_AVRISP_MKII_SUPPORT` | not available | on |
+| `BP_ENABLE_CMSIS_DAP_SUPPORT` | not available | on |
 
 Guards that reject a wrong-board combination:
 
 - AVRISP-MKII: `#error` unless the build is v4.
+- CMSIS-DAP: `#error` unless the build is v4.
 - SMPS: `#error` on v3 — two guards exist, one in the module block and one
   after the feature-set blocks; the first one that is reached stops the build.
 - The XSVF sub-mode is enabled with JTAG on v4 only (memory); the OpenOCD
@@ -206,14 +225,19 @@ example, `BP_ENABLE_SMPS_SUPPORT` turns on the SMPS binary group; flash
 1. Selects the device, target name and linker script from `BP_VERSION`:
    v4 → `24FJ256GB106` / `bpv4` / `p24FJ256GB106.gld`; v3 → `24FJ64GA002` /
    `bpv3` / `p24FJ64GA002.gld`.
-2. Compiles the shared source list plus the per-board set (`core_usb/cdc.c` +
-   `core_usb/usb_stack.c` + `core_eeprom/onboard_eeprom.c` +
-   `core_messages/messages_v4.s` for v4; `core_messages/messages_v3.s` +
-   `tool_openocd/openocd_asm.s` for v3).
-3. Archives objects under `build/<target>/` so v3 and v4 objects never mix.
-4. Links with `--gc-sections` (unused sections and strings are dropped) and
+2. Compiles the shared source list plus the per-board set.  The v4 set is
+   `core_usb/cdc.c` + `core_usb/usb_stack.c` + `core_eeprom/onboard_eeprom.c`,
+   the seven `programmer_cmsis_dap/` sources listed in
+   [swd-architecture.md](swd-architecture.md) §Build integration, and
+   `core_messages/messages_v4.s`.  The v3 set is `core_messages/messages_v3.s`
+   + `tool_openocd/openocd_asm.s`; it does not include CMSIS-DAP.
+3. Uses `-mlarge-code` on v4 (the CMSIS-DAP personality pushes the image past
+   the small-code reach) and `-ffunction-sections -fdata-sections` on v3 (so
+   `--gc-sections` can drop unreferenced helpers on the 64 KB part).
+4. Archives objects under `build/<target>/` so v3 and v4 objects never mix.
+5. Links with `--gc-sections` (unused sections and strings are dropped) and
    `--report-mem`, writing the map file.
-5. Converts the ELF to Intel HEX with `xc16-bin2hex -a`.
+6. Converts the ELF to Intel HEX with `xc16-bin2hex -a`.
 
 ## Artifacts
 
@@ -330,6 +354,7 @@ The authoritative table, with coverage and runner per suite, is
 | `xc16-gcc: command not found` (or `.../bin/xc16-gcc` missing) | XC16 not on `PATH` and not at the installer default | install XC16, put it on `PATH`, or pass `XC16_DIR=/path/to/xc16/vX.Y` if installed elsewhere |
 | `process_begin: CreateProcess(NULL, date ...) failed` or `mkdir ... failed` (Windows) | make cannot find the POSIX utilities the recipes call | put `C:\Program Files\Git\usr\bin` first on `PATH`; keep `SHELL` unset (see §Command-line build) |
 | `The AVRISP-MKII personality requires Bus Pirate v4 hardware.` | AVRISP enabled in a v3 build | remove `BP_ENABLE_AVRISP_MKII_SUPPORT` for v3 |
+| `The CMSIS-DAP v2 personality requires Bus Pirate v4 hardware.` | CMSIS-DAP enabled in a v3 build | remove `BP_ENABLE_CMSIS_DAP_SUPPORT`; the personality has no v3 path |
 | `SMPS support is not available on Bus Pirate v3 boards.` | SMPS enabled in a v3 build (the custom block does this) | use a v4 build for SMPS |
 | `SMPS support is not available on Bus Pirate v3` (without `boards.`) | the second SMPS guard was reached | use a v4 build for SMPS |
 | Empty `<VERSION>` in the `i` banner | built from a non-git copy | build from a git checkout, or accept an empty hash |
@@ -341,9 +366,11 @@ the same `BP_VERSION` target directory and inspect the stamp.
 
 ## Verification
 
-The combined default v3/v4 link results are recorded above and are
-reproducible from the Makefile with XC16 2.10.  The per-set documentation
-basis, including the areas that remain `unverified`, is in
+The combined default v3/v4 link results above are at build head `d82945f6`
+and are reproducible from the Makefile with XC16 2.10 and
+`VERSION=d82945f6`.  A build from the documentation tip embeds the docs commit
+hash in the banner and HEX, so the hash differs by design.  The per-set
+documentation basis, including the areas that remain `unverified`, is in
 [verification.md](verification.md).
 
 ## Limits & out of scope

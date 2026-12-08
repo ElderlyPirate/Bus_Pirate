@@ -15,16 +15,14 @@ owner audit; see [release.md §Documentation provenance](release.md#documentatio
 
 ## Current image
 
-The images are built at **`2c632c52`** with the #203 command-line Makefile and
+The images are built at **`d82945f6`** with the #203 command-line Makefile and
 are image-ready (not hardware-qualified).  The authoritative record, including
 the documentation head, is [release.md §Current combined image](release.md#current-combined-image).
 
-| Image | Size | SHA-256 |
-|---|---|---|
-| `Firmware/bpv3.hex` | 266,008 bytes | `52749b76dbb9a1d052e44e9b4d9e782d6fce1b7a33c0eb72aabc32d298587006` |
-| `Firmware/bpv4.hex` | 433,103 bytes | `411379dc51e5909cdcd017089f975540a02925292a05d062ee1322f392f86d86` |
-| `Bootloaders/v3/build/bpv3-bootloader.hex` | 10,391 bytes | `637c6656b512f2276a87f6c988e4678322a42b7cce9f4073e9ebc0c1294a8b30` |
-| `Bootloaders/v4/build/bpv4-bootloader.hex` | 26,042 bytes | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
+The images are built with `VERSION=d82945f6`, so each `i` banner carries
+`d82945f6`.  The bootloaders remain **5.0** and were not rebuilt at
+`d82945f6`.  The default v4 image includes the CMSIS-DAP v2 SWD/SWO personality;
+the v3 image does not.
 
 The documentation head is a later record-only commit; it changes no firmware
 source.  See [release.md §Build provenance](release.md#build-provenance).  The
@@ -243,16 +241,14 @@ From the source:
 - A port that is "in use, or permission denied" almost always means a terminal
   or another loader still holds it.
 
-The loader also prints the parsed size and one line per page/row.  The v4
-default image from [building.md](building.md) parses as:
+The loader also prints the parsed word/byte count and one line per page/row.
+The exact count depends on the image and feature set; the structure is:
 
 ```
 Parsing HEX file [Firmware/bpv4.hex]
-Found 30335 words (91005 bytes)
 Erasing page 0, 0000...OK
 Writing page 0 row 0, 0000...OK
 ...
-Writing page 58 row 471, eb80...OK
 Firmware updated successfully! :)
 Asked the bootloader to restart.
 ```
@@ -311,8 +307,9 @@ pk2cmd -P -M -F <image.hex>
 2. Open the port at **115200 8N1** and press Enter; the prompt appears
    (default `HiZ>`).  On v4 this is the firmware's port again, which may be a
    different number from the bootloader's.
-3. Type `i`: the banner shows the hardware version, firmware version and
-   build hash, the mode list, and the device ID/rev.  On v3 it also prints the
+3. Type `i`: the banner shows the hardware version, firmware version and the
+   build hash (`d82945f6` for this image), the mode list, and the device
+   ID/rev.  On v3 it also prints the
    stored bootloader version (`Bootloader v5.0`); v4 does not print a
    bootloader version in `i`.
 

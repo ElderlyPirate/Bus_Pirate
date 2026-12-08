@@ -20,7 +20,9 @@ This README is a map, not the manual — the details live in the files below.
 
 The final combined **v9.0** image (V3/V4 with 5.0 bootloaders) is recorded as
 image-ready in [release.md](release.md) §Current combined image, with the build
-head `2c632c52`, image sizes and SHA-256 hashes.  The composition, merge order,
+head `d82945f6`, image sizes and SHA-256 hashes.  The default v4 image includes
+the native CMSIS-DAP v2 **SWD/SWO** personality; its developer set starts at
+[swd-architecture.md](swd-architecture.md).  The composition, merge order,
 sizes and per-component licensing are in [COMBINED.md](../../COMBINED.md).  The
 documentation tree was produced by a DeepSeek docs worker without owner
 authorization and is under owner audit; see
@@ -37,6 +39,14 @@ authorization and is under owner audit; see
 | [shared-machinery.md](shared-machinery.md) | descriptor accessors, parser and decimal helpers |
 | [code-map.md](code-map.md) | maintainer code map (files + symbols) |
 | [avrisp-design-notes.md](avrisp-design-notes.md) | AVRISP-MKII design notes, AVR053, custom-build omission |
+| [swd-architecture.md](swd-architecture.md) | CMSIS-DAP v2 SWD/SWO personality: Free-DAP absorption, modules, lifecycle, build and licence boundary |
+| [swd-testing.md](swd-testing.md) | SWD native simulation, host batteries, SWO/UART/AVRISP regression sets, target helpers |
+| [swd-verification.md](swd-verification.md) | independent SWD audit result, bench evidence, verified/unverified limits |
+| [swd-rp2040-e2e.md](swd-rp2040-e2e.md) | RP2040 multi-drop bench procedure and results |
+| [swd-stm32f103-e2e.md](swd-stm32f103-e2e.md) | STM32F103RBT6 flash/boot and source-level GDB bench |
+| [swd-swo-e2e.md](swd-swo-e2e.md) | NRZ SWO/ITM capture bench at 1 and 2 Mbaud |
+| [swd-locked-dp-scan.md](swd-locked-dp-scan.md) | no-reset locked-chip DPIDR scan |
+| [swd-cmsis-dap-investigation.md](swd-cmsis-dap-investigation.md) | SWD design decisions, alternatives and closed open questions |
 | [verification.md](verification.md) | documentation basis and `unverified` areas |
 
 ## Version and name map
@@ -73,6 +83,13 @@ hello is `F1 05 00 4B`: device ID `F1` (241), loader version `05 00` (5.0), `K`.
   `bp version` and the mode subcommands; see [tooling.md](tooling.md).
 - **Verify:** power-cycle, open the port **115200 8N1**, press Enter, type `i`.
   On v4 the firmware port may differ from the bootloader port.
+- **SWD probe:** the default v4 image includes the CMSIS-DAP v2 SWD/SWO
+  personality.  Enter it from `BBIO1` with `0x0A`; the user set is
+  [docs/programmers/cmsis_dap/](../programmers/cmsis_dap/README.md).  It is not
+  a separate hex and there is no v3 build.  Developer start point:
+  [swd-architecture.md](swd-architecture.md) → [swd-testing.md](swd-testing.md)
+  → [swd-verification.md](swd-verification.md) → the four `swd-*-e2e.md` bench
+  pages.
 
 ## Shortest path: clean checkout to a flashed board
 

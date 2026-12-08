@@ -104,7 +104,7 @@ terminal mode plus the gated v4 CDC programming owner.
 The firmware is built and flashed with the steps in
 [docs/dev/](docs/dev/README.md) — see [building](docs/dev/building.md) and
 [flashing](docs/dev/flashing.md). The combined **v9.0** V3/V4 image is recorded
-as image-ready at build head **`d82945f6`** in
+as image-ready at build head **`3614f611`** in
 [docs/dev/release.md](docs/dev/release.md) §Current combined image, with the
 image sizes and SHA-256 hashes.  The V4 HEX is 497,665 bytes and the V3 HEX
 266,078 bytes; the bootloaders remain **5.0** and were not rebuilt at this head.

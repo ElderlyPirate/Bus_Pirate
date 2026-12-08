@@ -3,7 +3,7 @@
 **Status:** maintainer-facing bench procedure and recorded result.  The bench
 runs used SWD probe images `6c263e88` (author) and `0a2ee79c` (audit-fixed
 image; Session 1 started from the frozen family base `6e66b258`).  Current
-build head is **`d82945f6`**; a full re-run on the merged image is **not
+build head is **`3614f611`**; a full re-run on the merged image is **not
 recorded**.  The image identifiers are mapped in
 [swd-verification.md §Family-image provenance](swd-verification.md#family-image-provenance).
 

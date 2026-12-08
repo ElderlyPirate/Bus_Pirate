@@ -2,18 +2,18 @@
 
 **Status:** maintainer-facing.  Records the independent audit result, the
 evidence behind the shipped SWD personality, and the limits that remain.  The
-current code and image facts are at build head **`d82945f6`**.  This page is
+current code and image facts are at build head **`3614f611`**.  This page is
 the SWD slice of the global record in [verification.md](verification.md); the
 user set carries no evidence.
 
-## Image status at `d82945f6`
+## Image status at `3614f611`
 
 The merged image links V4 at 127,587 program bytes (`0x1F263`, 51%) and 15,312
 data bytes (`0x3BD0`, 93%); V3 at 63,384 program bytes (`0xF798`, 99%) and
 4,512 data bytes (`0x11A0`, 55%).  The full V3/V4 HEX sizes and SHA-256 values
 are in [release.md §Current combined image](release.md#current-combined-image).
-`VERSION=d82945f6` is the reproducible build head and its banner carries
-`d82945f6`; the bootloaders remain **5.0** and were not rebuilt.  The sizes are
+`VERSION=3614f611` is the reproducible build head and its banner carries
+`3614f611`; the bootloaders remain **5.0** and were not rebuilt.  The sizes are
 linker results; the dynamic-memory figures are capacities, not measured
 worst-case stack depths.
 
@@ -33,12 +33,12 @@ the merged build:
 | `0a2ee79c` | Audit-fixed image (independent audit) | both audit sessions; Session-2 CDC banner |
 | `6e66b258` | Frozen family branch base | Session-1 starting point |
 | `80e9c1cb` | RP2040 audit branch tip | Session 2 |
-| `d82945f6` | Merged combined image | build and native verification; no full bench re-run |
+| `3614f611` | Merged combined image | build and native verification; no full bench re-run |
 
 Session 1 started from the frozen family base `6e66b258` and finished on the
 audit-fixed image `0a2ee79c`; Session 2 ran on branch `80e9c1cb` with CDC
 banner `0a2ee79c`.  The author bench pages name the probe images `6c263e88`
-(and `9c1e9ddc` for SWO).  The merged image `d82945f6` is build- and
+(and `9c1e9ddc` for SWO).  The merged image `3614f611` is build- and
 native-verified only.
 
 ## Independent audit
@@ -112,7 +112,7 @@ CDC boot and the `i` banner were re-checked before and after the session.
 ## Verified vs unverified
 
 The `family image` qualifier marks a bench result on the SWD family probe
-images; it is not a bench result on the merged `d82945f6` image, which is
+images; it is not a bench result on the merged `3614f611` image, which is
 build- and native-verified only.
 
 | Claim | Status |

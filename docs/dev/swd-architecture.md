@@ -2,7 +2,7 @@
 
 **Status:** maintainer-facing.  Describes the shipped v4 CMSIS-DAP v2 SWD/SWO
 personality and the imported Free-DAP core it absorbs.  Current code and image
-facts are at build head **`d82945f6`** on branch `flash/combined-final` (the
+facts are at build head **`3614f611`** on branch `flash/combined-final` (the
 `Firmware/` tree at this docs worktree's base).
 
 This page is the internal design record: module boundaries, request flow,
@@ -317,16 +317,16 @@ the personality.
 Build and artifacts:
 
 ```
-make -C Firmware BP_VERSION=V4 VERSION=d82945f6   # -> Firmware/bpv4.hex
-make -C Firmware BP_VERSION=V3 VERSION=d82945f6   # -> Firmware/bpv3.hex
+make -C Firmware BP_VERSION=V4 VERSION=3614f611   # -> Firmware/bpv4.hex
+make -C Firmware BP_VERSION=V3 VERSION=3614f611   # -> Firmware/bpv3.hex
 ```
 
 `VERSION` defaults to `git rev-parse --short HEAD`; a command-line assignment
-overrides it.  A `VERSION=d82945f6` build's banner carries `d82945f6`; a build
+overrides it.  A `VERSION=3614f611` build's banner carries `3614f611`; a build
 from the docs tip without it embeds the docs commit hash and differs only in the
 banner and the resulting HEX hash.
 
-The merged image at head **`d82945f6`** links V4 at 127,587 program bytes
+The merged image at head **`3614f611`** links V4 at 127,587 program bytes
 (`0x1F263`, 51%) and 15,312 data bytes (`0x3BD0`, 93%); V3 at 63,384 program
 bytes (`0xF798`, 99%) and 4,512 data bytes (`0x11A0`, 55%).  The full V3/V4 HEX
 sizes and SHA-256 values, with the bootloader images, are in the authoritative

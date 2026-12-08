@@ -12,7 +12,7 @@ license policy, the build/test state and the image-ready documentation step.
   branch, no new PR; both existing branches were updated in place).
 - Base core: `fix/cdc-volatile` at
   `5c1c42642be7b06d651f4cb26c485033dac284f7`.
-- Combined build head: **`d82945f6`** (`git rev-parse flash/combined-final`).
+- Combined build head: **`3614f611`** (`git rev-parse flash/combined-final`).
   The documentation head is a later docs-only tip; it changes no firmware
   source.  The image sizes and SHA-256 hashes are in
   [docs/dev/release.md](docs/dev/release.md#current-combined-image).
@@ -21,11 +21,11 @@ license policy, the build/test state and the image-ready documentation step.
   rebuilt `docs/` tree is preserved, `Documentation/` is removed, and no old
   combined code commit was replayed.  The **CMSIS-DAP v2 SWD/SWO family** is
   part of the family block and merges before `#233` in the required order; the
-  local combined-branch tip `d82945f6` and its commit chain are recorded
+  local combined-branch tip `3614f611` and its commit chain are recorded
   separately as local composition history, not as a PR merge order.  See
   [Merge order](#merge-order).  The round-1 documentation audit fixes are
   applied on top as docs-only changes.
-- The V3 and V4 application images were built locally at **`d82945f6`**.  Both
+- The V3 and V4 application images were built locally at **`3614f611`**.  Both
   bootloader images remain the **5.0** images and were not rebuilt at this
   head.  **The combined image is ready**; the HEX files are local build
   products, not committed or published binaries.  Sizes, SHA-256 hashes and
@@ -73,7 +73,7 @@ the integration steps, with the documentation publication **last**:
 | 10 | #235 | `fix/pc-at-keyboard-write-byte` | `6406dde9d3f8aace56f67905c7fb75415dc67050` | family block |
 | 11 | #240 | `feat/avrisp-mkii` | `69210fba73bb91098e772e114e4f77c913d5b513` | family block |
 | 12 | #242 | `fix/dio-readback` | `a9ab3c3fa7584ed433b6cdbf0e41f74824bb6713` | family block |
-| 13 | CMSIS-DAP v2 SWD/SWO family | `feat/cmsis-dap-swd-family` | `8f187dad` (family head; branch based on `0d5469e7` = base core + UART #229) | family block, **before** the integration steps |
+| 13 | CMSIS-DAP v2 SWD/SWO family | `feat/cmsis-dap-swd-family` | `caf9d957` (family head; branch based on `0d5469e7` = base core + UART #229) | family block, **before** the integration steps |
 | 14 | #233 | `cleanup/firmware-alternates` | `528842d9156eb5fa71eb3d5c07c6e1b415956290` | integration |
 | 15 | #245 | `host/python-frontend` | `a49b5e63beeb20c858015d4bf18b31e37cf4ad98` | integration; final head includes the raw-wire bit-3 and legacy-UART-removal follow-ups |
 | 16 | #214 | `bootloader/bpv4-4.13` | `5714d0812b0d53accc2cb1c710a86e5f24b6d071` | integration |
@@ -89,7 +89,7 @@ do not change the docs-last rule.
 ### Local composition history
 
 This is the actual first-parent commit chain of the local `flash/combined-final`
-worktree that produced the build head `d82945f6`.  It is a **local commit
+worktree that produced the build head `3614f611`.  It is a **local commit
 record, not the PR merge order**: these commits landed in this order in this
 worktree, and that ordering does not move the documentation out of last place
 in the required order above.
@@ -117,6 +117,7 @@ in the required order above.
 | 19 | #245 raw-wire follow-up | `66696965` | `85a80b52` |
 | 20 | #245 legacy UART removal | `a49b5e63` | `90eab9a0` |
 | 21 | CMSIS-DAP v2 SWD/SWO family | `8f187dad` | `d82945f6` |
+| 22 | SWD build-reference follow-up | `caf9d957` | `3614f611` |
 
 #215 contributes the rebuilt `docs/` tree, the root `README.md` and
 `scripts/bp/README.md`; the new combined code is retained unchanged.  The #245
@@ -133,7 +134,7 @@ wiring.  Its family branch is based on the base core plus the UART #229 work
 (`0d5469e7`); the merge onto the combined image resolves the family's
 pre-grouping file names (`Firmware/binary_io.c`, `Firmware/uart.c`) onto the
 grouped `protocol_binary/` and `protocol_uart/` paths.  The merged tree is the
-one built at `d82945f6`.
+one built at `3614f611`.
 
 ## Conflict resolution summary
 
@@ -247,7 +248,7 @@ stack high-water marks or runtime load.
 
 ### Current application images
 
-- Build head: **`d82945f6`**, with `VERSION=d82945f6`.
+- Build head: **`3614f611`**, with `VERSION=3614f611`.
 - V4: 127,587 program bytes (`0x1F263`, 51%) and 15,312 data bytes (`0x3BD0`,
   93%); `bpv4.hex` is 497,665 bytes.
 - V3: 63,384 program bytes (`0xF798`, 99%) and 4,512 data bytes (`0x11A0`,
@@ -265,14 +266,14 @@ The authoritative HEX sizes, SHA-256 values and dynamic-memory figures are the
 table in
 [docs/dev/release.md](docs/dev/release.md#current-combined-image); this page
 does not duplicate the hashes.  Both application images are reproducible from
-`d82945f6` with `VERSION=d82945f6`.  The `bpv3`/`bpv4` objects and images are
+`3614f611` with `VERSION=3614f611`.  The `bpv3`/`bpv4` objects and images are
 ignored build products and are not committed.  The built HEX files are the
 image-ready V3/V4 artifacts; no image binary is pushed to the repository.
 
 ### Bootloaders
 
 The bootloaders remain **5.0** on both boards and were **not rebuilt** at
-`d82945f6`.  The loader images are
+`3614f611`.  The loader images are
 `Bootloaders/v3/build/bpv3-bootloader.hex` and
 `Bootloaders/v4/build/bpv4-bootloader.hex`; these and their sizes/hashes are
 local build products recorded in
@@ -285,7 +286,7 @@ The merged image is build- and native-verified; the release-check record in
 [docs/dev/verification.md](docs/dev/verification.md) holds the exact basis,
 environment and any pass counts.  The bootloader and host-frontend suites were
 run on the earlier combined record `2c632c52`.  Those artifacts did not change
-at `d82945f6` (the bootloaders were not rebuilt and the SWD family did not
+at `3614f611` (the bootloaders were not rebuilt and the SWD family did not
 touch `scripts/bp/`), so the earlier results carry to the same images.  The
 SWD slice, including the native simulation, is in
 [docs/dev/swd-testing.md](docs/dev/swd-testing.md) and
@@ -303,7 +304,7 @@ of the merged image.
 
 ## Deferred and unresolved
 
-- **The final image is built and ready** at build head `d82945f6`:
+- **The final image is built and ready** at build head `3614f611`:
   V3 and V4 application images (v9.0) with the 5.0 bootloader images. The
   merged image is build/native-verified; it is not hardware-qualified, and no
   full bench or electrical claim is made.  The SWD bench evidence is on the

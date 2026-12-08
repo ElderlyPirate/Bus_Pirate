@@ -52,7 +52,7 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 | [capabilities/lcd](../capabilities/lcd/README.md) | unverified | no adapter available for an electrical check; board revisions and connector/supply are described from the legacy design material; `hardware/lcd-adapter/` tracks only the v3a photo and SketchUp model; on-glass glyphs and timing code-derived |
 | [programmers/avrisp](../programmers/avrisp/README.md) | source + partial history | ISP/PDI had a hardware basis; TPI and the remainder are source-only; see [avrisp-design-notes.md](avrisp-design-notes.md) |
 | [programmers/pic](../programmers/pic/README.md) | source-only | ICSP bit engine pinned by the native ICSP fixture; the state reset and display-width checks are source/native; v3 unverified |
-| [programmers/cmsis_dap](../programmers/cmsis_dap/README.md) | source + partial history | SWD, RP2040 multi-drop, STM32F103RBT6 flash/boot, NRZ SWO and source-level GDB on the SWD family probe images; the merged image at `d82945f6` is build/native-verified; v3 is not available |
+| [programmers/cmsis_dap](../programmers/cmsis_dap/README.md) | source + partial history | SWD, RP2040 multi-drop, STM32F103RBT6 flash/boot, NRZ SWO and source-level GDB on the SWD family probe images; the merged image at `3614f611` is build/native-verified; v3 is not available |
 
 ## Developer pages
 
@@ -108,7 +108,7 @@ The v4 CMSIS-DAP v2 personality has its own audit record in
 | Windows / WSL2 | PASS | [swd-verification.md](swd-verification.md) |
 | Locked-DP scan | diagnostic only | [swd-locked-dp-scan.md](swd-locked-dp-scan.md) |
 | Manchester SWO / WinUSB streaming | not implemented | [swd-verification.md](swd-verification.md) |
-| Merged image `d82945f6` full bench re-run | not recorded | build/native verified; audit ran on the family images |
+| Merged image `3614f611` full bench re-run | not recorded | build/native verified; audit ran on the family images |
 | v3 | not available | compile-time refusal |
 
 The module design and the Free-DAP boundary are in
@@ -117,20 +117,20 @@ The module design and the Free-DAP boundary are in
 
 ## Release-check record
 
-At build head `d82945f6` (the documentation record base is `af014198`):
+At build head `3614f611` (the documentation record base is `3614f611`; later docs commits are docs-only):
 
 | Check | Result |
 |---|---|
-| V3/V4 firmware build | build record at `d82945f6`; sizes and hashes in [release.md](release.md#current-combined-image) |
+| V3/V4 firmware build | build record at `3614f611`; sizes and hashes in [release.md](release.md#current-combined-image) |
 | `Firmware/tests` inventory | 50 suite scripts plus the `test_platform.py` helper; the SWD slice is in [swd-testing.md](swd-testing.md) |
-| Full 50-suite re-run at `d82945f6` | not run in this docs step; the audit ran the SWD, UART and AVRISP sets on the family image |
-| Reproducibility | documented condition for the recorded hashes is `VERSION=d82945f6`; not re-run in this docs step |
+| Full 50-suite re-run at `3614f611` | not run in this docs step; the audit ran the SWD, UART and AVRISP sets on the family image |
+| Reproducibility | documented condition for the recorded hashes is `VERSION=3614f611`; not re-run in this docs step |
 | SWD dev pages | the 8 `swd-*.md` pages plus the 7 updated dev pages: 0 missing link targets, 0 bad anchors, 0 tab characters (read-only check) |
 | Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
 
 The bootloader and host-frontend checks were run on an earlier combined record
 (`2c632c52`): both bootloaders pass their image tests, and the host frontend
-suite passes.  Those artifacts did not change at `d82945f6` (the bootloaders
+suite passes.  Those artifacts did not change at `3614f611` (the bootloaders
 were not rebuilt; the SWD family did not touch `scripts/bp/`), so the results
 carry to the same images.
 

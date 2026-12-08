@@ -19,23 +19,23 @@ does not.
 
 | Item | V3 | V4 |
 |---|---|---|
-| Build head (`-DVERSION`) | `d82945f6` | `d82945f6` |
+| Build head (`-DVERSION`) | `3614f611` | `3614f611` |
 | Intel HEX | `Firmware/bpv3.hex` | `Firmware/bpv4.hex` |
 | HEX size | 266,078 bytes | 497,665 bytes |
-| HEX SHA-256 | `fad70ebfdcad7c26733fd504c118dce9536c179d8b8dcaebcaf0a16221be8a06` | `91e22e12ac7e180fe5207e333beac6222adbf0c00c545d06591f993cd4853f5a` |
+| HEX SHA-256 | `1f2042b13997638517dfc51e62509c156e20b290b3d0c35a5ff820fe0fe4a8ee` | `e6b706677cf4e1f2fec3bc83e9f0a3ac8d526a316b90b50a35c243206b8d9d26` |
 | Program memory | 63,384 bytes (`0xF798`, 99%) | 127,587 bytes (`0x1F263`, 51%) |
 | Data memory | 4,512 bytes (`0x11A0`, 55%) | 15,312 bytes (`0x3BD0`, 93%) |
 | Maximum dynamic memory (stack capacity) | 3,674 bytes (`0xE5A`) | 1,066 bytes (`0x42A`) |
 | State | near the program-flash limit | fits; data at 93% |
 
 These are the values from a clean `Firmware/Makefile` build with
-`VERSION=d82945f6`; the `i` banner of each image carries `d82945f6`.  The earlier
+`VERSION=3614f611`; the `i` banner of each image carries `3614f611`.  The earlier
 no-version build (empty `VERSION`) produced different sizes and hashes and is
 not the recorded image.  This table is the single full size/hash source for the
 developer set; the other pages link here.
 
 The bootloaders remain **5.0** on both boards and were **not rebuilt** at
-`d82945f6`; the loader images are unchanged from the 5.0 build:
+`3614f611`; the loader images are unchanged from the 5.0 build:
 
 | Item | v3 loader | v4 loader |
 |---|---|---|
@@ -46,7 +46,7 @@ The bootloaders remain **5.0** on both boards and were **not rebuilt** at
 **Release artifact check.** Before calling an image image-ready, hash the four
 files named in the two tables above and compare each size and SHA-256 with the
 recorded value.  The two application HEX files must match the
-`VERSION=d82945f6` build; the two bootloader HEX files must match the carried
+`VERSION=3614f611` build; the two bootloader HEX files must match the carried
 **5.0** images.  A file whose size or hash differs is not the recorded artifact.
 
 The `-DVERSION` value embedded by the Makefile is the Git short head at build
@@ -61,7 +61,7 @@ family block), then the integration steps `#233 -> #245 -> #214`, with #245 at
 its final head `a49b5e63` (including the raw-wire bit-3 and legacy-UART-removal
 follow-ups), and the **#215 documentation publication last**; #203 (build) and
 #244 (hardware) are build/hardware units, not PR-order rows.  The local
-combined-branch tip is `d82945f6`; the SWD
+combined-branch tip is `3614f611`; the SWD
 firmware adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
 `protocol_binary/binary_io.c`, the UART2 SWO receive takeover in
 `protocol_uart/uart2.c`, and a small CDC dispatch touch, plus the Makefile and
@@ -75,7 +75,7 @@ needs a deliberate feature or optimization decision.
 
 ## Build provenance
 
-- **Code/build head:** `d82945f6`.  The firmware sources at this head are the
+- **Code/build head:** `3614f611`.  The firmware sources at this head are the
   ones compiled into the images above.  This head supersedes the earlier
   `2c632c52` record; the bootloaders are still the 5.0 images and were not
   rebuilt.
@@ -84,14 +84,14 @@ needs a deliberate feature or optimization decision.
   firmware source.  A rebuild at the documentation head changes only the
   short `-DVERSION` string embedded by the Makefile, because the docs tree is
   not compiled.
-- **Reproducibility:** clean `Firmware/Makefile` builds at `d82945f6` with
-  `VERSION=d82945f6` reproduce the recorded sizes and SHA-256 values above.
-  The banner and HEX embed that short version string (`d82945f6`), so a build
+- **Reproducibility:** clean `Firmware/Makefile` builds at `3614f611` with
+  `VERSION=3614f611` reproduce the recorded sizes and SHA-256 values above.
+  The banner and HEX embed that short version string (`3614f611`), so a build
   at a different head produces a different hash by design; compare hashes only
   at the same source head and `VERSION`.  A docs-tip build without `VERSION`
   embeds the docs commit hash and differs only in the banner and hash.
 - **Image status:** the two application HEX files were produced by the
-  documented command-line build at `d82945f6`; the two **5.0** bootloader HEX
+  documented command-line build at `3614f611`; the two **5.0** bootloader HEX
   files are carried from the earlier build and were **not** rebuilt at this
   head.  The SWD/UART/AVRISP native slice was run on the family image; the
   bootloader and host checks are carried from `2c632c52`.  The merged image is

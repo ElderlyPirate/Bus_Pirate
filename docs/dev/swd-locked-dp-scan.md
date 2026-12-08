@@ -2,7 +2,7 @@
 
 **Status:** maintainer-facing diagnostic procedure.  It answers "is the chip
 alive on SWD?" without resetting, halting or programming it.  The recorded run
-used SWD probe image `6c263e88`; current build head is **`d82945f6`**.  This is
+used SWD probe image `6c263e88`; current build head is **`3614f611`**.  This is
 a DP-level read only: the probe performs the SWD line reset and reads DPIDR,
 then stops.  No OpenOCD target is created, so there is no target examination,
 halt, debug request or system reset.

@@ -1,7 +1,7 @@
 # CMSIS-DAP / SWD testing
 
 **Status:** maintainer-facing.  This page inventories the SWD/SWO tests at
-build head **`d82945f6`**: the hardware-free native simulation, the host USB
+build head **`3614f611`**: the hardware-free native simulation, the host USB
 batteries, the SWO command check, the UART regression set the personality
 depends on, and the target-image helpers.  It does not repeat the bench
 procedures; those are the `swd-*-e2e.md` pages.

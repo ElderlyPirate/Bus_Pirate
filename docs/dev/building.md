@@ -3,7 +3,7 @@
 **Status:** maintainer-facing.  Derived from the tracked `Firmware/Makefile`,
 `Firmware/configuration.h`, the MPLAB-X project files, the message tooling and
 the native suites.  The combined default v3/v4 link results are recorded below
-at build head `d82945f6`; the default v4 image includes the CMSIS-DAP v2
+at build head `3614f611`; the default v4 image includes the CMSIS-DAP v2
 SWD/SWO personality.
 
 This page covers how to compile the Bus Pirate v3 / v4 community firmware,
@@ -76,7 +76,7 @@ defined as the same recipe.
 A default combined v4 build from this tree links as:
 
 ```
-$ make -C Firmware BP_VERSION=V4 VERSION=d82945f6
+$ make -C Firmware BP_VERSION=V4 VERSION=3614f611
 ...
                  Total "program" memory used (bytes):        0x1F263  (127587) 51%
                  Total "data" memory used (bytes):         0x3BD0  (15312) 93%
@@ -91,15 +91,15 @@ merge order behind these figures are in [COMBINED.md](../../COMBINED.md), and
 the CMSIS-DAP personality's build wiring is in
 [swd-architecture.md](swd-architecture.md).
 
-These figures are at build head **`d82945f6`**; the HEX sizes and SHA-256
+These figures are at build head **`3614f611`**; the HEX sizes and SHA-256
 values for both boards are in
 [release.md §Current combined image](release.md#current-combined-image).
 
 The Makefile embeds `git rev-parse --short HEAD` as `VERSION`.  A build from
-the documentation tip without `VERSION=d82945f6` embeds the docs commit hash
+the documentation tip without `VERSION=3614f611` embeds the docs commit hash
 and differs only in the banner and the resulting HEX hash.  Use
-`VERSION=d82945f6` for a reproducible image at the recorded head; that build's
-banner carries `d82945f6`.  The bootloaders remain **5.0** and were not rebuilt
+`VERSION=3614f611` for a reproducible image at the recorded head; that build's
+banner carries `3614f611`.  The bootloaders remain **5.0** and were not rebuilt
 at this head.
 
 ### Selecting the toolchain and options
@@ -366,9 +366,9 @@ the same `BP_VERSION` target directory and inspect the stamp.
 
 ## Verification
 
-The combined default v3/v4 link results above are at build head `d82945f6`
+The combined default v3/v4 link results above are at build head `3614f611`
 and are reproducible from the Makefile with XC16 2.10 and
-`VERSION=d82945f6`.  A build from the documentation tip embeds the docs commit
+`VERSION=3614f611`.  A build from the documentation tip embeds the docs commit
 hash in the banner and HEX, so the hash differs by design.  The per-set
 documentation basis, including the areas that remain `unverified`, is in
 [verification.md](verification.md).

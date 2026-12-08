@@ -2,7 +2,7 @@
 
 **Status:** maintainer-facing bench procedure and recorded result.  SWO NRZ was
 added on SWD probe image `9c1e9ddc` (author); the independent audit ran on the
-audit-fixed image `0a2ee79c`.  Current build head is **`d82945f6`**; a full
+audit-fixed image `0a2ee79c`.  Current build head is **`3614f611`**; a full
 re-run on the merged image is **not recorded**.  The image identifiers are
 mapped in
 [swd-verification.md §Family-image provenance](swd-verification.md#family-image-provenance).

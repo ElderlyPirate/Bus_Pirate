@@ -15,13 +15,13 @@ owner audit; see [release.md §Documentation provenance](release.md#documentatio
 
 ## Current image
 
-The images are built at **`d82945f6`** with the #203 command-line Makefile and
+The images are built at **`3614f611`** with the #203 command-line Makefile and
 are image-ready (not hardware-qualified).  The authoritative record, including
 the documentation head, is [release.md §Current combined image](release.md#current-combined-image).
 
-The images are built with `VERSION=d82945f6`, so each `i` banner carries
-`d82945f6`.  The bootloaders remain **5.0** and were not rebuilt at
-`d82945f6`.  The default v4 image includes the CMSIS-DAP v2 SWD/SWO personality;
+The images are built with `VERSION=3614f611`, so each `i` banner carries
+`3614f611`.  The bootloaders remain **5.0** and were not rebuilt at
+`3614f611`.  The default v4 image includes the CMSIS-DAP v2 SWD/SWO personality;
 the v3 image does not.
 
 The documentation head is a later record-only commit; it changes no firmware
@@ -308,7 +308,7 @@ pk2cmd -P -M -F <image.hex>
    (default `HiZ>`).  On v4 this is the firmware's port again, which may be a
    different number from the bootloader's.
 3. Type `i`: the banner shows the hardware version, firmware version and the
-   build hash (`d82945f6` for this image), the mode list, and the device
+   build hash (`3614f611` for this image), the mode list, and the device
    ID/rev.  On v3 it also prints the
    stored bootloader version (`Bootloader v5.0`); v4 does not print a
    bootloader version in `i`.

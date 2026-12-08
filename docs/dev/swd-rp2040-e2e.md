@@ -3,7 +3,7 @@
 **Status:** maintainer-facing bench procedure and recorded result for the v4
 CMSIS-DAP v2 personality on a Dollatek RP2040.  The bench runs used SWD probe
 images `6c263e88` (author) and `0a2ee79c` (audit-fixed image; Session 2 ran on
-branch `80e9c1cb`).  Current build head is **`d82945f6`**; a full re-run on the
+branch `80e9c1cb`).  Current build head is **`3614f611`**; a full re-run on the
 merged image is **not recorded**.  The image identifiers are mapped in
 [swd-verification.md §Family-image provenance](swd-verification.md#family-image-provenance).
 

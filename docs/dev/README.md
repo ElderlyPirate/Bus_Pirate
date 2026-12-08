@@ -20,7 +20,7 @@ This README is a map, not the manual — the details live in the files below.
 
 The final combined **v9.0** image (V3/V4 with 5.0 bootloaders) is recorded as
 image-ready in [release.md](release.md) §Current combined image, with the build
-head `d82945f6`, image sizes and SHA-256 hashes.  The default v4 image includes
+head `3614f611`, image sizes and SHA-256 hashes.  The default v4 image includes
 the native CMSIS-DAP v2 **SWD/SWO** personality; its developer set starts at
 [swd-architecture.md](swd-architecture.md).  The composition, merge order,
 sizes and per-component licensing are in [COMBINED.md](../../COMBINED.md).  The

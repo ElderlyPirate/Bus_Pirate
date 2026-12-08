@@ -3,7 +3,7 @@
 **Status:** maintainer-facing **SWD design decisions** record.  This page keeps
 the reasoning behind the shipped v4 CMSIS-DAP personality and the choices that
 shaped it; the earlier investigation prose is retired and this is not a build
-specification.  The shipped code is at build head **`d82945f6`**.  The
+specification.  The shipped code is at build head **`3614f611`**.  The
 architecture and build specification is
 [swd-architecture.md](swd-architecture.md); evidence is
 [swd-verification.md](swd-verification.md).
@@ -112,7 +112,7 @@ RP2040 validation is a milestone, not a separate firmware version.
   256-clock sequence, pin wait, vendor exit) is in `dap_core.c` or
   `dap_queue.c`, not in `dap/dap.c`.
 - **Sizing:** the personality forced the V4 image onto `-mlarge-code`; the V4
-  program region is at 51% and data at 93% at `d82945f6`.  The V3 image does
+  program region is at 51% and data at 93% at `3614f611`.  The V3 image does
   not include the personality.
 
 ## Verification
@@ -121,7 +121,7 @@ The independent audit and the bench matrix are recorded in
 [swd-verification.md](swd-verification.md); the native and host tests are in
 [swd-testing.md](swd-testing.md); the procedures are the `swd-*-e2e.md` pages.
 The audit passed the STM32 matrix and the RP2040 multi-drop matrix on the SWD
-family probe images; the merged image at `d82945f6` is build- and
+family probe images; the merged image at `3614f611` is build- and
 native-verified.
 
 ## Follow-up work

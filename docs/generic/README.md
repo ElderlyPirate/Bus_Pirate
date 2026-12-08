@@ -117,6 +117,7 @@ a menu mode.  The exact lists are in
 | `SMPS` (binary `0xF0`) | — | optional | [SMPS](../capabilities/smps/README.md) |
 | Binary, SUMP | yes | yes | [binary](../protocol/binary/README.md) · [SUMP](../protocol/sump/README.md) |
 | AVRISP-MKII | — | yes | [AVRISP](../programmers/avrisp/README.md) |
+| CMSIS-DAP (SWD/SWO) | — | binary only (`0x0A`) | [CMSIS-DAP](../programmers/cmsis_dap/README.md) |
 | JTAG, OpenOCD | binary only | binary only | [JTAG](../protocol/jtag/README.md) · [OpenOCD](../tools/openocd/README.md) |
 | XSVF | — | binary only | [XSVF](../tools/xsvf/README.md) · [JTAG player](../protocol/jtag/xsvf.md) |
 | BASIC | yes | yes | [BASIC](../tools/basic/README.md) |

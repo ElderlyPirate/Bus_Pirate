@@ -22,13 +22,17 @@ mode decide:
   sub-protocol, `0x00` is that mode's exit and `0x01` re-prints **its**
   identifier.
 - `0x0F` is the terminal return in BBIO1 only.  In the nibble-group modes it
-  is a mode-specific byte; in I2C it starts the sniffer.  See [edge-cases.md](edge-cases.md#0x0f-inside-a-mode-does-not-return-to-the-terminal)
+  is a mode-specific byte; in I2C it starts the sniffer.  See
+  [edge-cases.md](edge-cases.md#0x0f-inside-a-mode-does-not-return-to-the-terminal)
   §`0x0F` inside a mode.
 - `0x8x` is per mode: SPI and `RAW1` both use bit 3 for normal output, but
   their other configuration bits differ. Use the mode's own page.
 - `PIC1`, `OCD1` and `XSV1` have their own flat layouts; for example `0x04`
   clocks a PIC opcode in `PIC1`, while in `OCD1` the same value selects TRST
   inside a feature request (`0x02 0x04 action`) and `0x05` is the TAP shift.
+- `0x0A` enters the CMSIS-DAP personality from `BBIO1`.  Inside that
+  personality the DAP command set owns every byte: `0x0A` is
+  `DAP_ResetTarget` there, not an entry byte.
 
 ## Byte classes
 
@@ -177,6 +181,7 @@ check the selection in the terminal first, or use `AUX` / `CS` from BBIO1.
 | `0x07` | enter PIC | `PIC1` |
 | `0x08` | enter AVRISP-MKII USB personality (**v4 only**) | none; v3: `0x00`, then `BBIO1` |
 | `0x09` | enter AVRISP-MKII serial STK500v2 route (**v4 only**) | none; v3: `0x00`, then `BBIO1` |
+| `0x0A` | enter CMSIS-DAP v2 USB personality (**v4 only**) | none; v3: `0x00`, then `BBIO1` |
 | `0x0F` | return to the terminal through a reset | `0x01`, then reset |
 | `0x10` | short self-test | error count |
 | `0x11` | full self-test, jumpers required | error count |
@@ -189,11 +194,11 @@ check the selection in the terminal first, or use `AUX` / `CS` from BBIO1.
 | `0x70` | wait for an edge on the selected AUX pin | 2 bytes (see below) |
 
 Reserved or unrecognised commands are answered with `0x00`; these include
-`0x03` (retired UART), `0x0A`–`0x0E`, `0x17`, `0x19`–`0x3F`, `0x60`–`0x6F`
+`0x03` (retired UART), `0x0B`–`0x0E`, `0x17`, `0x19`–`0x3F`, `0x60`–`0x6F`
 and `0x71`–`0x7F`.
 The ranges `0x40`–`0x5F` and `0x80`–`0xFF` are not commands at all.
 
-### Entering the sub-protocols (`0x01`–`0x09`, `0x18`)
+### Entering the sub-protocols (`0x01`–`0x0A`, `0x18`)
 
 Each entry switches the layer to that protocol's command loop and prints the
 protocol's identifier.  Send `0x00` to the sub-protocol to return to `BBIO1`.
@@ -202,14 +207,20 @@ layer stays in `BBIO1`.  The XSVF player is the other exception: it ignores
 `0x00`, so use `0x0F` (below).
 The command sets and links are in [sub-protocols.md](sub-protocols.md); the
 `0x08`/`0x09` personalities are in
-[the AVRISP-MKII set](../../programmers/avrisp/entry.md).  Those two
+[the AVRISP-MKII set](../../programmers/avrisp/entry.md), and `0x0A` is the
+[CMSIS-DAP v2 personality](../../programmers/cmsis_dap/entry.md).  These
 entries have no command loop and no identifier: they hand the link to the
-personality.  The USB route waits about two minutes for the first complete
-non-empty request (the serial route about five seconds from entry), then both
-end after about five seconds of idle once such a request has arrived; empty
-packets extend neither window.  A reset also ends it, then it prints `BBIO1`
-again.  On a v3 build both bytes are answered with
-`0x00` and the layer re-announces itself with `BBIO1`, so read until `BBIO1`.
+personality.  The AVRISP-MKII USB route waits about two minutes for the first
+complete non-empty request (its serial route about five seconds from entry),
+then both end after about five seconds of idle once such a request has arrived.
+CMSIS-DAP has the same **120 s** startup budget and about **five minutes
+(300 s)** of inactivity after the last processed request.  Empty packets
+extend neither window.  The AVRISP-MKII budgets, the CMSIS-DAP vendor exit
+`[0x80, 0x00]`, or a board reset end the session.  On a budget or vendor exit
+the USB routes re-enumerate and CMSIS-DAP restores the CDC device before
+`BBIO1` appears; a board reset restarts the board instead.  On a v3 build these
+bytes are answered with `0x00` and the layer re-announces itself with `BBIO1`,
+so read until `BBIO1`.
 
 ### Reset (`0x0F`)
 
@@ -407,6 +418,7 @@ The wait reports that an edge occurred, not a count or a pulse width.  Use
 | state byte / direction byte | present, unverified | present |
 | `0x00`, `0x01`–`0x07`, `0x0F` | present, unverified | present |
 | `0x08` / `0x09` AVRISP-MKII | — (`0x00`, then `BBIO1`) | present |
+| `0x0A` CMSIS-DAP | — (`0x00`, then `BBIO1`) | present |
 | self-test `0x10` / `0x11` | present, unverified | present |
 | PWM `0x12` / `0x13` | present, unverified | present |
 | ADC `0x14` / `0x15`, frequency `0x16` | present, unverified | present |
@@ -429,3 +441,6 @@ The v3 column is **not verified** on hardware.
   sampling, scale, wiring and limits.
 - [the self-test page](../../capabilities/selftest/binary.md) — the binary
   variants in full.
+- [the CMSIS-DAP set](../../programmers/cmsis_dap/README.md) — the probe
+  entered by `0x0A`; its developer design record is
+  [docs/dev/swd-architecture.md](../../dev/swd-architecture.md).

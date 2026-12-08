@@ -16,8 +16,8 @@ terminal mode: there is no `m` menu entry and no `CMSIS-DAP>` prompt.
 | v3, any build | not available | the build stops if the switch is forced; a prebuilt image answers `0x00`, then `BBIO1` |
 
 The v4 all-features custom set is a fixed list that leaves the personality
-out.  The custom-build switch is `BP_ENABLE_CMSIS_DAP_SUPPORT`; add it to the
-custom feature list to keep the personality.  The build route is
+out.  The CMSIS-DAP feature is not in that list; add it to the custom feature
+list to keep the personality.  The build route is
 [dev/building.md](../../dev/building.md).  On v3 the switch cannot be used:
 the firmware has no USB device port, and forcing it stops with:
 

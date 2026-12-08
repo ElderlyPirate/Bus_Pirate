@@ -299,14 +299,31 @@ the recovery.  Entry and framing are in
   `0x0F` for the terminal.  See
   [the AVRISP-MKII entry page](../../programmers/avrisp/entry.md).
 
+## CMSIS-DAP personality ends by itself
+
+- **Trigger:** entering the CMSIS-DAP personality (`0x0A`) and then leaving the
+  host idle, or entering with no CMSIS-DAP host ready.
+- **Symptom:** the `04D8:FB01` device disappears, the CDC serial port
+  re-appears, and `BBIO1` is printed on the restored CDC port.
+- **Behaviour:** the personality waits about **120 s** from attach to the first
+  complete request, then about **five minutes (300 s)** of inactivity after the
+  last processed request; the vendor exit `[0x80, 0x00]` or a board reset also
+  ends it.
+  A USB bus reset or deconfiguration is **not** an exit: it keeps the same DAP
+  identity and waits up to the startup budget for the host to configure it
+  again.  Empty packets extend neither window.
+- **Recovery:** open the restored CDC port, then send `0x0A` for another
+  session or `0x0F` for the terminal.  See
+  [the CMSIS-DAP entry page](../../programmers/cmsis_dap/entry.md).
+
 ## A command is refused on v3
 
 - **Trigger:** sending an entry or group that the v3 build does not include
-  (`0x08`/`0x09` AVRISP-MKII, `0x18` XSVF, or the `0x5x` pull-up feed **inside
-  a sub-protocol**).
+  (`0x08`/`0x09` AVRISP-MKII, `0x0A` CMSIS-DAP, `0x18` XSVF, or the `0x5x`
+  pull-up feed **inside a sub-protocol**).
 - **Symptom:** a single `0x00` failure byte instead of the expected identifier
-  or reply; for the AVRISP entries the `0x00` is followed by `BBIO1`; for XSVF
-  the layer simply stays in BBIO1.
+  or reply; for the AVRISP-MKII and CMSIS-DAP entries the `0x00` is followed by
+  `BBIO1`; for XSVF the layer simply stays in BBIO1.
 - **Behaviour:** the byte is routed but the feature is not compiled in, so it
   is refused.  In BBIO1, `0x5x` is a direction byte, not a refused command.
 - **Recovery:** none on v3; the feature requires a v4 board.  See the
@@ -330,3 +347,6 @@ the recovery.  Entry and framing are in
 - [sub-protocols.md](sub-protocols.md) — the entries and shared groups.
 - [generic/edge-cases.md](../../generic/edge-cases.md) — terminal-side failure
   modes.
+- [the CMSIS-DAP set](../../programmers/cmsis_dap/README.md) — the probe behind
+  `0x0A`; the developer design record is
+  [docs/dev/swd-architecture.md](../../dev/swd-architecture.md).

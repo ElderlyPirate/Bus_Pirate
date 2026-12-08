@@ -174,6 +174,33 @@ that it is back in the bitbang layer.  The full test (`0x11`) has the same
 frame and needs the jumpers described in
 [commands.md](commands.md#self-test-0x10-0x11) §Self-test.
 
+## CMSIS-DAP personality entry and exit
+
+The `0x0A` entry is sent on the CDC port; after it the CDC port disappears and
+the v4 enumerates as `04D8:FB01`.  The vendor exit is sent on that bulk
+interface, which replies with the same two bytes.  The CDC device then
+re-enumerates, and `BBIO1` is printed once the host configures it.
+
+```
+host -> 0x00 x20                        enter the binary layer (CDC port)
+host <- "BBIO1"
+host -> 0x0A                            enter CMSIS-DAP
+host <- (no CDC reply)                  CDC detaches; 04D8:FB01 appears
+host -> 0x80 0x00                       vendor exit (bulk interface)
+host <- 0x80 0x00                       accepted
+host <- (CDC re-enumerates)             BBIO1 follows once configured
+host -> 0x0F                            return to the terminal
+host <- 0x01                            acknowledged
+host <- "HiZ>"                          terminal prompt
+```
+
+The CDC ports are different devices across the switch: do not keep the old
+port open, and reopen the restored CDC port before waiting for `BBIO1`.  A
+session that ends by a budget or the vendor exit restores CDC the same way; a
+board reset restarts the board instead.  The probe's own exchanges are in
+[the CMSIS-DAP sessions page](../../programmers/cmsis_dap/sessions.md); this
+page shows only the layer transition.
+
 ## I2C byte write in `I2C1`
 
 The shared `0x1x` group is easiest to see in I2C, where each per-byte reply is
@@ -240,8 +267,13 @@ Exceptions and variations:
 - `0x08` / `0x09` (AVRISP-MKII) print no identifier and have no command loop;
   they end by the startup budget (USB), the serial entry window, or idle
   timeout, then print `BBIO1`.
-- `0x8x` is per mode: SPI and `RAW1` both use bit 3 for normal output, but their other configuration bits differ.
-  Use the selected mode's page.
+- `0x0A` (CMSIS-DAP) prints no identifier and has no command loop; the CDC port
+  disappears and `04D8:FB01` appears.  The vendor exit `[0x80, 0x00]` or the
+  startup/idle budget ends it; CDC returns and `BBIO1` follows.  A board reset
+  restarts the board instead.  See
+  [entry and exit](#cmsis-dap-personality-entry-and-exit) above.
+- `0x8x` is per mode: SPI and `RAW1` both use bit 3 for normal output, but
+  their other configuration bits differ.  Use the selected mode's page.
 
 ## Related docs
 
@@ -252,3 +284,6 @@ Exceptions and variations:
   canonical SPI frame.
 - [the shared `RAW1` page](../wire/binary.md) §Worked exchange — the
   canonical raw-wire frame.
+- [the CMSIS-DAP set](../../programmers/cmsis_dap/README.md) — the probe behind
+  `0x0A`; its worked sessions are in
+  [sessions.md](../../programmers/cmsis_dap/sessions.md).

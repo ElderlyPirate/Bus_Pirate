@@ -13,10 +13,10 @@ device.
 | Item | Value |
 |---|---|
 | VID:PID | `04D8:FB01` |
-| `bcdUSB` / `bcdDevice` | 2.00 / 2.00 |
+| `bcdUSB` / `bcdDevice` | 2.00 / 0.02 (`0x0002`; the same value as the CDC image) |
 | device class | `0x00` (defined at the interface) |
 | configuration | 1 |
-| interface | 1, vendor specific: class `0xFF`, subclass `0`, protocol `0` |
+| interface | 1 (interface number 0), vendor specific: class `0xFF`, subclass `0`, protocol `0` |
 | interface string | `CMSIS-DAP` |
 | endpoints | bulk OUT `0x02`, bulk IN `0x82` |
 | packet size | 64 bytes in each direction |

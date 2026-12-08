@@ -54,7 +54,7 @@ byte -> serviceuser() -> cmdbuf ring -> dispatcher
 | Layer | Owns | Depends on | Used by |
 |---|---|---|---|
 | `core_system/` | dispatcher, registry, parsing, formatting, delays, serial abstraction, persistent flags | descriptors and binary/SUMP entries; capability helpers; message catalogs; USB CDC and onboard EEPROM (v4) | every other group |
-| `core_usb/` | v4 USB CDC transport and device stack | `programmer_avrisp/` personality hook (when AVRISP is built) | `main.c` startup, `base.c` v4 wrappers |
+| `core_usb/` | v4 USB CDC transport and device stack | `programmer_avrisp/` and `programmer_cmsis_dap/` personality hooks (when built) | `main.c` startup, `base.c` v4 wrappers |
 | `core_bitbang/` | software pin/clock primitives and speed profiles | `core_system/` delay helpers | 2WIRE, 3WIRE, software I2C, binary raw entry, PIC |
 | `core_messages/` | packed string catalogs and the table reader | `core_system/` serial writer | every module that prints catalog text |
 | `core_eeprom/` | v4 onboard EEPROM driver | `core_system/` delay/timer helpers | `base.c` board reset, `capability_selftest/` |
@@ -69,14 +69,14 @@ byte -> serviceuser() -> cmdbuf ring -> dispatcher
 - The v4 USB transport is the terminal for the whole firmware; protocol code
   treats it as an opaque serial port through `base.c`.  Tools are not modes:
   BASIC is entered by `s`; XSVF and OpenOCD are binary sub-modes.
-- PIC is a registry mode; AVRISP is a USB personality.
+- PIC is a registry mode; AVRISP-MKII and CMSIS-DAP are USB personalities.
 
 ## Module map
 
 | Group | Source files | Detail |
 |---|---|---|
 | `core_system/` | `main.c`, `core.c/h`, `base.c/h`, `proc_menu.c/h`, `programming.c/h`, `uart_baud.c/h` | [system.md](system.md) — boot, dispatcher, registry, resets; [programming.md](programming.md) — leases, safe pins, Timer1; [uart-baud.md](uart-baud.md) — fixed-clock solver |
-| `core_usb/` | `cdc.c/h`, `usb_stack.c/h`, `picusb.h`, `descriptors.h`, `prj_usb_config.h`, `usb_stack_globals.h` | [usb.md](usb.md) — v4 CDC stack, control transfers, data path |
+| `core_usb/` | `cdc.c/h`, `usb_stack.c/h`, `picusb.h`, `descriptors.h`, `prj_usb_config.h`, `usb_stack_globals.h` | [usb.md](usb.md) — v4 CDC stack, control transfers, data path, personality dispatch |
 | `core_bitbang/` | `bitbang.c/h` | [bitbang.md](bitbang.md) — GPIO/clock primitives, profiles, I2C |
 | `core_messages/` | `messages.c/h`, `messages_v3.s/h`, `messages_v4.s/h` | [messages.md](messages.md) — catalogs, reader, help, `agree()` |
 | `core_eeprom/` | `onboard_eeprom.c/h` | [eeprom.md](eeprom.md) — v4 24xx64 driver, ACK poll, rollback |
@@ -125,7 +125,7 @@ host models, not a PIC24, SIE or electrical simulator.
 | `capability_*` front ends | [auxiliary](../capabilities/auxiliary/README.md), [adc](../capabilities/adc/README.md) |
 | `capability_*` test/power | [selftest](../capabilities/selftest/README.md), [smps](../capabilities/smps/README.md), [lcd](../capabilities/lcd/README.md) |
 | `tool_*` | [basic](../tools/basic/README.md), [xsvf](../tools/xsvf/README.md), [openocd](../tools/openocd/README.md) |
-| `programmer_*` | [avrisp](../programmers/avrisp/README.md), [pic](../programmers/pic/README.md) |
+| `programmer_*` | [avrisp](../programmers/avrisp/README.md), [cmsis_dap](../programmers/cmsis_dap/README.md), [pic](../programmers/pic/README.md) |
 | base prompt layer | [generic](../generic/README.md) |
 
 The cross-group symbol index and the return path to the code are

@@ -18,10 +18,10 @@ page where a set splits a topic.
 Build/flash tooling is developer documentation ([dev/](dev/README.md)), not
 part of this spec.  The bundled `bp` host frontend is documented in
 [dev/tooling.md](dev/tooling.md).  Client programs are mentioned with the
-function they serve.  Prompt mechanics (navigation, formatting, value entry, macros,
-wrappers, reads, reset, bootloader) are *usage* documentation — "how to use
-the prompt" ([generic/](generic/README.md)) — not capability rows; only the
-elements/features they control are listed here.
+function they serve.  Prompt mechanics (navigation, formatting, value entry,
+macros, wrappers, reads, reset, bootloader) are *usage* documentation — "how
+to use the prompt" ([generic/](generic/README.md)) — not capability rows; only
+the elements/features they control are listed here.
 
 ## 1. Device elements & capabilities (controlled from the prompt)
 
@@ -81,9 +81,13 @@ between KEYB and PIC).  SMPS has no menu mode: it is reached only through the
 raw-wire binary group.
 
 **JTAG has no terminal mode.**  Both JTAG paths — the OpenOCD adapter and the
-XSVF player — are entered from the binary layer; see §6.
+XSVF player — are entered from the binary layer; see §6.  **CMSIS-DAP has no
+terminal mode either**: it is a runtime personality entered from the binary
+layer with `0x0A`; see §3.
 
-## 3. Programmer personality — AVRISP-MKII
+## 3. Programmer personalities
+
+### AVRISP-MKII
 
 | Function | v3 | v4 | Notes | Docs |
 |---|---|---|---|---|
@@ -93,6 +97,17 @@ XSVF player — are entered from the binary layer; see §6.
 | · TPI (ATtiny) | - | x | not verified | ✓ |
 | serial route (framed STK500v2 over CDC) | - | x | ISP only; avrdude `-c stk500v2 -P COMx` | ✓ |
 | rescue clock / AVR053 OSCCAL | - | x | calibration not verified | ✓ |
+
+### CMSIS-DAP v2 (SWD/SWO)
+
+| Function | v3 | v4 | Notes | Docs |
+|---|---|---|---|---|
+| USB personality (CMSIS-DAP v2 bulk) | - | x | runtime entry `0x0A` from `BBIO1`; part of the default v4 image, not a separate firmware; CDC returns on exit | ✓ [programmers/cmsis_dap/](programmers/cmsis_dap/README.md) |
+| · SWD debug and flash transport | - | x | the probe shifts SWD; the host owns the target database, flash algorithm and reset policy | ✓ |
+| · SWO trace, NRZ | - | x | capture on `MISO`; Manchester and WinUSB streaming not implemented | ✓ |
+| · SWD multi-drop | - | x | multiple DPs on one SWD line, as supported by the host tool | ✓ |
+| · JTAG transport | - | - | SWD only in this personality; use the JTAG/OpenOCD paths | ✓ |
+| developer reference | - | x | architecture, tests and verification record | ✓ [dev/swd-architecture.md](dev/swd-architecture.md) · [dev/swd-verification.md](dev/swd-verification.md) |
 
 ## 4. Logic analyzer — SUMP
 
@@ -121,6 +136,7 @@ XSVF player — are entered from the binary layer; see §6.
 | OpenOCD JTAG (`0x06`) | x | x | client: OpenOCD | ✓ [protocol/jtag/](protocol/jtag/README.md) · [tools/openocd/](tools/openocd/README.md) |
 | XSVF (`0x18`) | - | x | — | ✓ [protocol/jtag/xsvf.md](protocol/jtag/xsvf.md) · [tools/xsvf/](tools/xsvf/README.md) |
 | AVRISP (`0x08` / `0x09`) | - | x | see §3 | ✓ [programmers/avrisp/](programmers/avrisp/README.md) |
+| CMSIS-DAP (`0x0A`) | - | x | default v4 runtime personality; see §3 | ✓ [programmers/cmsis_dap/](programmers/cmsis_dap/README.md) |
 | Self-test (`0x10` / `0x11`) | x | x | — | ✓ [capabilities/selftest/](capabilities/selftest/binary.md) |
 
 ## 7. Planned — tbi
@@ -128,4 +144,3 @@ XSVF player — are entered from the binary layer; see §6.
 | Function | v3 | v4 | Notes | Docs |
 |---|---|---|---|---|
 | IR (infrared) mode | tbi | tbi | no IR hardware available | — (no set yet) |
-| SWD (ARM two-wire debug) | tbi | tbi | needs target hardware | — (no set yet) |

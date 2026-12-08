@@ -58,7 +58,11 @@ What entry changes:
 The entry reset runs again before each sub-protocol entry.  The XSVF entry is
 the exception: it skips that reset, configures only TDI, TDO, TCK and TMS, and
 switches the on-board regulator on; the other header pins and the pull-ups are
-left alone.
+left alone.  The CMSIS-DAP entry (`0x0A`) runs the same reset and then detaches
+the CDC device; the v4 re-enumerates as a vendor-class USB bulk device
+(`04D8:FB01`).  It never switches a target supply on.  The probe's own manual is
+[the CMSIS-DAP set](../../programmers/cmsis_dap/README.md); this page keeps only
+the entry and return.
 
 ## Wiring
 
@@ -179,7 +183,16 @@ Other framing rules:
 | BBIO1 | `0x0F` | `0x01`, then a reset to the terminal |
 | SPI, I2C, 1-Wire, raw wire, `PIC1`, `OCD1` | `0x00` | back to BBIO1; `BBIO1` printed |
 | `XSV1` | `0x0F` | back to BBIO1 **silently**; `0x00` ignored |
-| AVRISP-MKII (`0x08` / `0x09`) | none | startup budget (about 120 s USB / 5 s serial) or idle (about 5 s) or reset; `BBIO1` printed |
+| AVRISP-MKII (`0x08` / `0x09`) | none | startup budget (about 120 s USB / 5 s serial) or idle (about 5 s); `BBIO1` printed; a board reset restarts the board |
+| CMSIS-DAP (`0x0A`) | `80 00` vendor exit | `80 00` reply, then CDC restored and `BBIO1` printed; the startup budget (120 s) or idle budget (about 5 min) also end it; a board reset restarts the board |
+
+The CMSIS-DAP vendor exit is sent on the `04D8:FB01` bulk interface, not on the
+CDC port: the CDC port is absent for the whole session.  After the exit the
+host must configure the restored CDC port before it can read `BBIO1`; a host
+that does not is retried with a fresh detach/attach.  A USB bus reset or
+deconfiguration during the session is **not** an exit; it re-arms the same DAP
+identity and waits for the host to configure it again.  The deadlines and the
+full exit table are in [the CMSIS-DAP entry page](../../programmers/cmsis_dap/entry.md).
 
 `0x0F` always replies `0x01` before anything else happens.  Then:
 
@@ -216,6 +229,7 @@ On v4 the terminal reset also clears the entry counter; on v3 the reset does.
 | `0x00` re-print | present | present |
 | ADC pin and Vpullup pin | present | present |
 | on-board Vpullup source | — | present (and switched off by entry) |
+| CMSIS-DAP entry `0x0A` | — (`0x00`, then `BBIO1`) | present; CDC detaches and `04D8:FB01` appears |
 | XSVF silent return from `0x18` | — | present |
 
 The v3 column is **not verified** on hardware.
@@ -231,3 +245,6 @@ The v3 column is **not verified** on hardware.
   entry sequence.
 - [generic/README.md](../../generic/README.md) — Vpullup, `W`/`P`/`e` and the
   idle state.
+- [the CMSIS-DAP set](../../programmers/cmsis_dap/README.md) — the probe behind
+  `0x0A`; developer record
+  [docs/dev/swd-architecture.md](../../dev/swd-architecture.md).

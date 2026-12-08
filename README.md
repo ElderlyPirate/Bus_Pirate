@@ -28,11 +28,12 @@ and other components keep their own terms. See [LICENSE](LICENSE),
 The firmware covers the classic Bus Pirate tool set: 1-Wire, UART (including
 half-duplex single-wire), I2C, SPI, the raw 2-Wire and 3-Wire buses, PC
 keyboard, PIC, direct I/O, the SUMP logic analyzer, the BASIC script engine,
-the v4 AVRISP-MKII programmer and the JTAG host paths (OpenOCD, and the v4
-XSVF player).  The shared prompt adds the ADC, AUX/PWM/frequency and
-self-test controls.  An LCD adapter and the v4 SMPS add-on are optional
-builds.  Both the v3 and v4 boards are supported; [docs/SPEC.md](docs/SPEC.md)
-shows each function's availability and v3/v4 differences.
+the v4 AVRISP-MKII programmer, the v4 CMSIS-DAP v2 SWD/SWO debug personality
+and the JTAG host paths (OpenOCD, and the v4 XSVF player).  The shared prompt
+adds the ADC, AUX/PWM/frequency and self-test controls.  An LCD adapter and the
+v4 SMPS add-on are optional builds.  Both the v3 and v4 boards are supported;
+[docs/SPEC.md](docs/SPEC.md) shows each function's availability and v3/v4
+differences.
 
 ## Documentation
 
@@ -44,8 +45,14 @@ full capability matrix and links every set:
   Planned items are marked `tbi`.
 * **[docs/generic/](docs/generic/)** — how to use the prompt: navigation,
   formatting, values, macros, wrappers, reads and reset.
-* **[docs/TEMPLATE.md](docs/TEMPLATE.md)** — the page template and presentation
-  rules used by the documentation sets.
+* **[docs/programmers/cmsis_dap/](docs/programmers/cmsis_dap/README.md)**
+  — the v4 CMSIS-DAP v2 SWD/SWO personality: entry, host setup, SWD/SWO
+  operations and limits; the developer design record is
+  [docs/dev/swd-architecture.md](docs/dev/swd-architecture.md), with the
+  verification record in
+  [docs/dev/swd-verification.md](docs/dev/swd-verification.md).
+* **[docs/TEMPLATE.md](docs/TEMPLATE.md)** — the page template and
+  presentation rules used by the documentation sets.
 
 Sets are grouped by cluster:
 
@@ -65,7 +72,9 @@ drive it for specific jobs (each covered in the set for the function it
 drives):
 
 * [AVRDude] — AVR programming via the built-in AVRISP-MKII personality (BPv4)
-* [OpenOCD] — JTAG debugging (binary JTAG mode)
+* [OpenOCD] — JTAG debugging (binary JTAG mode), and SWD debugging through the
+  built-in CMSIS-DAP v2 personality (BPv4)
+* [pyOCD] — SWD debugging through the CMSIS-DAP v2 personality (BPv4)
 * [flashrom] — BIOS/flash programming
 * [sigrok/PulseView] — logic analyzer (SUMP)
 * [`picprog`](docs/programmers/pic/picprog.md) — PIC programming
@@ -95,11 +104,13 @@ terminal mode plus the gated v4 CDC programming owner.
 The firmware is built and flashed with the steps in
 [docs/dev/](docs/dev/README.md) — see [building](docs/dev/building.md) and
 [flashing](docs/dev/flashing.md). The combined **v9.0** V3/V4 image is recorded
-as image-ready in [docs/dev/release.md](docs/dev/release.md) §Current combined
-image, with the build head `2c632c52`, image sizes and SHA-256 hashes; its
-composition, merge order, sizes and licensing are in [COMBINED.md](COMBINED.md).
-The V3 HEX is 266,008 bytes and the V4 HEX 433,103 bytes; both loaders are
-built at the same head. No hardware or bench qualification is claimed.
+as image-ready at build head **`d82945f6`** in
+[docs/dev/release.md](docs/dev/release.md) §Current combined image, with the
+image sizes and SHA-256 hashes.  The V4 HEX is 497,665 bytes and the V3 HEX
+266,078 bytes; the bootloaders remain **5.0** and were not rebuilt at this head.
+The composition, merge order and licensing are in [COMBINED.md](COMBINED.md).
+No hardware qualification is claimed for the merged image; the SWD verification
+record is in [docs/dev/swd-verification.md](docs/dev/swd-verification.md).
 
 **Documentation provenance:** the rebuilt `docs/` tree and these edits were
 produced by a DeepSeek docs worker without owner authorization, are under owner
@@ -108,6 +119,7 @@ audit, and are not owner-approved.  See
 and code facts are separate from that documentation-approval status.
 
 [OpenOCD]: http://openocd.org
+[pyOCD]: https://pyocd.io
 [AVRDude]: http://www.nongnu.org/avrdude
 [flashrom]: https://www.flashrom.org/Flashrom
 

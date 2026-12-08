@@ -111,8 +111,9 @@ while trace is captured.
 3. The loop waits up to **120 s** for the host to configure the interface
    (`CMSIS_DAP_STARTUP_TIMEOUT_US`).
 4. Steady state: one bulk OUT packet is read, processed, and one bulk IN
-   packet is sent.  A bare ZLP is ignored.  After the first processed request,
-   an **idle budget of 300 s** (`CMSIS_DAP_IDLE_TIMEOUT_US`) applies.
+   packet is sent.  A bare ZLP is ignored.  The first processed request starts
+   the **300 s inactivity budget** (`CMSIS_DAP_IDLE_TIMEOUT_US`), and every
+   processed request restarts it.
 5. A USB deconfiguration or bus reset is **not** an exit.  The loop waits up
    to the startup budget for the host to reconfigure the DAP interface.  The
    session generation (`usb_session_generation()`) is compared before and
@@ -213,8 +214,8 @@ The personality is a vendor-class bulk device, not a HID CMSIS-DAP device:
 | Item | Value |
 |---|---|
 | VID:PID | `04D8:FB01` (`0xFB00` stays the CDC image) |
-| `bcdUSB` / `bcdDevice` | 2.00 / 2.00 |
-| interface | 1, class `0xFF`, subclass 0, protocol 0, string `CMSIS-DAP` |
+| `bcdUSB` / `bcdDevice` | 2.00 / 0.02 (`0x0002`; the same `USB_DEV` constant as the CDC image) |
+| interface | 1 (interface number 0), class `0xFF`, subclass 0, protocol 0, string `CMSIS-DAP` |
 | endpoints | bulk OUT `0x02`, bulk IN `0x82`, 64-byte packets |
 | power | bus powered, 200 mA requested |
 
@@ -383,4 +384,6 @@ authoritative record.  The user-facing summary is
   [swd-locked-dp-scan.md](swd-locked-dp-scan.md).
 - Design decisions: [swd-cmsis-dap-investigation.md](swd-cmsis-dap-investigation.md).
 - Code map: [code-map.md](code-map.md).
+- Core USB stack: [../core/usb.md](../core/usb.md) — the shared control/CDC
+  transport and the personality dispatch.
 - Build and flash: [building.md](building.md), [flashing.md](flashing.md).

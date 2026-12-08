@@ -23,11 +23,12 @@ the inherited CC0 and CC BY material documented below.
 The combined composition also includes original Apache-2.0 contributions from
 the #202 I2C, #204 SPI, #212 BASIC/capability, #218 AUX/binary, #226
 1-Wire/raw-wire, #227 JTAG/XSVF/OpenOCD, #232 logic analyzer, #234 PIC ICSP,
-#235 PC AT keyboard, #240 AVRISP-MKII and #242 DIO families, plus the #203
-command-line firmware build and #214 bootloader work. The #245 host frontend,
-#233 legacy-alternate cleanup and #244 hardware asset integration are recorded
-in their component notices and license files. Original scopes are in the
-component records listed below; no Apache license text is duplicated.
+#235 PC AT keyboard, #240 AVRISP-MKII, #242 DIO and CMSIS-DAP v2 SWD/SWO
+families, plus the #203 command-line firmware build and #214 bootloader work.
+The #245 host frontend, #233 legacy-alternate cleanup and #244 hardware asset
+integration are recorded in their component notices and license files.
+Original scopes are in the component records listed below; no Apache license
+text is duplicated.
 
 Inherited source notices are retained. The SPDX expression
 "CC0-1.0 AND Apache-2.0" identifies files containing inherited CC0 portions
@@ -104,13 +105,16 @@ single full license text in LICENSES/Apache-2.0.txt:
 * #218 AUX/binary integration: Firmware/protocol_binary/NOTICE
 * #226 1-Wire/raw-wire: Firmware/protocol_wire/NOTICE
 * #227 JTAG/XSVF/OpenOCD: Firmware/protocol_jtag/NOTICE
+* CMSIS-DAP v2 SWD/SWO: Firmware/programmer_cmsis_dap/NOTICE (Apache-2.0
+  port; BSD-3-Clause Free-DAP core in dap/)
 * #203 command-line firmware build: Firmware/NOTICE
 * #214 V3/V4 bootloaders and host loader: Bootloaders/NOTICE
 * #245 Python host frontend: scripts/bp/NOTICE
 * #215 documentation rebuild: docs/NOTICE
 
-The #229, #232, #234, #235, #240 and #242 scopes are recorded in this root
-NOTICE below. #233 removed obsolete alternate firmware and legacy host tools;
+The #229, #232, #234, #235, #240, #242 and CMSIS-DAP v2 SWD/SWO scopes are
+recorded in this root NOTICE below. #233 removed obsolete alternate firmware
+and legacy host tools;
 #244 reorganized hardware assets and imported the original design files under
 hardware/COPYING.TXT. Neither #233 nor #244 adds Apache-only production code
 to the firmware image. #215 contributes original documentation text under the
@@ -200,6 +204,32 @@ the inherited CC0 Firmware/dio.c and dio.h and are marked
 "CC0-1.0 AND Apache-2.0" for that reason. Moving or modifying a file does not
 remove its provenance or its inherited notice. This family introduces no new
 third-party source tree.
+
+CMSIS-DAP v2 SWD/SWO PERSONALITY
+
+Original new Bus Pirate SWD-port contributions are licensed under the Apache
+License, Version 2.0. This covers cmsis_dap.c/.h, usb_cmsis_dap.c/.h,
+dap_config.h, dap_core.c/.h, dap_internal.h, dap_queue.c/.h, dap_swo.c/.h,
+dap_swo_hw.c, dap/dap_build.c, the CMSIS-DAP/SWD test programs and
+documentation, and the original `0x0A` entry and feature-switch/integration
+additions to inherited Bus Pirate files identified by their scoped notices.
+The module notice is Firmware/programmer_cmsis_dap/NOTICE; the Apache-2.0 text
+is Firmware/programmer_cmsis_dap/LICENSE; the per-file split is recorded in
+Firmware/programmer_cmsis_dap/README.licensing.md.
+
+The Free-DAP core in Firmware/programmer_cmsis_dap/dap/dap.c and dap/dap.h is
+imported unmodified from https://github.com/ataradov/free-dap at commit
+49a30aa350828b6ce16c09620c8d65985a7fdda8. Copyright (c) 2016 Alex Taradov.
+It is BSD-3-Clause; the full text is in
+Firmware/programmer_cmsis_dap/dap/LICENSE and the provenance is in
+Firmware/programmer_cmsis_dap/dap/README.md. It is not relicensed by the
+Apache-2.0 grant above.
+
+The personality adapts the AVRISP-MKII/LUFA re-enumeration and descriptor
+pattern in usb_cmsis_dap.c, which retains its MIT-style terms, and links the
+CC BY 3.0 Bus Pirate v4 USB stack. Those components keep their own terms, as
+the module NOTICE records. This grant does not relicense them, and the combined
+firmware is not uniformly Apache-2.0.
 
 PROVENANCE LIMITS
 

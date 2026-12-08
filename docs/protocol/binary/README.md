@@ -10,8 +10,9 @@ bytes, announces itself as `BBIO1`, and gives direct control of the five header
 I/O lines, the target supply, the pull-up resistors and the in-layer capability
 commands (PWM, ADC, frequency, self-test, edge wait). It is also the gateway to
 the binary sub-protocols: `SPI1`, `I2C1`, `1W01`, `RAW1`, `OCD1`, `PIC1`,
-`XSV1`, and the AVRISP-MKII personality.  The old UART entry `0x03`/`ART1` is
-**removed**: the byte is refused with `0x00` and the layer stays in `BBIO1`.
+`XSV1`, and the AVRISP-MKII and CMSIS-DAP v2 personalities.  The old UART entry
+`0x03`/`ART1` is **removed**: the byte is refused with `0x00` and the layer
+stays in `BBIO1`.
 
 This README is a map, not the manual; the details live in the files below.
 
@@ -39,13 +40,16 @@ This README is a map, not the manual; the details live in the files below.
 - `0x00` re-prints `BBIO1` without resetting anything. `0x0F` replies `0x01`
   and returns to the terminal through a reset.
 - Entry bytes: `0x01` SPI, `0x02` I2C, `0x04` 1-Wire, `0x05` raw wire,
-  `0x06` OpenOCD, `0x07` PIC, `0x08`/`0x09` AVRISP-MKII (v4), `0x18` XSVF
-  (v4).  `0x03` is **refused** with `0x00` and stays in `BBIO1`; the `ART1`
-  UART sub-protocol was removed.  Every remaining entry prints an identifier
-  except `0x08`/`0x09`, which have none and return to `BBIO1` after the
-  startup budget (about **120 s** from attach to the first complete non-empty
-  request on USB, about **5 s** on serial) or after about **5 s** of idle once
-  a complete non-empty request has arrived.  Identifiers and owners are in
+  `0x06` OpenOCD, `0x07` PIC, `0x08`/`0x09` AVRISP-MKII (v4), `0x0A`
+  CMSIS-DAP (v4), `0x18` XSVF (v4).  `0x03` is **refused** with `0x00` and
+  stays in `BBIO1`; the `ART1` UART sub-protocol was removed.  Every remaining
+  entry prints an identifier except `0x08`/`0x09`/`0x0A`, which have none.
+  The AVRISP-MKII entries return to `BBIO1` after the startup budget (about
+  **120 s** from attach to the first complete non-empty request on USB, about
+  **5 s** on serial) or after about **5 s** of idle once a complete non-empty
+  request has arrived.  CMSIS-DAP uses the same **120 s** startup and about
+  **five minutes (300 s)** of inactivity after the last processed request; it
+  detaches CDC and re-enumerates as `04D8:FB01`.  Identifiers and owners are in
   [sub-protocols.md](sub-protocols.md#entry-bytes).
 - Wiring headline: **AUX, MOSI, CLK, MISO, CS and ground**, plus the **ADC**
   pin for the probe and **Vpullup** (`Vpu`) for the pull-up resistors. Entry
@@ -54,6 +58,15 @@ This README is a map, not the manual; the details live in the files below.
   pull-up resistors **on** with a voltage on Vpullup; push-pull output needs
   neither.
 
+The `0x0A` personality is part of the default v4 image, not a separate
+firmware.  From `BBIO1` send `0x0A`; CDC detaches and the v4 re-enumerates as
+`04D8:FB01`.  On exit it releases the SWD pins, restores CDC and the binary
+layer prints `BBIO1`.  It is a probe in its own right: the [CMSIS-DAP v2
+SWD/SWO set](../../programmers/cmsis_dap/README.md) owns the host tool, SWD/SWO
+usage and wiring.  This set keeps only its entry, the USB personality switch,
+the two deadlines and the return; the developer design record is
+[docs/dev/swd-architecture.md](../../dev/swd-architecture.md).
+
 ## Names used in this set
 
 | Firmware form | Meaning |
@@ -61,6 +74,7 @@ This README is a map, not the manual; the details live in the files below.
 | `BBIO1` | binary bitbang identifier; the layer's name |
 | `SPI1` `I2C1` `1W01` `RAW1` `OCD1` `PIC1` `XSV1` | binary sub-protocol identifiers |
 | `ART1` | removed UART identifier; `0x03` is refused |
+| `Bus Pirate v4 CMSIS-DAP` | USB product string of the `0x0A` personality; the DAP product field says `Bus Pirate CMSIS-DAP` |
 | `HiZ>` | terminal prompt after leaving the layer |
 | `AUX` `CS` `AUX1` `AUX2` | header pins; the printed names used in this set |
 | `Vpullup` (`Vpu`, `VPU`) | the pull-up reference pin; the `v` table calls the column `VPU` |
@@ -80,6 +94,7 @@ only where the terminal selection itself is meant.
 | SPI / I2C / 1-Wire / raw wire / OCD / PIC entries | present, unverified | present |
 | UART entry (`0x03`) | refused (`0x00`) | refused (`0x00`) |
 | AVRISP-MKII entries (`0x08`, `0x09`) | — (`0x00`, then `BBIO1`) | present |
+| CMSIS-DAP entry (`0x0A`) | — (`0x00`, then `BBIO1`) | present; not in the all-features custom set |
 | XSVF player (`0x18`) | — (`0x00`, stays in BBIO1) | present |
 | pull-up feed (`0x5x`, sub-protocol modes only) | — (`0x00`) | present |
 | PWM, ADC, frequency, self-test, wait | present, unverified | present |
@@ -94,6 +109,10 @@ verified on hardware.
   BBIO1 command map and the cross-mode command groups. The capability sets own
   the units, ranges, wiring and limits of PWM, ADC, frequency, self-test and
   SMPS; each mode's `binary.md` owns that mode's command set.
+- **The CMSIS-DAP personality is a probe set, not a binary sub-protocol.** The
+  `0x0A` entry, the CDC detach and the return to `BBIO1` are here; the host
+  protocol, SWD/SWO operations, wiring and limits are in
+  [programmers/cmsis_dap/](../../programmers/cmsis_dap/README.md).
 - **No read-back of the configuration.** There is no "report settings" command;
   a host must track the pin directions, speed, output type and wire count it
   set.  There is also **no read-only five-pin read**: every state or direction
@@ -117,6 +136,8 @@ verified on hardware.
   §Leaving the CLI — binary and SUMP entry — the terminal side of the entry
   sequence.
 - [SPEC.md](../../SPEC.md) — the function and capability matrix.
+- [core/usb.md](../../core/usb.md) — the v4 USB CDC stack that carries the
+  binary link and the `0x0A` personality dispatch.
 
 | Mode set | Binary page |
 |---|---|
@@ -129,6 +150,7 @@ verified on hardware.
 | JTAG (OpenOCD, XSVF) | [OCD1 and XSV1](../jtag/README.md) |
 | PIC | [PIC1](../../programmers/pic/binary.md) |
 | AVRISP-MKII | [0x08 / 0x09](../../programmers/avrisp/entry.md) |
+| CMSIS-DAP (SWD/SWO) | [0x0A](../../programmers/cmsis_dap/entry.md) · [developer architecture](../../dev/swd-architecture.md) |
 | self-test | [0x10 / 0x11](../../capabilities/selftest/binary.md) |
 | ADC | [0x14 / 0x15](../../capabilities/adc/binary.md) |
 | PWM, frequency, edge wait | [AUX capability](../../capabilities/auxiliary/README.md) |

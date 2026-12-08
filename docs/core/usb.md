@@ -2,8 +2,9 @@
 
 **Status:** current · maintainer-facing.  Covers the BPv4 USB CDC device
 stack: the transport that carries the terminal, the binary layer and the SUMP
-stream.  v3 does not compile this group; it uses its FTDI serial link and the
-v3 UART code in [`base.c`](system.md).
+stream, and the AVRISP-MKII and CMSIS-DAP personalities that borrow the stack.
+v3 does not compile this group; it uses its FTDI serial link and the v3 UART
+code in [`base.c`](system.md).
 
 The stack derives from JTR's PIC USB/CDC implementation (CC-BY 3.0 headers in
 the files).  It is a full-speed, bus-powered device with no hardware ping-pong
@@ -57,6 +58,13 @@ The PIC24 buffer descriptor table is `usb_bdt[2 + 2 * MAX_EPNUM_USED]` (six
 | endpoint 2 | `0x02` bulk OUT and `0x82` bulk IN, 64-byte max packet |
 | strings | lang `0x0409`, manufacturer `Dangerous Prototypes`, product `Bus Pirate V4 ` (trailing space), serial `00000001` |
 
+These are the **default CDC descriptors**.  The CMSIS-DAP personality loads its
+own device/configuration/string descriptors from
+`programmer_cmsis_dap/usb_cmsis_dap.c`; it does not change the CDC descriptor
+arrays.  The AVRISP-MKII personality likewise changes the identity through its
+own path.  The shared stack below is unchanged apart from the
+`user_configured_init()` dispatch.
+
 ## Initialisation and enumeration
 
 1. `initialize_board()` (v4) calls `initCDC()`: loads the default line coding
@@ -72,7 +80,9 @@ The PIC24 buffer descriptor table is `usb_bdt[2 + 2 * MAX_EPNUM_USED]` (six
 5. `SET_CONFIGURATION(1)` sets `CONFIGURED_STATE` and calls
    `user_configured_init()`: EP1/EP2 are enabled and their BDs are armed,
    `cdc_setup` and the SOF flush handler are registered, and the A/B CDC
-   pointers are reset.
+   pointers are reset.  When a programmer personality owns the device, the
+   same entry point arms that personality's endpoints instead and returns
+   before the CDC setup.
 
 `usb_init()` clears all handler pointers, including the class handler that
 `initCDC()` installed.  The class and SOF handlers are therefore live again
@@ -189,7 +199,7 @@ the accepted nominal seven bytes are still what `GET_LINE_CODING` returns.
 `cdc_uart_capability()` and `cdc_uart_status()` report the validated plan,
 applied validity and rejection reason.  The v4 UART programming owner and the
 profile gate are documented in
-[`docs/protocol/uart/programming-owner.md`](../protocol/uart/programming-owner.md).
+[the UART programming-owner page](../protocol/uart/programming-owner.md).
 
 ## Bulk data path
 
@@ -232,14 +242,66 @@ returns to configured.  When the host is configured but not reading, the IN
 path waits for BD ownership to return (lossless backpressure); there is no
 timeout that drops data.
 
-## AVRISP-MKII personality hook
+## Programmer personality hooks (AVRISP-MKII, CMSIS-DAP)
 
-`user_configured_init()` checks `avrisp_usb_personality_active` before the CDC
-setup.  When the AVRISP personality owns the device, it delegates endpoint
-setup to `avrisp_usb_configure_endpoints()` and returns; the personality then
-uses EP2 directly.  This is the only place `core_usb` calls into
-`programmer_avrisp/`; the personality itself is documented in
-`docs/programmers/avrisp/README.md`.
+`user_configured_init()` tests the USB personality flags before the CDC setup.
+Two paths replace the CDC identity: AVRISP-MKII USB (`0x08`) and CMSIS-DAP
+(`0x0A`).  The AVRISP-MKII serial route (`0x09`) is different: it stays on the
+CDC link and serves framed STK500v2, so it does not use the descriptor switch.
+Only one session runs at a time, and each is entered from `BBIO1` by its own
+byte.
+
+| Personality | Flag | Endpoint setup | Identity |
+|---|---|---|---|
+| CMSIS-DAP v2 (`0x0A`) | `cmsis_dap_usb_personality_active` | `usb_cmsis_dap_configure_endpoints()` | vendor interface, VID/PID `04D8:FB01`, EP2 bulk OUT/IN, 64-byte packets |
+| AVRISP-MKII USB (`0x08`) | `avrisp_usb_personality_active` | `avrisp_usb_configure_endpoints()` | VID/PID `03EB:2104`; documented in `docs/programmers/avrisp/README.md` |
+| AVRISP-MKII serial (`0x09`) | — | CDC path | framed STK500v2 on the CDC link; no identity change |
+
+The two USB personalities use EP2 directly and leave EP1 disabled.  The check
+order is CMSIS-DAP, then AVRISP-MKII, then the normal CDC path; the functions
+are only compiled when their feature switch is set.
+
+### CMSIS-DAP v2 personality
+
+The personality is a **vendor-class USB bulk device**, not a HID CMSIS-DAP
+device.  `usb_cmsis_dap.c` owns the descriptors it loads through `usb_init()`,
+its endpoint pair and the detach/attach sequencing:
+
+| Item | Value |
+|---|---|
+| VID:PID | `04D8:FB01` (`0xFB00` remains the CDC image) |
+| `bcdUSB` / `bcdDevice` | 2.00 / 0.02 (`0x0002`; the same `USB_DEV` constant as the CDC image) |
+| device class | `0x00`; one vendor interface (interface number 0), class `0xFF`, subclass 0, protocol 0 |
+| endpoints | bulk OUT `0x02`, bulk IN `0x82`, 64-byte maximum packets |
+| control endpoint | EP0, 8-byte maximum packet |
+| power | bus powered, 200 mA requested |
+| strings | manufacturer `Dangerous Prototypes`, product `Bus Pirate v4 CMSIS-DAP`, serial `00000001`, interface `CMSIS-DAP` |
+
+The CDC class handler and the SOF flush handler are **not** installed while the
+DAP personality is active; the personality polls EP2 in its own loop.  The
+standard control requests continue to be served by the shared stack.
+
+Entry calls `usb_cmsis_dap_switch_to_dap()`: it disables USB, waits 100 ms,
+sets `cmsis_dap_usb_personality_active`, loads the DAP descriptors with
+`usb_init()` and attaches with a bounded **2 s** SE0 wait; the separate
+**120 s** startup budget starts after attach.  Exit calls
+`usb_cmsis_dap_restore_cdc()`: it detaches, clears the flag, reloads the CDC
+descriptors, calls `initCDC()`, attaches, and waits up to 120 s for the host to
+configure the restored CDC device; a host that never configures retries with a
+120 s bound per attempt.
+
+A USB bus reset or deconfiguration does not end the personality.  The loop
+compares `usb_session_generation()` before and after each transfer, drops
+replies from an old session and waits for the host to configure the DAP
+interface again.  The request unit is one 64-byte OUT packet; the response unit
+is one 64-byte IN packet; a bare ZLP is ignored.  The entry byte, deadlines and
+exit table are in `docs/programmers/cmsis_dap/entry.md`; the module boundary is
+in [swd-architecture.md](../dev/swd-architecture.md).
+
+The AVRISP-MKII USB path is unchanged: it delegates endpoint setup to
+`avrisp_usb_configure_endpoints()` and returns.  These hooks are the only place
+`core_usb` calls into the programmer directories; each personality is
+documented in its own set.
 
 ## Failure modes and edge cases
 
@@ -252,7 +314,9 @@ uses EP2 directly.  This is the only place `core_usb` calls into
 | Malformed line coding | request stalls; stored coding unchanged | the seven-byte payload is validated before it replaces the stored value | resend a valid payload |
 | Invalid OUT count or ZLP | no application byte | recycled silently | none |
 | Suspended bus | no traffic | `usb_suspend()` is a no-op; the stack clears the idle flag and continues | resume the host |
-| Startup held in SE0 | `usb_start()` never returns | waits indefinitely for the bus to leave SE0; the AVRISP personality uses a bounded attach | fix the D+/D- connection or host port |
+| Startup held in SE0 | `usb_start()` never returns | waits indefinitely for the bus to leave SE0; the AVRISP and CMSIS-DAP personalities bound only the SE0 attach wait (CMSIS-DAP 2 s), and the separate 120 s startup budget starts after attach | fix the D+/D- connection or host port |
+| DAP host does not configure the interface | `04D8:FB01` enumerates but no request is served | the personality waits up to 120 s, then restores CDC and returns to `BBIO1` | configure or reopen the host interface |
+| CDC never reconfigures after a DAP session | no prompt | `usb_cmsis_dap_restore_cdc()` retries detach/attach; the CDC descriptors stay loaded | reopen or reset the host port |
 | Endpoint 1 | a host waiting for a CDC notification waits forever | EP1 has a zero-length BD and no notification is queued | use the EP2 data path; do not wait on notifications |
 
 `WakeupUsb` exists in the register layer but the live path never calls it.
@@ -294,5 +358,9 @@ unplug race, bus timing or the electrical layer.
 - [building](../dev/building.md) — build and native tests.
 - [avrisp](../programmers/avrisp/README.md) — the personality that reuses
   this stack.
+- [CMSIS-DAP](../programmers/cmsis_dap/README.md) — the vendor-class bulk
+  personality; design record
+  [swd-architecture.md](../dev/swd-architecture.md).
 - [binary](../protocol/binary/README.md), [sump](../protocol/sump/README.md)
   — the protocols that share the CDC transport.
+- [SPEC.md](../SPEC.md) — the function and capability index.

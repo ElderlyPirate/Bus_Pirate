@@ -43,17 +43,26 @@ The bootloaders remain **5.0** on both boards and were **not rebuilt** at
 | HEX size | 10,391 bytes | 26,042 bytes |
 | HEX SHA-256 | `637c6656b512f2276a87f6c988e4678322a42b7cce9f4073e9ebc0c1294a8b30` | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
 
+**Release artifact check.** Before calling an image image-ready, hash the four
+files named in the two tables above and compare each size and SHA-256 with the
+recorded value.  The two application HEX files must match the
+`VERSION=d82945f6` build; the two bootloader HEX files must match the carried
+**5.0** images.  A file whose size or hash differs is not the recorded artifact.
+
 The `-DVERSION` value embedded by the Makefile is the Git short head at build
 time.  The documentation head that contains this record is a later docs-only
 commit; it changes no firmware source.  The exact relationship is recorded
 under §Build provenance below.
 
-The composition and merge order are recorded in
-[COMBINED.md](../../COMBINED.md): core, then the family branches, then
-#233 -> #245 -> #203 -> #214 -> #244 -> #215 (docs), then the #245 raw-wire
-bit-3 follow-up and the #245 legacy UART removal.  The current head `d82945f6`
-is the merge of the **CMSIS-DAP SWD/SWO family** onto that combined image; its
-firmware tree adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
+The required PR merge order and the local composition history are recorded
+separately in [COMBINED.md](../../COMBINED.md).  The required order is core,
+then every family branch (including the **CMSIS-DAP SWD/SWO family**, in the
+family block), then the integration steps `#233 -> #245 -> #214`, with #245 at
+its final head `a49b5e63` (including the raw-wire bit-3 and legacy-UART-removal
+follow-ups), and the **#215 documentation publication last**; #203 (build) and
+#244 (hardware) are build/hardware units, not PR-order rows.  The local
+combined-branch tip is `d82945f6`; the SWD
+firmware adds `Firmware/programmer_cmsis_dap/`, the `0x0A` entry in
 `protocol_binary/binary_io.c`, the UART2 SWO receive takeover in
 `protocol_uart/uart2.c`, and a small CDC dispatch touch, plus the Makefile and
 project wiring.  The round-1 documentation audit fixes follow as docs-only
@@ -81,11 +90,14 @@ needs a deliberate feature or optimization decision.
   at a different head produces a different hash by design; compare hashes only
   at the same source head and `VERSION`.  A docs-tip build without `VERSION`
   embeds the docs commit hash and differs only in the banner and hash.
-- **Image status:** image-ready means the four HEX files were produced by the
-  documented command-line build at the recorded head and passed the native,
-  bootloader and host checks.  It does **not** mean hardware-qualified,
-  USB-qualified or target-qualified.  The SWD personality has separate bench
-  evidence on its family probe images; see
+- **Image status:** the two application HEX files were produced by the
+  documented command-line build at `d82945f6`; the two **5.0** bootloader HEX
+  files are carried from the earlier build and were **not** rebuilt at this
+  head.  The SWD/UART/AVRISP native slice was run on the family image; the
+  bootloader and host checks are carried from `2c632c52`.  The merged image is
+  build/native verified, not fully bench-requalified.  It does **not** mean
+  hardware-qualified, USB-qualified or target-qualified.  The SWD personality
+  has separate bench evidence on its family probe images; see
   [swd-verification.md](swd-verification.md).
 
 ## Documentation provenance

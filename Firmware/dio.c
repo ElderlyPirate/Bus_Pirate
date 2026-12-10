@@ -15,12 +15,32 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#212 additions only).
+ * Original #212 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and tool_basic/NOTICE.
+ * Scope: the #212 capability include/dispatch integration only, not inherited DIO code.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ */
+
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "dio.h"
 
 #ifdef BP_ENABLE_DIO_SUPPORT
 
 #include "base.h"
-#include "binary_io.h"
+#include "protocol_binary/binary_io.h"
+
+extern mode_configuration_t mode_configuration;
 
 /**
  * Bit #9 indicates whether it is to set the pin state or the pin direction.
@@ -37,3 +57,7 @@ unsigned int dio_write(unsigned int value) {
 }
 
 #endif /* BP_ENABLE_DIO_SUPPORT */
+
+void dio_setup_prepare(void) {
+	mode_configuration.write_with_read = NO;
+}

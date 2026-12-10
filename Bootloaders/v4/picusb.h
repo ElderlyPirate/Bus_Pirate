@@ -16,11 +16,7 @@
 #define DTSEN 0x08u
 #define BSTALL 0x04u
 #define USB_EP_CONTROL 0x0Du
-#define USB_EP_IN 0x15u
-#define USB_EP_INOUT 0x1Du
 #define USB_UEP ((volatile unsigned int *)&U1EP0)
-#define USB_UEP1 U1EP1
-#define USB_UEP2 U1EP2
 /* DS39897C 18.2: byte count then flags then a 16-bit data RAM address. */
 typedef struct {
     volatile uint8_t BDCNT;

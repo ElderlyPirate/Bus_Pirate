@@ -48,6 +48,7 @@ class LinkedImages(unittest.TestCase):
             self.assertTrue(pc < 0x200 or 0x400 <= pc < 0x2000 or pc >= 0x2ABFA,
                             hex(pc))
         self.assertFalse(any(0x2000 <= a // 4 * 2 < 0x2ABFA for a in memory))
+        self.assert_map_fit('v4',0x400,7156)
 
     def test_v3_layout(self):
         memory = self.image("v3")
@@ -66,5 +67,16 @@ class LinkedImages(unittest.TestCase):
         import re
         end = int(re.search(r"0x([0-9a-f]+)\s+loader_end", map_text)[1], 16)
         self.assertLessEqual(end, 0xABF8)
+        self.assert_map_fit('v3',0xA800,1016)
+
+    def assert_map_fit(self,revision,origin,budget):
+        import re
+        text=(ROOT/revision/'build'/('bp'+revision+'-bootloader.map')).read_text()
+        match=re.search(r'"program" Memory  \[Origin = 0x([0-9a-f]+), Length = 0x([0-9a-f]+)\]',text)
+        self.assertIsNotNone(match)
+        self.assertEqual((int(match[1],16),int(match[2],16)),(origin,budget))
+        physical=int(re.search(r'Total "program" memory used \(bytes\):\s+0x[0-9a-f]+\s+\((\d+)\)',text)[1])
+        self.assertEqual(physical%3,0)
+        self.assertLessEqual(physical//3*2,budget)
 
 if __name__ == "__main__": unittest.main()

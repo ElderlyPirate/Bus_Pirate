@@ -1,91 +1,108 @@
-<!--
-SPDX-FileCopyrightText: 2026 Bus Pirate contributors
-SPDX-License-Identifier: Apache-2.0
-Original #214 V4 bootloader documentation; see ../NOTICE and
-../../LICENSES/Apache-2.0.txt. The inherited USB/CDC stack remains CC BY 3.0.
--->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Bus Pirate v4 DFU Loader 5.0
 
-# Bus Pirate v4 USB Bootloader
+PIC24FJ256GB106, USB DFU 1.1 on EP0 only, `04D8:FAFF`. This is a DFU-mode
+interface (`FE/01/02`), not a runtime DFU interface or a serial device.
+There is no CDC, ds30, old-host fallback, DfuSe address command or self-upgrader.
+Install the production loader once through ICSP; retain ICSP recovery.
 
-PIC24FJ256GB106, USB CDC `04D8:FAFF`, loader 5.0. One source set; no
-PIC18 variants, alternate-device implementations or unused buffering modes.
+## Fixed Layout
 
-## Fixed Layout And Flash Safety
-
-All addresses below are PIC program/table addresses:
+All addresses are PIC program/table addresses; Intel HEX byte offsets are twice
+these values. PC units are not physical flash bytes (two PC units = three bytes).
 
 | Item | Address |
 | --- | --- |
-| Hardware reset GOTO | `0x0000` -> `0x0400` |
+| Reset GOTO | `0x0000` -> `0x0400`, opcode `0x04` |
 | IVT / AIVT | `0x0004` / `0x0104` |
-| Loader allocation | `0x0400` through `0x1FFF` |
-| Version | `0x1FF6` = `0x0500` (5.0) |
+| Loader code budget | `0x0400`..`0x1FF3`, 7,156 PC units |
+| Version word | `0x1FF6` = `0x0500` |
 | Application entry | `0x2000` |
-| Protected configuration erase page | `0x2A800` through `0x2ABFF` |
+| Protected configuration erase page | `0x2A800`..`0x2ABFF` |
 | CONFIG3 / CONFIG2 / CONFIG1 | `0x2ABFA` / `0x2ABFC` / `0x2ABFE` |
-| Persistent entry flag / signature | RAM `0x47FA` / `0x47FC` |
+| Persistent request flag / signature | RAM `0x47FA` / `0x47FC` |
 
-CONFIG1/2 remain `0x3E7F` / `0x239E`; the 12 MHz primary crystal and DIV3
-PLL settings yield the USB 48 MHz clock and FCY=16 MHz. Full rows are staged,
-programmed and verified, with DISI protecting the key sequence. Erases are
-bound to an accepted page; rows are aligned and checked against the complete
-loader/configuration windows before any table write. Page zero is allowed for
-application vectors but its reset GOTO always points to `0x0400`.
+CONFIG1/2 remain `0x3E7F` / `0x239E`. The 12 MHz primary crystal and DIV3 PLL
+settings yield USB 48 MHz and FCY=16 MHz. There is no application repartition
+or application-side change. NORMAL held, a PGC/PGD strap at reset, or the
+existing signature/flag request forces residency. Otherwise a nonblank first
+instruction at `0x2000` permits handoff. This presence guard is not a full-image
+checksum at every boot. Handoff releases loader pull-ups, outputs and Timer1;
+RB9 is the target supply enable, never an activity LED, and stays off.
 
-## Entry And Exit
+## Standard DFU Host
 
-NORMAL held, a PGC/PGD jumper, or the existing firmware signature plus entry
-flag forces residency. Otherwise the loader reads the first application
-instruction at **`0x2000`, not `0x4000`** and remains resident if it is erased.
-Both its low 16 bits and high byte are checked. This is a presence guard, not
-an image checksum or a guarantee against interrupted application programming.
-The flag is consumed once; application handoff releases jumper/button
-pull-ups, outputs and the loader timer. RB9 is the target supply enable,
-never an activity LED, and is held off throughout loader execution.
+Use `dfu-util` 0.11 on Windows or Linux, not a custom transport host. The DFU
+serial is `BP4DFU50`, distinct from the old serial loader instance. Microsoft
+OS 1.0 WCID descriptors advertise WinUSB; automatic driver binding still needs
+hardware qualification. If Windows caches an old driver for this VID/PID,
+bind **only the DFU instance**, not the application CDC device or XM64, to
+WinUSB. Linux needs libusb and appropriate device permissions. No Windows
+fwupd dependency exists. See ../README.md for qualification status.
 
-Restart acknowledges the command without overwriting an SIE-owned buffer,
-waits for IN completion (bounded to 250 ms), detaches for 100 ms, then resets.
-A blank application returns to the loader. Interrupted packets require a new
-hello after a 1 s idle timeout. USB reset, reconfiguration and endpoint halt
-invalidate partial protocol state and pending erase; no stale packet may write.
+From the repository root, with the loader resident:
 
-## USB Implementation
+```sh
+python Bootloaders/host/dfu_image.py application.hex --output application.dfu
+dfu-suffix -c application.dfu
+dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -D application.dfu
+dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -U readback.bin
+python Bootloaders/host/dfu_image.py application.hex --verify-upload readback.bin
+```
 
-The stack is deliberately polled: no fast path drops EP0 transactions and
-no ISR shares C state with the parser. Hardware-updated BDs are volatile,
-512-byte aligned, and use the PIC24 count/status/address layout. EP0 is 8
-bytes; EP1 IN advertises a ten-byte notification endpoint; EP2 IN/OUT are
-64-byte bulk endpoints. Boot replies are only 1/4 bytes, so each is already a
-short packet; the firmware's streaming/ZLP machinery is unnecessary here.
+The download is destructive to application flash. Do not send an arbitrary
+binary/HEX file directly to DFU. After verified manifestation, remove any
+entry strap/release NORMAL and request a USB reset with `dfu-util ... -R`
+(append `-R` to the final upload command if desired). A reset after successful
+manifestation detaches for 100 ms and resets the PIC; a retained strap stays
+resident. No DfuSe-only `-s ...:leave` is used. **Never run ICSP with a PGC/PGD
+jumper fitted.** Ask the owner for physical reset/replug/wiring changes.
 
-EP0 tracks data/status phases, DATA1 status OUT, descriptor termination,
-deferred SET_ADDRESS, stalls and SETUP cancellation. Requests validate type,
-direction, recipient, interface, endpoint, index, selector and length. Invalid
-descriptors/endpoints stall before any array traversal. GET_STATUS does not
-modify a BD. Configuration zero disables all non-control endpoints. Halt
-changes stop that DMA direction before reclaiming its BD and reset toggles.
-Line coding is exactly seven wire bytes, never a native enum/struct ABI;
-unsupported requests stall. OUT ZLPs are recycled, not delivered as bytes.
+## Download File Format
 
-Timer1 supplies deadlines independently of USB SOF, so unplug/suspend cannot
-freeze protocol timeouts. Idle enumeration is intentionally indefinite, but
-never blocks USB servicing. Full USB suspend-current compliance is not
-claimed: this loader does not implement board-wide low-power sleep.
+The standard DFU payload is an opaque sequence of 256-byte blocks; no DFU
+protocol extension is used. `dfu_image.py` validates application HEX and emits:
 
-Build/test via `../Makefile`; see `../README.md` for the manual audit, passing
-5.0 loader-only bench and subsequent final combined application upload. The 5.0
-hello is `F1 05 00 4B`; the reset GOTO opcode remains `0x04`, not `0x05`.
+| Block | Contents |
+| --- | --- |
+| 0 | `BP4D`, little-endian u16 row count at 4, u16 transfer size 256 at 6, CRC32 at 8, u16 target `0x1019` at 12, `FF` padding through 255 |
+| 1..N | Canonical 64-instruction rows: low/high/upper/zero-phantom bytes; block 1 maps program address zero |
+| File suffix | Standard 16-byte DFU 1.1 suffix, VID/PID/release and suffix CRC; stripped by dfu-util before transfer |
 
-The owner's final combined `Firmware/bpv4.hex`, built from final head
-`14256fd5`, SHA-256
-`F15412B85A9C059E1C2D231C2316CB6FB8B5E4DFA59C0D8B2A1370F530E606D0`,
-is now uploaded through bootloader 5.0. All 472 application rows plus eight
-vector rows are accepted after loader-side flash readback, not an independent
-application dump. Automatic post-flash restart returns to COM6 `04D8:FB00`,
-banner `Bus Pirate v4` / `ElderlyPirate Firmware v9.0` / build `14256fd5`,
-`HiZ>`, and a second responsive info query; no resident `04D8:FAFF` loader.
-No ICSP command or manual reset/replug is used for that upload/check.
+CRC32 is the standard reflected/zlib CRC of all N raw rows. N is 65..1,360.
+The physical reset is normalized to GOTO `0x0400`; loader rows are canonical
+erased placeholders, never writable. The configuration erase page is excluded;
+config records in an application HEX are not programmed. Nonblank loader data,
+other protected-page data, out-of-range addresses, invalid phantom bytes,
+conflicting records, malformed checksums and blank application entry fail closed.
 
-The 5.0 loader-only bench and this application upload are fresh evidence.
-NORMAL-held and PGC/PGD-jumper physical entry cases were exercised on 4.15 and
-were not repeated on 5.0. See `../README.md` for the separate evidence paths.
+UPLOAD is deliberately **raw canonical flash, not the download file format**:
+1,360 rows (348,160 bytes), loader region masked as erased, no metadata/suffix.
+It ends with a standard short transfer. The verifier requires a complete upload
+and compares vectors plus the input's declared/padded extent. It does not claim
+that undeclared trailing flash was erased or substitute for an independent ICSP
+dump. Convert the original application HEX for a new download; do not download
+the raw upload as though it were a capsule.
+
+## Write And Recovery Invariants
+
+The metadata target, geometry and padding are checked before the first erase.
+The entry page at `0x2000` is erased first; its first row is staged in RAM and
+programmed/read back only after all blocks and CRC pass and manifestation
+completes. Interrupted/error/aborted transfers cannot commit that entry. NVM
+starts only after the GETSTATUS transfer's status ACK. Each row is checked
+against loader/configuration windows and read back after programming. USB
+reset/reconfiguration/ABORT discard pending jobs and partial control writes.
+The OUT data stage has a 1 s deadline independent of USB SOF.
+
+Page zero contains reset/IVT. Power loss during its erase/reset rewrite still
+requires ICSP recovery; the fixed partition cannot make this window atomic.
+There is no authenticity/signature check: CRC and readback detect corruption,
+not an untrusted firmware publisher. Full USB suspend-current compliance is
+not claimed; board-wide low-power sleep is not implemented.
+
+Native tests execute production DFU, EP0 and RTSP code with hardware stand-ins,
+including complete host-generated capsules across program-address banks. They
+are not an electrical model or evidence of Windows driver/USB timing behavior.
+The inherited USB stack retains CC BY 3.0 and board initialization retains CC0;
+new DFU code/tables are Apache-2.0. See COPYING-USB.txt and ../NOTICE.

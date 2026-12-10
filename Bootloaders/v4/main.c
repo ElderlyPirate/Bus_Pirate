@@ -10,9 +10,8 @@
 #include <xc.h>
 #include <stdbool.h>
 #include <stdint.h>
-#include "bootloader.h"
+#include "dfu.h"
 #include "usb_stack.h"
-#include "cdc.h"
 
 #pragma config WPFP = WPFP511
 #pragma config WPDIS = WPDIS
@@ -73,8 +72,8 @@ int main(void) {
     delay_ms(100); /* Button/jumper inputs settle; not an entry timeout. */
     TBLPAG = 0;
     if (!requested && PORTCbits.RC14 && PORTBbits.RB7 &&
-        !(__builtin_tblrdl(APPLICATION_ADDRESS) == 0xFFFF &&
-          (__builtin_tblrdh(APPLICATION_ADDRESS) & 0xFF) == 0xFF)) {
+        !(__builtin_tblrdl(APP_ADDRESS) == 0xFFFF &&
+          (__builtin_tblrdh(APP_ADDRESS) & 0xFF) == 0xFF)) {
         CNPU2bits.CN25PUE = 0;
         CNPU1bits.CN0PUE = 0;
         TRISBbits.TRISB6 = 1;
@@ -86,14 +85,14 @@ int main(void) {
     CNPU2bits.CN25PUE = 0;
     TRISBbits.TRISB6 = 1;
     usb_init();
-    boot_init();
+    dfu_reset();
     for (;;) {
         usb_handler();
-        boot_poll();
+        dfu_poll();
         LATBbits.LATB10 = usb_configured();
-        if (boot_restart) {
+        if (dfu_restart) {
             if (!restart_time) restart_time = usb_millis();
-            if (cdc_tx_ready() || (uint16_t)(usb_millis() - restart_time) >= 250u) {
+            if (usb_control_idle() || (uint16_t)(usb_millis() - restart_time) >= 250u) {
                 U1CONbits.USBEN = 0;
                 delay_ms(100); /* Make the detach visible before software reset. */
                 __asm__ volatile("reset");

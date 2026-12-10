@@ -40,22 +40,17 @@ Original #214 work:
 
 * Bootloaders/Makefile, README.md and .gitignore: the single maintained
   bootloader tree, build/test entry points and version/layout documentation.
-* Bootloaders/v3/Makefile, README.md and config.c: the reproducible XC16 v3
-  build, the retained ds30 configuration and the V3 board/layout notes.
+* Bootloaders/v3/Makefile, README.md, p24qp.s and config.c: the reproducible
+  XC16 V3 build, AN1157/P24QP framing/dispatch and board/layout notes.
 * Bootloaders/v4/Makefile, README.md, flash.c and COPYING-USB.txt: the
   reproducible XC16 v4 build, board/layout notes, the original RTSP
   erase/write/readback implementation and the rewritten USB license summary.
-* Bootloaders/tests/: the native V3/V4 state-machine harnesses, HEX/image
-  checks, opt-in V4 bench regressions and the host-tool unit runner, including
+* Bootloaders/tests/: the production-assembly V3 interpreter, native V4
+  EP0/DFU/RTSP harnesses, HEX/YAML/image checks and unit runner, including
   their portable paths and strict-C99 build flags.
-* Bootloaders/pirate-loader/README.md and the original #214 host-tool changes
-  in pirate-loader.c and CMakeLists.txt: modern toolchain support, bounded
-  Intel HEX parsing across 64 KiB records, clone handshake handling, clearer
-  port errors, fire-and-forget restart and the revised static-runtime build.
-* The V4 loader rewrite in bootloader.c/bootloader.h, the V4 board-entry
-  changes in main.c, the V3 ds30 framing/geometry rewrite in ds30loader.s and
-  settings.inc, and the V4 USB/CDC state-machine rewrite in usb_stack.c,
-  cdc.c, descriptors.h, picusb.h and boot_config.h. The inherited licenses and
+* The V4 DFU 1.1 implementation in dfu.c/dfu.h and descriptors.h, the V4
+  board-entry changes in main.c, and the V4 EP0-only USB state-machine rewrite
+  in usb_stack.c, picusb.h and boot_config.h. The inherited licenses and
   credits in those files remain; only the original #214 changes are new
   Apache-2.0 contributions.
 * The MPLAB X source-list changes in the retained project configuration XML
@@ -65,30 +60,32 @@ PER-COMPONENT TERMS AND EXCLUSIONS
 
 * Upstream Bus Pirate: Dangerous Prototypes and Bus Pirate project material
   carrying the CC0 dedication retains CC0. Examples include the inherited V4
-  main.c board initialization, the original host-tool skeleton and the
+  main.c board initialization and the
   inherited project configuration. Moving, rewriting or building that material
   does not erase its provenance or notices.
 
-* ds30 loader: the V3 ds30loader.s and settings.inc and the ds30-compatible
-  V4 bootloader.c/bootloader.h derive from Mikael Gustafsson's ds30 Loader and
-  retain its GPL notice. The GPLv3 text is Bootloaders/v3/COPYING.txt. The
-  original #214 changes are Apache-2.0 contributions, but the combined ds30
-  derivative remains subject to the inherited GPL terms; this notice does not
+* V3 firmware: p24qp.s retains Mikael Gustafsson's inherited ds30 board-entry
+  and RTSP sequence provenance, but not its serial protocol or legacy entry.
+  The GPLv3 text is Bootloaders/v3/COPYING.txt. The original #214 changes are
+  Apache-2.0 contributions, but the combined derivative remains subject to
+  the inherited GPLv3-or-later terms; this notice does not
   relicense it or declare the combined loader a permissively licensed work.
 
-* V4 USB/CDC: usb_stack.c, usb_stack.h, cdc.c, cdc.h, descriptors.h,
-  picusb.h and boot_config.h derive from the Honken/JTR Bus Pirate USB stack
+* V4 USB: usb_stack.c, usb_stack.h and picusb.h derive from the Honken/JTR USB stack
   and retain the Creative Commons Attribution 3.0 Unported terms and JTR
   credits. See Bootloaders/v4/COPYING-USB.txt and
   https://creativecommons.org/licenses/by/3.0/. CC BY is not CC BY-SA. The
   original #214 rewrite is an Apache-2.0 contribution; it is not a
   relicensing of the inherited stack.
 
-* pirate-loader: the inherited host tool and its test scripts retain their
-  existing project terms; the retained CMakeLists.txt and test scripts carry
-  the project's CC0 dedication. The original #214 changes are Apache-2.0
-  contributions. The host tool is a separate program and is not relicensed by
-  the firmware notices.
+* P24QP host: Bootloaders/v3/host/p24qp.py is the Python 3 port of
+  scripts/P24qp.py, Copyright (C) 2009 Joseph Jezak <josejx@gentoo.org>.
+  The host, its shared HEX layer in Bootloaders/host/ihex.py, and the DFU image
+  converter importing it retain GPL-2.0-or-later, not the Apache grant. The
+  complete GPLv2 text is Bootloaders/host/COPYING. The historical host's credits
+  and license are preserved; its upstream source reference and modernization
+  scope are documented in Bootloaders/v3/host/README.md. Host YAML metadata
+  and its documentation are original Apache-2.0 contributions where marked.
 
 * Microchip device support: the PIC24 linker scripts carry Microchip's
   BSD-style redistribution notice, including its copyright, conditions and

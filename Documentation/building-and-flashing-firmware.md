@@ -49,73 +49,30 @@ The firmware will be saved in `/Firmware/busPirate.X/dist/BusPirate_v3/productio
 
 ## Building Loaders
 
-***BusPirate v4 - pirate-loader***
-```bash
-cd Bootloaders/BPv4-bootloader
-cmake .
-make
-```
+The maintained loader tree and build entry point are
+[Bootloaders/README.md](../Bootloaders/README.md). Build the production images
+with `make -C Bootloaders`, then run `make -C Bootloaders test` before hardware
+access. Images and maps are under `Bootloaders/v3/build/` and
+`Bootloaders/v4/build/`; MPLAB X source lists live beside each loader.
 
-# Packaging
+# Flashing Applications
 
-For a release, the following components need built as production artifacts (Clean and build) in MPLABX:
+Loader 5.0 uses two different transports:
 
-* bpv3
-  * bpv3-firmware.hex - Firmware/busPiriate.X/dist/BusPirate_v3/production/busPirate.X.production.hex
-  * bpv3-bootloader45.hex - Bootloaders/BPv3-bootloader/firmware-v4.5/ds30loader.X/dist/.../xxx.hex
-* bpv4
-  * bpv4-firmware.hex - Firmware/busPirate.X/dist/BusPirate_v4/production/busPirate.X.production.hex
-  * bpv4-bootloader1.hex - Bootloaders/BPv4-bootloader/firmware-v1/bpv4-bootloader.X/dist/.../xxx.hex
+* [V3 AN1157/P24QP](../Bootloaders/v3/host/README.md): the historical Python
+  host ported to Python 3, with host-side YAML metadata.
+* [V4 USB DFU 1.1](../Bootloaders/v4/README.md): convert the application HEX
+  with `Bootloaders/host/dfu_image.py`, then use standard `dfu-util` block
+  download and raw upload/readback on Windows or Linux.
 
+Follow the board-specific guide, including its qualification limits. Do not
+use superseded host binaries, old source paths, or treat a reported update
+failure as success. The application partition and `$` signature-based entry
+remain unchanged; the V4 loader is a DFU USB device, not a COM port.
 
-# Flashing via pirate-loader
-
-*Warning: This section is bound to change really soon*
-
-To flash the firmware onto a Bus Pirate, there is a tool called Pirate-Loader. This tool is included in the Bus Pirate Github repository, so there's nothing extra to download. 
-
-Simply navigate to `Bus_Pirate/package/BPv3-firmware` if you have a Bus Pirate v3 hardware board. Here you will find pirate-loader_lnx, pirate-loader_mac and pirate-loader.exe, for the respective platforms. When you see `pirate-loader` in a command in this section replace it with either `./pirate-loader_lnx` `./pirate-loader_mac` or `pirate-loader.exe`, depending on your platform. You may wish to copy pirate-loader to another location or add it to your PATH environment variable. 
-
-Before we can flash the firmware, we need to trigger the Bus Pirate bootloader. There are two ways to do this. On a Bus Pirate with bootloader v4+, you can simply type `$` at the Bus Pirate TTY prompt and press enter, then close the TTY to free up the connection. If this doesn't work for you, you can use the second method, which is to connect the PGC and PGD pins with a jumper cable. When you are in the bootloader, the MODE LED of the Bus Pirate will stay on.
-
-Now we are ready to use pirate-loader. The usage is as follows: 
-
-`pirate-loader --dev=X --hex=Y`
-
-X is the Bus Pirate port name on your system
-Y is the firmware file name to load
-
-On a Windows system, the port name will be some COM port, something like `COM10`. On a Mac or Linux System, it's the path to the device file, in my case this is `/dev/ttyUSB0`.
-
-Recall that our firmware file is saved in `Bus_Pirate/Firmware/busPirate.X/dist/BusPirate_v*/production/busPirate.X.production.hex`
-
-So our command will be something like
-`pirate-loader --dev=COM10 --hex=../../Firmware/busPirate.X/dist/BusPirate_v[3 or 4]/production/busPirate.X.production.hex`
-
-You should see pirate-loader report it's progress, finishing with `Firmware updated successfully :)!`
-
-If you see `Error updating firmware :(`, but it progresses past page 41, this is actually a successful result. 
-
-All that's left now is to reboot the Bus Pirate (removing the jumper if necessary), and type `i` at the prompt to see the version number. At the time of this writing, the most current version of the firmware is v7.1 and I see the following:
-
-```
-Bus Pirate v3.5
-Community Firmware v7.1 - goo.gl/gCzQnW [HiZ 1-WIRE UART I2C SPI 2WIRE 3WIRE PIC DIO]
-Bootloader v4.4
-DEVID:0x0447 REVID:0x3046 (24FJ64GA00 2 B8)
-```
-
-# Flashing via pickit2
-
-* Ensure the Bus Pirate is unplugged (The PicKit2 Powers it)
-* Attach the PicKit2 to the Bus Pirate. (Triangle to Triangle. One pin may be extra)
-* Download the firmware and bootloader for your device.
-
-```
-# Erase your Bus Pirate
-pk2cmd -P -F
-# Flash the pirate-loader bootloader
-pk2cmd -P -M -F XXX-bootloader.hex
-# Flash the firmware
-pk2cmd -P -M -F XXX-firmware.hex
-```
+Installing these loaders initially requires ICSP, not an old-loader software
+upgrade. Preserve a fresh full target image/hash and recovery method first.
+Follow the programmer's power/voltage and pin-1 instructions; do not assume a
+programmer should power an already USB-powered target. **Never run ICSP with
+the PGC/PGD entry jumper fitted.** Power loss while page zero is erased can
+still require ICSP recovery on either fixed layout.

@@ -72,14 +72,47 @@ download/upload or Windows driver-binding result is implied by that check.
 
 **V3: hardware-unverified; no V3 board is available.**
 
-V4: production/native readiness is met. XM64 enumerates on COM9 as `1209:0002`;
-`picprog.py --port COM9 ping` returns `Pong - programmer alive` (liveness only).
-The available wiring diagram identifies signals but does not establish physical
-BPv4 pin-1 orientation. A header photo and explicit confirmation of no PGC/PGD
-jumper are requested before target-side ICSP. `id`, `linecheck` and `read-config`
-have not run; no linecheck PASS or target identity is claimed.
+### V4 Preflight PASS; Backup Timeout Stops Flashing
 
-No target backup, erase, flash or DFU hardware transfer has run. The current
-target image is not changed by the programmer ping. Preserve a fresh full
-target image/hash and recovery method after the wiring gate and before any
-destructive work. Do not flash prototypes or reuse old-loader bench claims.
+On 2026-12-10 the owner confirms the previously used wiring, with pins 2/VDD
+and 6 open and **no PGC-PGD jumper fitted**. This clears the earlier physical
+orientation/no-jumper hold. XM64 enumerates on COM9 as `1209:0002`.
+
+The production DFU HEX is rechecked against the owner-authorized SHA-256
+`18834de4cf4cd406ecfe9e97d93506e5b7043c9361ce5a830c42bd77c9275a8f`
+before any programmer command. No size prototype is used.
+
+| Preflight command | Observed result | Status |
+| --- | --- | --- |
+| `picprog.py --port COM9 ping` | Programmer alive | PASS |
+| `picprog.py --port COM9 id` | DEVID `0x001019`, revision `0x00000004` | PASS |
+| `picprog.py --port COM9 linecheck` | PGD pull-up/down `1/0`; MCLR `1/1` | PASS |
+| `picprog.py --port COM9 read-config` | CW1 `0x3E7F`, CW2 `0x239E` | PASS |
+
+The programmer holds the target in reset during the PGD pull test, so PGD
+following its weak pulls is the expected high-impedance reading, not by itself
+proof of a disconnected wire. The preceding correct device ID establishes
+successful ICSP communication; MCLR reads externally high with either pull.
+These observations do not constitute production DFU qualification.
+
+A read-only backup helper uses the existing `picprog.Programmer.read_data`
+API for the full program/configuration range `0x000000`..`0x02ABFE`, followed
+by a planned second complete read comparison. **The host shell's 600,000 ms
+execution limit terminates this attempt during its initial full read.** Its
+last logged progress address is `0x028000`. No complete backup BIN/HEX or
+backup-result/hash record is produced, and the second read is not reached.
+No backup reader process remains after the timeout.
+
+**STOP:** no further target commands, erase, write, flash or DFU transfers are
+issued after the timeout. No target flash contents are modified by this attempt.
+This is a host execution-limit failure, not evidence that the production DFU
+firmware fails. Windows binding/enumeration, DFU download/upload, application
+return, physical entry paths, recovery and repeat cycles remain untested.
+
+Fresh logs, the exact read-only helper and machine-readable stop record are
+retained locally under ignored
+`tests/build/dfu-hardware-20261210-132547/`. Do not treat this partial attempt
+as a recoverable full-image backup. A complete, independently re-read backup,
+hash and recovery material remain mandatory before any destructive operation.
+Resume only with owner authorization; use a suitably long-lived, incrementally
+persisted backup operation rather than repeating the timed-out foreground job.

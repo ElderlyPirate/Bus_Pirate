@@ -36,6 +36,7 @@ static void arm_out(uint8_t flags) {
 }
 
 static void stall(void) {
+    dfu_cancel_detach();
     phase = STALLED;
     address_pending = 0xFF;
     usb_bdt[1].BDSTAT = UOWN | BSTALL;
@@ -203,6 +204,7 @@ static void transaction(uint8_t status) {
     token = usb_bdt[bd].BDSTAT & 0x3C;
     if (bd == 0 && token == 0x34) {
         /* SETUP aborts every old transfer, including deferred SET_ADDRESS. */
+        dfu_cancel_detach();
         if (phase == DATA_OUT) dfu_control_error();
         usb_bdt[1].BDSTAT = 0;
         phase = IDLE;
@@ -229,6 +231,7 @@ static void transaction(uint8_t status) {
             if (address_pending != 0xFF) U1ADDR = address_pending;
             address_pending = 0xFF;
             phase = IDLE;
+            dfu_detach_complete();
         }
     } else if (bd == 0 && token == 0x04) {
         if (phase == DATA_OUT) {

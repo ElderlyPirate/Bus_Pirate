@@ -14,6 +14,8 @@ uint8_t dfu_setup(const uint8_t *s);
 void dfu_received(void);
 void dfu_control_error(void);
 void dfu_status_complete(void);
+void dfu_cancel_detach(void);
+void dfu_detach_complete(void);
 void dfu_poll(void);
 uint8_t flash_erase(uint32_t address);
 uint8_t flash_program(uint32_t address,const uint8_t *raw);

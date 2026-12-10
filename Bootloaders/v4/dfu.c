@@ -5,7 +5,9 @@
 #include <string.h>
 #include "dfu.h"
 enum { DFU_IDLE=2, DFU_SYNC=3, DFU_BUSY=4, DFU_DOWNLOAD=5, DFU_MSYNC=6, DFU_MANIFEST=7, DFU_UPLOAD=9, DFU_ERROR=10 };
-static uint8_t state=DFU_IDLE, status, job, manifested, job_ready;
+static uint8_t state=DFU_IDLE, status, job, manifested, job_ready, detach_pending;
+/* CLRSTATUS/ABORT must not bless a partially programmed entry row. */
+static uint8_t application_invalidated;
 static uint16_t next, block, rows;
 static uint32_t crc, wanted;
 static uint8_t data[DFU_TRANSFER], entry[DFU_TRANSFER], reply[6];
@@ -13,9 +15,13 @@ uint8_t dfu_restart;
 static uint32_t dword(const uint8_t *p) {
     return (uint32_t)usb_word(p)|((uint32_t)usb_word(p+2)<<16);
 }
-static void fail(uint8_t error) { status=error;state=DFU_ERROR;job=job_ready=0; }
+static void fail(uint8_t error) { status=error;state=DFU_ERROR;job=job_ready=detach_pending=0; }
 void dfu_control_error(void) { if(state!=DFU_ERROR)fail(15); }
 void dfu_status_complete(void) { if(job)job_ready=1; }
+void dfu_cancel_detach(void) { detach_pending=0; }
+void dfu_detach_complete(void) {
+    if(detach_pending) { detach_pending=0;dfu_restart=1; }
+}
 static uint32_t update(uint32_t sum,const uint8_t *p) {
     unsigned int i,b;
     for(i=0;i<DFU_TRANSFER;++i) {
@@ -24,7 +30,7 @@ static uint32_t update(uint32_t sum,const uint8_t *p) {
     }
     return sum;
 }
-void dfu_reset(void) { state=DFU_IDLE;status=job=job_ready=0;next=rows=0; }
+void dfu_reset(void) { state=DFU_IDLE;status=job=job_ready=detach_pending=0;next=rows=0; }
 void dfu_bus_reset(void) {
     if(manifested)dfu_restart=1;
     dfu_reset();
@@ -33,6 +39,14 @@ uint8_t dfu_setup(const uint8_t *s) {
     uint16_t value=usb_word(s+2),length=usb_word(s+6);
     if(usb_word(s+4))return 0;
     if(state==DFU_BUSY || state==DFU_MANIFEST) { fail(15);return 0; }
+    if(s[0]==0x21 && s[1]==0 && !length && (state==DFU_IDLE||state==DFU_UPLOAD)) {
+        /* dfu-util -R sends DETACH in DFU mode before its USB reset.
+         * Leave only after the control status ACK, without requiring that reset. */
+        if(application_invalidated) { fail(9);return 0; }
+        flash_read(APP_ADDRESS,data);
+        if(data[0]==255 && data[1]==255 && data[2]==255) { fail(9);return 0; }
+        detach_pending=1;usb_reply(0,0,0);return 1;
+    }
     if(s[0]==0xA1 && s[1]==3 && !value && length==6) {
         if(state==DFU_SYNC) { state=DFU_BUSY;job=1; }
         else if(state==DFU_MSYNC) {
@@ -85,7 +99,7 @@ void dfu_poll(void) {
     if(job==2) {
         job=0;
         if(!flash_program(APP_ADDRESS,entry)) { fail(7);return; }
-        manifested=1;state=DFU_MSYNC;next=0;return;
+        manifested=1;application_invalidated=0;state=DFU_MSYNC;next=0;return;
     }
     job=0;
     if(!block) {
@@ -95,6 +109,7 @@ void dfu_poll(void) {
         for(i=14;i<256;++i)if(data[i]!=255) { fail(2);return; }
         wanted=dword(data+8);crc=0xFFFFFFFFUL;manifested=0;
         /* Invalidate the application before accepting any vectors or rows. */
+        application_invalidated=1;
         if(!flash_erase(APP_ADDRESS)) { fail(4);return; }
     } else {
         if(block>rows) { fail(8);return; }

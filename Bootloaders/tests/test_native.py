@@ -28,6 +28,9 @@ class NativeTests(unittest.TestCase):
     def test_production_v4_rtsp(self):
         subprocess.run([str(self.build('test_flash'))],check=True)
 
+    def test_production_v4_detach(self):
+        subprocess.run([str(self.build('test_v4_detach'))],check=True)
+
     def test_host_capsules_on_production_dfu(self):
         exe=self.build('test_v4')
         for last in (0x2000,0x10000,0x2A7FE):

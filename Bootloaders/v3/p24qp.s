@@ -435,6 +435,7 @@ SaveAddress:
         return
 bad:    mov #__SP_init,W15
         setm HISTORY
+        clr valid
         rcall Start
         mov #0xFF,W0
         rcall Send
@@ -518,6 +519,7 @@ flushrx:btss U1STA,#URXDA
         bra flushrx
 flushed:
         setm HISTORY
+        clr valid
         cp0 RESIDENT
         bra nz,sync
         btss PORTB,#1

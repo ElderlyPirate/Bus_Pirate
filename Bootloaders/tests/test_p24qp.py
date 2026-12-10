@@ -93,5 +93,37 @@ class P24QPTests(unittest.TestCase):
         self.assertFalse(vm.commits)
         self.assertEqual(set(host.profiles(ROOT/'v3/host/devices.yaml')),{0x447})
 
+    def test_oversize_truncated_and_staged_entry_faults(self):
+        vm=self.serial.vm
+        row=bytes([0x33,0x22,0x11,0])*64
+        self.assertEqual(self.transact(b'\2\1\x00\2\0'+row),b'\2')
+        # A buffer-overflow frame cannot leave a previous write repeatable.
+        oversized=bytes([host.STX,host.STX])+bytes(264)+bytes([host.ETX])
+        vm.feed(oversized)
+        before=len(vm.commits)
+        self.assertEqual(self.transact(b''),b'\xff')
+        self.assertEqual(len(vm.commits),before)
+        self.assertEqual(self.transact(b'\2\1\x00\2\0'+row),b'\2')
+        vm.feed(host.frame(b'\1\1\0\2\0')[:-2])
+        # Enter the production receive-fault path; UART timing is not modeled.
+        vm.pc=vm.labels['rxerror'];vm.reg[8]=1;vm.feed(b'')
+        self.assertEqual(self.transact(b''),b'\xff')
+        self.prog.EraseFlash()
+        entry=b'\0\2\4\0'+bytes(4)
+        self.prog.WriteFlash(0,entry+row[8:])
+        self.assertEqual(vm.flash.get(0xA7FC),0xFFFFFF)
+        # Rejected input invalidates a staged entry as well as the repeat cache.
+        self.assertEqual(self.transact(b'\x08\x01'),b'\xff')
+        self.assertEqual(self.transact(b'\x08'),b'\xff')
+        self.assertEqual(vm.flash.get(0xA7FC),0xFFFFFF)
+
+    def test_host_preflight_never_erases_invalid_images(self):
+        for field,value in ((0,1),(3,255),(0x15000,0),(0x157F0,7),(0x15800,0)):
+            image=host.HEX_File();image.data=dict(enumerate(b'\0\2\4\0'+bytes(4)))
+            image.data[field]=value
+            before=len(self.serial.vm.commits)
+            with self.subTest(field=hex(field)),self.assertRaises(ValueError): self.prog.Program(image)
+            self.assertEqual(len(self.serial.vm.commits),before)
+
 
 if __name__=='__main__':unittest.main()

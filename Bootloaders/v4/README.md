@@ -34,8 +34,9 @@ RB9 is the target supply enable, never an activity LED, and stays off.
 
 Use `dfu-util` 0.11 on Windows or Linux, not a custom transport host. The DFU
 serial is `BP4DFU50`, distinct from the old serial loader instance. Microsoft
-OS 1.0 WCID descriptors advertise WinUSB; automatic driver binding still needs
-hardware qualification. If Windows caches an old driver for this VID/PID,
+OS 1.0 WCID descriptors advertise WinUSB; automatic Microsoft WinUSB binding
+passes on the tested Windows 10 Home build 19045 host. If Windows caches an
+old driver for this VID/PID,
 bind **only the DFU instance**, not the application CDC device or XM64, to
 WinUSB. Linux needs libusb and appropriate device permissions. No Windows
 fwupd dependency exists. See ../README.md for qualification status.
@@ -52,11 +53,20 @@ python Bootloaders/host/dfu_image.py application.hex --verify-upload readback.bi
 
 The download is destructive to application flash. Do not send an arbitrary
 binary/HEX file directly to DFU. After verified manifestation, remove any
-entry strap/release NORMAL and request a USB reset with `dfu-util ... -R`
-(append `-R` to the final upload command if desired). A reset after successful
-manifestation detaches for 100 ms and resets the PIC; a retained strap stays
-resident. No DfuSe-only `-s ...:leave` is used. **Never run ICSP with a PGC/PGD
-jumper fitted.** Ask the owner for physical reset/replug/wiring changes.
+entry strap/release NORMAL. The intended software exit requests a USB reset
+with `dfu-util ... -R`, appended to the final upload command. A USB bus reset
+detected after successful manifestation requests PIC reset after a 100 ms
+detach; a retained strap stays resident.
+
+**Windows application return is not qualified:** the hardware test uploads
+and verifies the complete application successfully, but `-R` prints
+`can't detach` and no application appears within 15 s, despite process exit 0.
+Do not equate a successful transfer/exit code with successful application
+return. Testing stops at that failure without a fallback reset or repair;
+the root cause is not yet established. See ../QUALIFICATION.md for exact
+results, installed-image and recovery details. No DfuSe-only `-s ...:leave`
+workaround is used. **Never run ICSP with a PGC/PGD jumper fitted.** Ask the
+owner explicitly for physical reset/replug/wiring changes.
 
 ## Download File Format
 

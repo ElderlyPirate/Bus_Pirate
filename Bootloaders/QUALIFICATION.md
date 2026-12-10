@@ -170,5 +170,88 @@ edited, rebuilt, shrunk or repartitioned. Its full 1,360-row capsule passes
 validation before any target download. These are offline checks only.
 
 The mandatory backup/hash/second-read/recovery-material gate now passes.
-Production DFU installation and USB/application hardware qualification are the
-next authorized phase, not yet a hardware PASS in this record.
+Only after that gate passes does the authorized production installation below
+begin. The original size prototypes are never flashed.
+
+### V4 Production DFU Hardware: Partial PASS; Application Return FAIL
+
+Test host: Microsoft Windows 10 Home `10.0.19045` (build 19045), dfu-util 0.11,
+libusb `1.0.24 (11650)`. The installed production HEX is exactly SHA-256
+`18834de4cf4cd406ecfe9e97d93506e5b7043c9361ce5a830c42bd77c9275a8f`.
+No production firmware or application source is changed for these tests.
+
+The existing XM64 `picprog.py` engine performs full erase including config,
+then writes the canonical BIN conversion of that production HEX with
+`--no-erase --verify`: **36 programmed chunks**, 1,332 wholly blank chunks
+skipped, 13.5 s programming time, host verification PASS. An additional,
+independent read compares all **80 rows** in `0x0000`..`0x23FF` and
+`0x2A800`..`0x2ABFF` against the installed production image. This includes
+reset/IVT, every loader row and unused gap, version `0x0500`, the blank first
+application erase page, and the complete configuration page. ID/revision and
+CW1/CW2 still match `0x001019`/4 and `0x3E7F`/`0x239E`.
+
+The existing programmer `linecheck` is then used for its MCLR-low/release
+pulse, without sending an ICSP entry key afterwards, before USB testing.
+Its readings remain PGD `1/0`, MCLR `1/1`. This uses the existing programmer
+command; no XM64 firmware or replacement reset engine is installed. No physical
+button, jumper, signal-lead or USB-power change is inferred from this step.
+
+| Hardware check | Observed result |
+| --- | --- |
+| Windows DFU enumeration | PASS: `04D8:FAFF`, bcdDevice `0500`, serial `BP4DFU50`, interface 0 / alternate 0 |
+| Automatic Windows binding | PASS: class `USBDevice`, product `DFU`, Microsoft `WINUSB`, problem code 0; no manual driver installation |
+| Standard DFU discovery | PASS: dfu-util reports DFU version `0110` and transfer size 256 |
+| Blank-app full UPLOAD | PASS: 348,160 bytes exactly match the installed image with loader masking |
+| Fresh original application DNLOAD | PASS: 348,416 wire bytes (metadata plus 1,360 raw rows); 84.632 s; status 0, `dfuMANIFEST` -> `dfuIDLE` |
+| Full application UPLOAD comparison | PASS: 348,160 bytes / all 1,360 rows match the fresh backup-derived application, vectors and padded extent |
+| Repeated UPLOAD with explicit `-R` | UPLOAD still matches all 1,360 rows; command exits 0 but prints `can't detach` |
+| Application return after `-R` | **FAIL:** no `04D8:FB00` application serial port appears within the 15 s observation window |
+
+The downloaded application comes only from the fresh complete, twice-read
+original target backup, not an archived application HEX or earlier bench hash.
+Its packaged HEX/DFU SHA-256 values are:
+
+```text
+Application HEX ef641bbcf19d57ec420f481dc4101cecceb62f7691ec7d2b02290973fa1a8256
+DFU capsule     43b5ff39dfd0f2e1f8a353fbbeed863f3b7e474a8ad11fdae58b232a9b546d52
+Raw UPLOAD      70a684f79df7bb2f2de42476336a25058f1472fc67c1034a23073b3fcb339ba3
+```
+
+Only standard `dfu-util -a 0 -D`, `-U`, and explicit `-R` are used; no
+DfuSe-only command or custom USB transport host is used. The complete raw
+upload is separate from the download capsule and has no metadata/suffix.
+Loader bytes are masked by UPLOAD, so that comparison is **not** a post-DFU
+independent ICSP verification of the protected loader or configuration page;
+the 80-row independent verification above occurs before the DFU downloads.
+
+After the failed application-return check, local Windows PnP metadata still
+shows `USB\VID_04D8&PID_FAFF\BP4DFU50`, product `DFU`, status OK. There is no
+application banner/CLI result. The exact failing command is:
+
+```sh
+dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -U readback.bin -R
+```
+
+Its exit code 0 is **not** treated as successful application return. The
+hardware observations do not establish whether the remaining fault is in
+host reset delivery, device reset/entry behavior, or another handoff condition.
+Do not label the verified application contents corrupt or claim a root cause
+from the warning alone.
+
+**STOP:** no further target ICSP command, DFU transfer, fallback reset,
+power-cycle or repair is attempted after the failure. No background worker
+remains running. The production DFU loader and the upload-verified original
+application are installed; the complete original full-image recovery bundle
+is retained. Application operation, firmware-request entry, physical NORMAL/
+PGC-PGD entry, negative-transfer/recovery tests, repeat cycles, Linux USB
+hardware transfers and post-DFU independent ICSP reread remain unqualified.
+
+Exact commands, transcripts, saved uploads, installed row readbacks and the
+machine-readable stop record `22-hardware-result.json` are under ignored
+`tests/build/dfu-hardware-20261210-132547/`. Further reset/handoff investigation
+requires owner direction; ask explicitly for any physical wiring/reset/replug
+action and never run ICSP with a PGC-PGD jumper fitted.
+
+Per the owner's freeze, no PR title/body edit accompanies these results.
+Results are recorded only in this file and same-branch commits. MCC/V3 work
+remains separately checkpointed while this V4 hardware stop is reported.

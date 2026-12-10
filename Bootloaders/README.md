@@ -48,10 +48,11 @@ Production source, native/protocol tests and image tooling replace the size
 prototypes. Prototypes and prior serial-loader bench results do not qualify
 these new transports. **V3 is build-only and hardware-unverified.**
 
-V4 preflight and a complete, twice-read target backup pass on owner-confirmed
-wiring after the documented host-side backup interruptions are resolved.
-Production DFU installation and USB/application hardware qualification remain
-pending; the backup/recovery gate is satisfied.
+V4 preflight, complete twice-read backup, production install/independent
+readback, Windows WinUSB enumeration and standard DFU download/upload pass.
+**Application return after `dfu-util -R` fails** (`can't detach`, no application
+device within 15 s), so hardware testing stops. Further entry/recovery/cycle
+and Linux hardware tests remain unqualified; this is not a full release PASS.
 Windows/Linux dfu-util 0.11 both validate the generated DFU suffix offline;
 that is not a device interoperability result. See [QUALIFICATION.md](QUALIFICATION.md)
 for the production fit/test record and the per-board READMEs for

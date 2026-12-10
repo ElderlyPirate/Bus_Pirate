@@ -56,6 +56,7 @@ class LinkedImages(unittest.TestCase):
         self.assertEqual(word(memory, 0xABFA) & 0xFFFF, 0x0500)
         self.assertEqual(word(memory, 0xA7FC), 0xFFFFFF)
         self.assertEqual(word(memory, 0xA7FE), 0xFFFFFF)
+        self.assertEqual(word(memory, 0xABF8), 0xFFFFFF)  # No legacy entry.
         self.assertEqual(word(memory, 0xABFE) & 0xFFFF, 0x3F7F)
         self.assertEqual(word(memory, 0xABFC) & 0xFFFF, 0x799F)
         for byte_address in memory:

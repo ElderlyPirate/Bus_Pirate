@@ -1,56 +1,59 @@
-<!--
-SPDX-FileCopyrightText: 2026 Bus Pirate contributors
-SPDX-License-Identifier: Apache-2.0
-Original #214 V3 bootloader documentation; see ../NOTICE and
-../../LICENSES/Apache-2.0.txt. The inherited ds30 loader remains GPL.
--->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+# Bus Pirate v3 P24QP Loader 5.0
 
-# Bus Pirate v3 ds30 Loader
+PIC24FJ64GA002, UART1 RP5 RX / RP4 TX, 115200 8N1 with the retained silicon
+A3 BRG workaround `0x22`. Install once through ICSP. Only AN1157/P24QP
+framing exists: no ds30, pirate-loader, `#` exit or legacy `0xABF8` entry.
 
-PIC24FJ64GA002 only; bootloader 5.0, one retained source set, UART1 RP5 RX / RP4 TX.
-The UART BRG remains `0x22` for the existing silicon A3 workaround; the host
-must select 115200 8N1 (not the old Windows host's erroneous 921600).
-
-## Fixed Layout
-
-All addresses below are PIC program/table addresses:
-
-| Item | Address |
+| Item | PIC program address |
 | --- | --- |
-| Hardware reset GOTO | `0x0000` -> `0xA800` |
-| IVT / AIVT | `0x0004` / `0x0104` (application-owned during normal operation) |
-| Relocated application reset GOTO | `0xA7FC`, `0xA7FE` |
-| Loader | `0xA800` through `0xABF7` |
-| Legacy firmware entry | `0xABF8` |
-| Version | `0xABFA` = `0x0500` (5.0) |
-| CONFIG2 / CONFIG1 | `0xABFC` / `0xABFE` = `0x799F` / `0x3F7F` |
-| Persistent entry flag / signature | RAM `0x27FA` / `0x27FC` |
+| Reset GOTO | `0x0000` -> `0xA800` |
+| Application IVT / AIVT | `0x0004` / `0x0104` |
+| Relocated application entry | `0xA7FC`, `0xA7FE` |
+| Loader budget | `0xA800`..`0xABF7`, 1,016 PC units |
+| Version | `0xABFA` = `0x0500` |
+| CONFIG2 / CONFIG1 | `0xABFC` / `0xABFE`, `0x799F` / `0x3F7F` |
+| Firmware request flag / signature | RAM `0x27FA` / `0x27FC` |
 
-The linker no longer offers application space to the loader allocator. The
-last valid aligned row starts at `0xA780` and includes the relocated GOTO.
-Only `TBLPAG=0` is allowed. The entire last erase page is protected, including
-configuration words. ICSP, not this loader, installs or updates the loader.
+The compiled reset/flash geometry does not depend on host metadata. Neither
+the application map nor its signature-based `$` entry requires a change.
+PGC/PGD at reset also selects the loader. Erased application entry stays
+resident. Remove the entry strap before expecting RESET to start an app.
 
-## Entry And Errors
+## Protocol And Safety
 
-PGC/PGD jumpered at reset enters the loader. The normal firmware may request
-entry through the existing persistent flag/signature. Legacy entry at
-`0xABF8` now sets those values and executes RESET, rather than inheriting live
-application peripherals and interrupts. The stack pointer and SPLIM are
-initialized; no interrupt-driven UART or NVM path is used.
+AN1157 Table A-1: two `55` start bytes, DLE `05` escaping, additive zero-sum
+checksum and ETX `04`. RD_VER returns `00 02 00 05`; RD_FLASH, WT_FLASH,
+ER_FLASH, VERIFY_OK, RESET and repeat/replicate operations are supported.
+Unimplemented EEPROM/configuration write commands fail closed. GA002 has no
+data EEPROM. RD_FLASH can read user flash/configuration and the actual DEVID
+at `0xFF0000`; this is not the former ds30 device ID.
 
-Without a jumper/request, the loader only leaves if the relocated application's
-first instruction is not erased. Jumper and legacy `#` exit paths remain;
-UART timeout/error clears the pending erase and either remains resident or
-returns to the application. An erased application always stays recoverable.
-UART receive handles overrun, framing and parity faults; transmit observes
-FIFO capacity and drains before exit.
+Writes accept one aligned 64-instruction row (256 bytes including phantom
+bytes). Erases accept aligned 512-instruction pages, never the loader/config
+page. UART faults, oversize/truncated frames and checksum errors invalidate
+cached commands. NVM uses DISI/key/WR/two NOPs, WREN clearing, WRERR checks
+and row readback. The physical reset GOTO is restored after page-zero erase;
+its words are not reprogrammed by subsequent row writes. The original app
+GOTO is staged and verified at `0xA7FC` on VERIFY_OK, after host readback.
 
-Strict command/length, table-page and alignment checks precede all NVM access.
-The NVM unlock is guarded by DISI, followed by the two required NOPs; WREN is
-cleared afterward and WRERR/readback failures return `V`.
+Page zero contains reset/IVT: power loss during its erase/reset restoration
+can still require ICSP recovery. This layout is not an atomic update scheme.
+No application repartitioning or hidden alternate-vector layout is used.
 
-Build/test via `../Makefile`; see `../README.md` for protocol and evidence.
-The hello still reports ds30 protocol 1.0.2; the stored loader revision is 5.0.
-The application revision is separately v9.0 on both board revisions.
-**No v3 hardware is available: this version is not bench-qualified.**
+## Host And Build
+
+See `host/README.md` for the Python 3 port and YAML schema. Historical P24QP
+INI is not YAML; the new YAML is host metadata only, official GA002 by default.
+The host verifies every written row with a separate P24QP read operation.
+`make -C Bootloaders v3` builds the image; `make -C Bootloaders test` runs
+source-assembly interpreter and host tests without serial hardware.
+
+The assembly exports its own XC16 startup symbols; no unused CRT/data-init
+path is linked. The application partition is unchanged. The inherited board
+entry/RTSP portions retain GPLv3-or-later; new marked contributions are
+Apache-2.0. The Python port separately retains Joseph Jezak's GPLv2-or-later
+grant. See COPYING.txt, host/COPYING and ../NOTICE.
+
+**Hardware-unverified:** no V3 board is available. The instruction interpreter
+is not a complete PIC or UART timing model; do not claim a V3 bench result.

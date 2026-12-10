@@ -3,7 +3,7 @@
     <type>com.microchip.mplab.nbide.embedded.makeproject</type>
     <configuration>
         <data xmlns="http://www.netbeans.org/ns/make-project/1">
-            <name>ds30loader</name>
+            <name>p24qp</name>
             <creation-uuid>56638f5c-bdc0-4c00-a106-d486861d9a16</creation-uuid>
             <make-project-type>0</make-project-type>
             <c-extensions/>

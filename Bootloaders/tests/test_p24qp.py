@@ -1,0 +1,97 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Production assembly + Python 3 host integration, without a V3 board."""
+from collections import deque
+import importlib.util
+from pathlib import Path
+import random
+import unittest
+
+from p24qp_vm import Machine
+
+ROOT=Path(__file__).resolve().parents[1]
+spec=importlib.util.spec_from_file_location('p24qp',ROOT/'v3/host/p24qp.py')
+host=importlib.util.module_from_spec(spec);spec.loader.exec_module(host)
+
+
+class Serial:
+    def __init__(self): self.vm=Machine();self.rx=deque()
+    def write(self,data): self.rx.extend(self.vm.feed(data));return len(data)
+    def read(self,n=1):return bytes(self.rx.popleft() for _ in range(min(n,len(self.rx))))
+    def close(self):pass
+
+
+class P24QPTests(unittest.TestCase):
+    def setUp(self):
+        self.serial=Serial()
+        self.prog=host.PIC24F_Prog(ROOT/'v3/host/devices.yaml',connection=self.serial)
+
+    def transact(self,payload):return host.decode(self.serial.vm.feed(host.frame(payload)))
+
+    def test_identity_read_and_escape(self):
+        self.assertEqual(self.prog.devid,0x447)
+        self.assertEqual(self.transact(b'\0\2'),b'\0\2\0\5')
+        for n in range(256):
+            payload=bytes([n])*261
+            self.assertEqual(host.decode(host.frame(payload)),payload)
+        self.assertEqual(self.prog.ReadFlash(0xFF0000,8),b'\x47\x04\0\0\4\0\0\0')
+
+    def test_program_finalize_and_readback(self):
+        image=host.HEX_File()
+        raw=b'\x00\x02\x04\0\0\0\0\0'+bytes([0x55,4,5,0])*62
+        image.data=dict(enumerate(raw))
+        image.data.update({0x400+i:b for i,b in enumerate(bytes([0x13,0x42,0x61,0])*64)})
+        self.prog.Program(image)
+        vm=self.serial.vm
+        self.assertTrue(vm.reset)
+        self.assertEqual(vm.flash[0],0x04A800)
+        self.assertEqual(vm.flash[0xA7FC],0x040200)
+        self.assertEqual(vm.flash[0xA7FE],0)
+        self.assertEqual(vm.flash[0x200],0x614213)
+        self.assertTrue(all(a<0xA800 for op,a in vm.commits))
+
+    def test_guards(self):
+        before=len(self.serial.vm.commits)
+        row=bytes([0x33,0x11,0x22,0])*64
+        for a in (1,0xA781,0xA800,0xAB80,0x10000,0xFF0000):
+            self.assertEqual(self.transact(b'\2\1'+a.to_bytes(3,'little')+row),b'\xff')
+        for a,count in ((0xA400,2),(0xA800,1),(1,1),(0xFF0000,1)):
+            self.assertEqual(self.transact(bytes([3,count])+a.to_bytes(3,'little')),b'\xff')
+        self.assertEqual(len(self.serial.vm.commits),before)
+        for size in (0,1,2,63,255,260):
+            payload=b'\2\1\x00\2\0'+bytes(size)
+            if len(payload)<=261:self.assertEqual(self.transact(payload),b'\xff')
+        for a in (0xFFFFFE,0x00FFFE,0xFF0004):
+            self.assertEqual(self.transact(b'\1\2'+a.to_bytes(3,'little')),b'\xff')
+
+    def test_repeat_replication_and_faults(self):
+        self.prog.EraseFlash()
+        row=bytes([0x55,4,5,0])*64
+        self.prog.WriteFlash(0x200,row)
+        # A read changes the last command; a replication cannot consume old data.
+        self.assertEqual(self.transact(b'\2\1\x80\2\0'),b'\xff')
+        self.assertEqual(self.transact(b'\2\1\x00\2\0'+row),b'\2')
+        self.assertEqual(self.transact(b''),b'\2')
+        self.assertEqual(self.serial.vm.flash[0x280],0x050455)
+        self.assertEqual(self.transact(b'\1\1\x00\2\0')[-4:],row[:4])
+        self.assertEqual(self.transact(b'')[-4:],row[4:8])
+        before=len(self.serial.vm.commits)
+        bad=bytearray(host.frame(b'\2\1\x00\3\0'+row));bad[-2]^=1
+        self.serial.vm.feed(bad)
+        self.assertEqual(len(self.serial.vm.commits),before)
+        self.assertEqual(self.transact(b'\0\2'),b'\0\2\0\5')
+        self.serial.vm.fail_commit=True
+        self.assertEqual(self.transact(b'\2\1\x00\3\0'+row),b'\xff')
+
+    def test_noise_and_lengths(self):
+        vm=self.serial.vm
+        rng=random.Random(214)
+        for _ in range(100):
+            vm.feed(bytes(rng.randrange(256) for _ in range(rng.randrange(1,80))))
+            # First prefix may finish an incomplete escape; second must resync.
+            vm.feed(host.frame(b'\0\2'))
+            self.assertEqual(host.decode(vm.feed(host.frame(b'\0\2'))),b'\0\2\0\5')
+        self.assertFalse(vm.commits)
+        self.assertEqual(set(host.profiles(ROOT/'v3/host/devices.yaml')),{0x447})
+
+
+if __name__=='__main__':unittest.main()

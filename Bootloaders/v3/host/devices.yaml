@@ -1,0 +1,10 @@
+# Host-side metadata, not a P24QP wire format or firmware runtime database.
+# SPDX-License-Identifier: Apache-2.0
+schema: 1
+devices:
+  0x0447:
+    name: PIC24FJ64GA002
+    flash_end: 0xAC00
+    loader_start: 0xA800
+    userresetvector: 0xA7FC
+    config_start: 0xABFC

@@ -14,7 +14,6 @@
     <logicalFolder name="HeaderFiles"
                    displayName="Header Files"
                    projectFiles="true">
-      <itemPath>../settings.inc</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -29,7 +28,7 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>../ds30loader.s</itemPath>
+      <itemPath>../p24qp.s</itemPath>
       <itemPath>../config.c</itemPath>
     </logicalFolder>
   </logicalFolder>
@@ -153,7 +152,7 @@
         <property key="boot-ram" value="no_ram"/>
         <property key="boot-write-protect" value="no_write_protect"/>
         <property key="enable-check-sections" value="false"/>
-        <property key="enable-data-init" value="true"/>
+        <property key="enable-data-init" value="false"/>
         <property key="enable-default-isr" value="true"/>
         <property key="enable-handles" value="true"/>
         <property key="enable-pack-data" value="true"/>
@@ -205,7 +204,7 @@
         <property key="preserve-file" value=""/>
         <property key="relaxed-math" value="false"/>
         <property key="save-temps" value="true"/>
-        <appendMe value="-std=gnu99 -nostartfiles"/>
+        <appendMe value="-std=gnu99 -nostartfiles -nostdlib"/>
       </C30Global>
     </conf>
   </confs>

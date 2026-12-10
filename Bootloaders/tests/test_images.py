@@ -69,6 +69,16 @@ class LinkedImages(unittest.TestCase):
         self.assertLessEqual(end, 0xABF8)
         self.assert_map_fit('v3',0xA800,1016)
 
+    def test_v3_application_contract_unchanged(self):
+        import re
+        application=(ROOT.parent/'Firmware/p24FJ64GA002.gld').read_text()
+        region=re.search(r'program\s*\(xr\)\s*:\s*ORIGIN\s*=\s*(0x[0-9A-Fa-f]+),\s*LENGTH\s*=\s*(0x[0-9A-Fa-f]+)',application)
+        self.assertIsNotNone(region)
+        origin,length=(int(value,16) for value in region.groups())
+        self.assertEqual((origin,length),(0x200,0xA5FC))
+        self.assertEqual(origin+length,0xA7FC)
+        self.assertLess(origin+length,0xA800)
+
     def assert_map_fit(self,revision,origin,budget):
         import re
         text=(ROOT/revision/'build'/('bp'+revision+'-bootloader.map')).read_text()

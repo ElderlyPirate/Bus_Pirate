@@ -211,6 +211,17 @@ eraseheader:
         cp W1,W0
         bra gtu,bad
         mov W1,COUNT
+        clr W10
+        cp W1,W0
+        bra nz,erase
+        ; Invalidate an included app entry before erasing earlier app pages.
+        mov #0xA400,W6
+        tblwtl W6,[W6]
+        mov #0x4042,W0
+        rcall Commit
+        inc W10,W10
+        dec COUNT,COUNT
+        bra z,erased_all
 erase:  tblwtl ADDRESS,[ADDRESS]
         mov #0x4042,W0
         rcall Commit
@@ -222,6 +233,11 @@ erased:
         add ADDRESS,W0,ADDRESS
         dec COUNT,COUNT
         bra nz,erase
+erased_all:
+        cp0 W10
+        bra z,erase_done
+        mov #BOOT,ADDRESS
+erase_done:
         clr valid
         bra ack
 read:   cp COUNT,#5

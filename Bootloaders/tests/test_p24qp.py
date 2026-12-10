@@ -18,6 +18,7 @@ class Serial:
     def write(self,data): self.rx.extend(self.vm.feed(data));return len(data)
     def read(self,n=1):return bytes(self.rx.popleft() for _ in range(min(n,len(self.rx))))
     def close(self):pass
+    def flush(self):pass
 
 
 class P24QPTests(unittest.TestCase):
@@ -133,6 +134,68 @@ class P24QPTests(unittest.TestCase):
             before=len(self.serial.vm.commits)
             with self.subTest(field=hex(field)),self.assertRaises(ValueError): self.prog.Program(image)
             self.assertEqual(len(self.serial.vm.commits),before)
+
+    def test_final_application_page_reprogram_and_configuration_preservation(self):
+        vm=self.serial.vm
+        protected={a:((a*317)^0x5A1234)&0xFFFFFF for a in range(0xA800,0xAC00,2)}
+        protected.update({0xABFA:0x0500,0xABFC:0x799F,0xABFE:0x3F7F});vm.flash.update(protected)
+        for value in (0x123456,0x654321):
+            image=host.HEX_File();image.data=dict(enumerate(b'\0\2\4\0'+bytes(4)))
+            for pc in range(0xA400,0xA7FC,2):
+                image.data.update({pc*2+i:b for i,b in enumerate(value.to_bytes(3,'little')+b'\0')})
+            self.prog.Program(image,finalize=False)
+            self.assertTrue(all(vm.flash[a]==v for a,v in protected.items()))
+            self.assertTrue(all(vm.flash[pc]==value for pc in range(0xA400,0xA7FC,2)))
+            self.assertEqual(self.prog.ReadFlash(0xA7FC,8),b'\0\2\4\0'+bytes(4))
+
+    def test_erase_invalidates_entry_first_and_never_touches_configuration(self):
+        vm=self.serial.vm;vm.flash[0xA7FC]=0x040200
+        vm.fail_at=2
+        with self.assertRaises(host.ProtocolError):self.prog.EraseFlash()
+        self.assertEqual(vm.commits,[(0x4042,0xA400)])
+        self.assertEqual(vm.flash[0xA7FC],0xFFFFFF)
+        self.assertEqual((vm.flash[0xABFC],vm.flash[0xABFE]),(0x799F,0x3F7F))
+        vm.fail_at=None;vm.pc=vm.labels['quit'];vm.feed(b'')
+        self.assertIsNone(vm.application_jump)
+
+    def test_complete_erase_page_scope_and_first_commit_failure(self):
+        vm=self.serial.vm
+        for pc in range(0,0xAC00,2):vm.flash[pc]=0x123456
+        protected={a:vm.flash[a] for a in range(0xA800,0xAC00,2)}
+        vm.fail_at=1
+        with self.assertRaises(host.ProtocolError):self.prog.EraseFlash()
+        self.assertFalse(vm.commits)
+        self.assertEqual(vm.flash[0],0x123456)
+        vm.fail_at=None
+        self.prog.EraseFlash()
+        pages=[a&~1023 for op,a in vm.commits if op==0x4042]
+        self.assertEqual(pages,[0xA400]+list(range(0,0xA400,1024)))
+        self.assertEqual(len(set(pages)),42)
+        self.assertTrue(all(vm.flash[a]==v for a,v in protected.items()))
+        self.assertEqual((vm.flash[0],vm.flash[2]),(0x04A800,0))
+        self.assertTrue(all(vm.flash[a]==0xFFFFFF for a in range(4,0xA800,2)))
+
+    def test_partial_erase_does_not_destroy_unrequested_pages(self):
+        vm=self.serial.vm;vm.flash.update({0xA000:0x123456,0xA400:0x654321})
+        self.assertEqual(self.transact(b'\3\1\0\xA0\0'),b'\3')
+        self.assertEqual(vm.flash[0xA000],0xFFFFFF)
+        self.assertEqual(vm.flash[0xA400],0x654321)
+        self.assertEqual(self.transact(b''),b'\3')
+        self.assertEqual(vm.flash[0xA400],0xFFFFFF)
+        self.assertEqual(self.transact(b''),b'\xff')
+
+    def test_fixed_uart_registers_and_application_handoff(self):
+        vm=self.serial.vm;vm.pc=vm.labels['uart'];vm.feed(b'')
+        self.assertEqual((vm.sfr['RPINR18'],vm.sfr['RPOR2']),(5,3))
+        self.assertEqual(vm.sfr['U1BRG'],0x22)
+        self.assertEqual(vm.sfr['U1MODE'],0x8008)
+        self.assertFalse(vm.sfr['U1MODE']&(1<<5))  # ABDEN is never enabled.
+        self.assertTrue(vm.sfr['U1MODE']&(1<<3))
+        self.assertEqual(vm.sfr['LATA']&(1<<1),1<<1)
+        vm.flash[0xA7FC]=0x040200;vm.pc=vm.labels['quit'];vm.feed(b'')
+        self.assertEqual(vm.application_jump,0xA7FC)
+        self.assertFalse(vm.sfr['U1MODE']&(1<<15))
+        with self.assertRaises(ValueError):vm.bit('#unknown_bit')
 
 
 if __name__=='__main__':unittest.main()

@@ -147,6 +147,7 @@
       ],
       "gc_sections": false,
       "split_flash_sections": false,
+      "force_inline_UART": false,
       "extra_flags": []
     },
     {
@@ -178,6 +179,7 @@
       ],
       "gc_sections": false,
       "split_flash_sections": false,
+      "force_inline_UART": false,
       "extra_flags": []
     },
     {
@@ -209,6 +211,7 @@
       ],
       "gc_sections": true,
       "split_flash_sections": false,
+      "force_inline_UART": false,
       "extra_flags": []
     },
     {
@@ -221,6 +224,38 @@
       "physical_bytes": 3099,
       "static_ram_bytes": 40,
       "occupied_span_pc": 2066,
+      "restricted_optimization_request": false,
+      "gap_pc": 1050,
+      "gap_physical_bytes": 1575,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45074,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1042
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "split16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": true,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2032,
+      "physical_bytes": 3048,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2032,
       "sections": [
         {
           "name": ".text",
@@ -403,77 +438,47 @@
           "physical_bytes": 15
         },
         {
-          "name": ".text.UART1_IsTxReady",
+          "name": ".NVM_flash._FLASH_Unlock",
           "address": 36818,
           "pc_units": 10,
           "physical_bytes": 15
         },
         {
-          "name": ".NVM_flash._FLASH_Unlock",
-          "address": 36828,
-          "pc_units": 10,
-          "physical_bytes": 15
-        },
-        {
-          "name": ".text.UART1_IsTxDone",
-          "address": 36838,
-          "pc_units": 8,
-          "physical_bytes": 12
-        },
-        {
           "name": ".text.BOOT_Initialize",
-          "address": 36846,
+          "address": 36828,
           "pc_units": 6,
           "physical_bytes": 9
         },
         {
           "name": ".text.BOOT_Verify",
-          "address": 36852,
-          "pc_units": 6,
-          "physical_bytes": 9
-        },
-        {
-          "name": ".text.UART1_IsRxReady",
-          "address": 36858,
-          "pc_units": 6,
-          "physical_bytes": 9
-        },
-        {
-          "name": ".text.UART1_Write",
-          "address": 36864,
+          "address": 36834,
           "pc_units": 6,
           "physical_bytes": 9
         },
         {
           "name": ".text.Reset",
-          "address": 36870,
+          "address": 36840,
           "pc_units": 4,
           "physical_bytes": 6
         },
         {
           "name": ".text.BOOT_EraseSizeGet",
-          "address": 36874,
-          "pc_units": 4,
-          "physical_bytes": 6
-        },
-        {
-          "name": ".text.UART1_Read",
-          "address": 36878,
+          "address": 36844,
           "pc_units": 4,
           "physical_bytes": 6
         }
       ],
       "restricted_optimization_request": false,
-      "gap_pc": 1050,
-      "gap_physical_bytes": 1575,
+      "gap_pc": 1016,
+      "gap_physical_bytes": 1524,
       "fits_existing_region": false,
-      "projected_end_from_existing_origin": 45074,
+      "projected_end_from_existing_origin": 45040,
       "hypothetical_upward_growth_overlap": {
         "reserved_version_configuration_tail_pc": 8,
-        "past_device_flash_end_pc": 1042
+        "past_device_flash_end_pc": 1008
       },
       "diagnostic_link_overlaps_application_only_for_measurement": true,
-      "case": "split16",
+      "case": "inline16",
       "source": "official_1.26.1_templates",
       "packet_bytes": 16,
       "disabled_commands": [
@@ -482,6 +487,7 @@
       ],
       "gc_sections": true,
       "split_flash_sections": true,
+      "force_inline_UART": true,
       "extra_flags": []
     },
     {
@@ -513,6 +519,7 @@
       ],
       "gc_sections": true,
       "split_flash_sections": true,
+      "force_inline_UART": false,
       "extra_flags": [
         "-msmall-data"
       ]
@@ -546,6 +553,7 @@
       ],
       "gc_sections": true,
       "split_flash_sections": true,
+      "force_inline_UART": false,
       "extra_flags": [
         "-msmall-data",
         "-Os"
@@ -577,6 +585,7 @@
       "disabled_commands": [],
       "gc_sections": false,
       "split_flash_sections": false,
+      "force_inline_UART": false,
       "extra_flags": []
     },
     {
@@ -632,22 +641,23 @@
       "GA705_to_GA002_word_pair_adapter": true
     }
   ],
-  "best_case": "split16",
-  "best_pc": 2066,
-  "best_gap_pc": 1050,
-  "best_gap_physical_bytes": 1575,
+  "best_case": "inline16",
+  "best_pc": 2032,
+  "best_gap_pc": 1016,
+  "best_gap_physical_bytes": 1524,
   "best_static_ram_bytes": 40,
   "best_protocol_and_image_engine_pc_excluding_UART_flash_driver_startup": 1276,
   "best_startup_and_C_library_text_pc": 348,
-  "optimistic_zero_startup_library_text_remaining_pc": 1718,
-  "optimistic_zero_startup_library_text_gap_pc": 702,
-  "minimum_code_reduction_percent": 50.823,
+  "optimistic_zero_startup_library_text_remaining_pc": 1684,
+  "optimistic_zero_startup_library_text_gap_pc": 668,
+  "minimum_code_reduction_percent": 50.0,
   "upper_loader_allocation_options": [
     {
       "loader_pages": 1,
       "loader_start": 43008,
       "code_budget_pc": 1016,
-      "code_deficit_pc": 1050,
+      "code_deficit_pc": 1016,
+      "code_headroom_pc": 0,
       "app_low": 512,
       "app_entry": 43004,
       "app_capacity_pc": 42492,
@@ -668,7 +678,8 @@
       "loader_pages": 2,
       "loader_start": 41984,
       "code_budget_pc": 2040,
-      "code_deficit_pc": 26,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 8,
       "app_low": 512,
       "app_entry": 41980,
       "app_capacity_pc": 41468,
@@ -690,6 +701,7 @@
       "loader_start": 40960,
       "code_budget_pc": 3064,
       "code_deficit_pc": 0,
+      "code_headroom_pc": 1032,
       "app_low": 512,
       "app_entry": 40956,
       "app_capacity_pc": 40444,
@@ -712,7 +724,8 @@
       "loader_pages": 1,
       "loader_start": 43008,
       "code_budget_pc": 1016,
-      "code_deficit_pc": 1050,
+      "code_deficit_pc": 1016,
+      "code_headroom_pc": 0,
       "app_low": 1024,
       "app_entry": 43004,
       "app_capacity_pc": 41980,
@@ -733,7 +746,8 @@
       "loader_pages": 2,
       "loader_start": 41984,
       "code_budget_pc": 2040,
-      "code_deficit_pc": 26,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 8,
       "app_low": 1024,
       "app_entry": 41980,
       "app_capacity_pc": 40956,
@@ -755,6 +769,7 @@
       "loader_start": 40960,
       "code_budget_pc": 3064,
       "code_deficit_pc": 0,
+      "code_headroom_pc": 1032,
       "app_low": 1024,
       "app_entry": 40956,
       "app_capacity_pc": 39932,
@@ -772,7 +787,7 @@
       "requires_app_repartition": true
     }
   ],
-  "bounded_reduction_observed_pc": 378,
+  "bounded_reduction_observed_pc": 412,
   "minimum_write_requests_ratio_packet16_vs256": 61,
   "minimum_probe_integrity": {
     "nonblank_self_verify_only": true,
@@ -781,8 +796,8 @@
     "driver_checks_WRERR_not_data_readback": true
   },
   "remaining_fixed_budget_change_required": {
-    "minimum_additional_code_cut_pc": 1050,
-    "minimum_additional_code_cut_physical_bytes": 1575,
+    "minimum_additional_code_cut_pc": 1016,
+    "minimum_additional_code_cut_physical_bytes": 1524,
     "major_engine_rewrite_fit_measured": false,
     "further_paid_optimization_fit_measured": false,
     "stock_generated_application_reset_contract_matches_existing_relocated_entry": false

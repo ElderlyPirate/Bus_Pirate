@@ -31,6 +31,7 @@ CASES=[('default256',256,['checksum'],False,False,[]),
        ('small16',16,['read','checksum'],False,False,[]),
        ('gc16',16,['read','checksum'],True,False,[]),
        ('split16',16,['read','checksum'],True,True,[]),
+       ('inline16',16,['read','checksum'],True,True,[]),
        ('near16',16,['read','checksum'],True,True,['-msmall-data']),
        ('size16',16,['read','checksum'],True,True,['-msmall-data','-Os']),
        ('checksum256',256,[],False,False,[])]
@@ -90,6 +91,7 @@ def allocation(pc,app_used_percent='96.7',app_low=0x200):
     for pages in (1,2,3):
         budget=1024*pages-8;start=0xAC00-1024*pages;entry=start-4;app_capacity=entry-app_low
         result.append({'loader_pages':pages,'loader_start':start,'code_budget_pc':budget,'code_deficit_pc':max(0,pc-budget),
+                       'code_headroom_pc':max(0,budget-pc),
                        'app_low':app_low,'app_entry':entry,'app_capacity_pc':app_capacity,'app_capacity_loss_pc':capacity-app_capacity,
                        'app_margin_estimate_pc':app_capacity-used,
                        'app_shrink_estimate_pc':max(0,used-app_capacity),
@@ -231,11 +233,13 @@ def main():
         folder=args.output/name;folder.mkdir(exist_ok=True)
         generate(args,vendor,firmware,flash,license_text,folder,packet,disabled)
         for file in ('probe_board.c','uart1.h'):shutil.copy2(FIXTURE/file,folder/file)
+        if name=='inline16':
+            path=folder/'uart1.h';path.write_text(path.read_text().replace('static inline','static inline __attribute__((always_inline))'))
         if split:
             path=folder/'memory/flash.s'
             path.write_text(re.sub(r'(?m)^(\s*)\.type\s+(_FLASH_\w+),\s*@function',lambda m:m[1]+'.section .NVM_flash.'+m[2]+', code\n'+m[0],path.read_text(encoding='utf-8')),encoding='utf-8')
         info=build(args,folder,diagnostic,gc,extra)
-        info.update(case=name,source='official_1.26.1_templates',packet_bytes=packet,disabled_commands=disabled,gc_sections=gc,split_flash_sections=split,extra_flags=extra)
+        info.update(case=name,source='official_1.26.1_templates',packet_bytes=packet,disabled_commands=disabled,gc_sections=gc,split_flash_sections=split,force_inline_UART=name=='inline16',extra_flags=extra)
         results.append(info);print(json.dumps({k:info[k] for k in ('case','pc_units','physical_bytes','static_ram_bytes','gap_pc','fits_existing_region')}),flush=True)
     for name,packet,gc in [('github256',256,False),('github32-gc',32,True)]:
         folder=args.output/name;(folder/'boot').mkdir(parents=True,exist_ok=True);(folder/'memory').mkdir(exist_ok=True)

@@ -45,6 +45,14 @@ Total "data" memory used (bytes): 0x28 (40)
         self.assertEqual(two['app_shrink_estimate_pc'],134)
         self.assertEqual(three['app_shrink_estimate_pc'],1158)
 
+    def test_inlined_core_only_fits_after_repartition(self):
+        one,two,three=mcc.allocation(2032)
+        self.assertEqual(one['code_deficit_pc'],1016)
+        self.assertEqual(two['code_deficit_pc'],0)
+        self.assertEqual(two['code_headroom_pc'],8)
+        self.assertTrue(two['requires_app_repartition'])
+        self.assertTrue(two['additional_board_reset_IVT_integration_cost_not_included'])
+
     def test_committed_measurement_preserves_fit_gate(self):
         path=Path(__file__).with_name('fixtures')/'mcc_v3_fit.json'
         report=json.loads(path.read_text())

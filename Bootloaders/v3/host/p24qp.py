@@ -7,12 +7,15 @@
 Preserves the original host's packet framing, command API and core CLI.
 Modernizes bytes, deadlines, HEX validation, errors and device metadata.
 The upstream Python 2 program is GPL version 2 or (at your option) later;
-this port retains that grant. See COPYING and README.md for provenance.
+this port retains that grant. See ../../host/COPYING and README.md for provenance.
 """
 import argparse
 from pathlib import Path
 import struct
 import time
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"host"))
+from ihex import HEX_File, record
 
 import yaml
 
@@ -54,58 +57,30 @@ def decode(wire):
     raise ProtocolError("incomplete frame")
 
 
-class HEX_File:
-    """Strict Intel HEX replacement for the original HEX_File data layer."""
-    def __init__(self): self.data = {}
-
-    def read(self, filename):
-        base, eof = 0, False
-        self.data = {}
-        for number, line in enumerate(Path(filename).read_text().splitlines(), 1):
-            if not line.strip(): continue
-            if eof or not line.startswith(':'): raise ValueError(f"bad record at line {number}")
-            try: raw = bytes.fromhex(line[1:])
-            except ValueError as error: raise ValueError(f"bad hex at line {number}") from error
-            if len(raw)<5 or len(raw)!=raw[0]+5 or sum(raw)&255:
-                raise ValueError(f"bad record/checksum at line {number}")
-            size, address, kind = raw[0], int.from_bytes(raw[1:3], 'big'), raw[3]
-            if kind==0:
-                if size%4 or address%4: raise ValueError("PIC24 instruction alignment")
-                for i, byte in enumerate(raw[4:-1]):
-                    a = base+address+i
-                    if a in self.data and self.data[a]!=byte: raise ValueError("conflicting HEX data")
-                    self.data[a]=byte
-            elif kind==4 and size==2 and not address: base=int.from_bytes(raw[4:6], 'big')<<16
-            elif kind==1 and not size and not address: eof=True
-            else: raise ValueError(f"unsupported HEX record at line {number}")
-        if not eof or not self.data: raise ValueError("missing EOF or empty image")
-        return self
-
-    def write(self, filename):
-        lines, last = [], None
-        for address in range(0, max(self.data)+1, 16):
-            if not any(address+i in self.data for i in range(16)): continue
-            upper=address>>16
-            if upper!=last:
-                lines.append(record(0,4,upper.to_bytes(2,'big')));last=upper
-            data=bytes(self.data.get(address+i,255 if i%4!=3 else 0) for i in range(16))
-            lines.append(record(address&65535,0,data))
-        lines.append(record(0,1,b''))
-        Path(filename).write_text('\n'.join(lines)+'\n')
+class DeviceLoader(yaml.SafeLoader):
+    pass
 
 
-def record(address, kind, data):
-    raw=bytes([len(data),address>>8,address&255,kind])+data
-    return ':'+(raw+bytes([-sum(raw)&255])).hex().upper()
+def unique_mapping(loader,node):
+    result={}
+    for key_node,value_node in node.value:
+        key=loader.construct_object(key_node)
+        if not isinstance(key,(str,int)) or key in result: raise ValueError("invalid or duplicate YAML key")
+        result[key]=loader.construct_object(value_node)
+    return result
+
+
+DeviceLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,unique_mapping)
 
 
 def profiles(path):
-    doc=yaml.safe_load(Path(path).read_text())
-    if not isinstance(doc,dict) or doc.get('schema')!=1 or not isinstance(doc.get('devices'),dict):
+    doc=yaml.load(Path(path).read_text(),Loader=DeviceLoader)
+    if not isinstance(doc,dict) or type(doc.get('schema')) is not int or doc['schema']!=1 or not isinstance(doc.get('devices'),dict):
         raise ValueError("expected device schema 1")
     for devid, profile in doc['devices'].items():
         if type(devid) is not int or not 0<=devid<=65535 or not isinstance(profile,dict):
             raise ValueError("invalid device entry")
+        if not isinstance(profile.get('name'),str) or not profile['name']: raise ValueError("invalid device name")
         for key in ('flash_end','loader_start','userresetvector','config_start'):
             if type(profile.get(key)) is not int: raise ValueError(f"invalid {key}")
         if not (0x200 < profile['userresetvector']==profile['loader_start']-4 <
@@ -124,12 +99,16 @@ class PIC24F_Prog:
             connection=serial.Serial(SerialPort,115200,timeout=.05,write_timeout=3)
         self.ser=connection
         self.last_cmd=None
-        version=self.BootloaderCMD('RD_VER')
-        if version!=b'\x00\x02\x00\x05':
-            raise ProtocolError("requires the new P24QP bootloader 5.0; install once via ICSP")
-        self.devid=self.GetDevice()
-        if self.devid not in self.devices: raise ProtocolError(f"unlisted device 0x{self.devid:04x}")
-        self.device=self.devices[self.devid]
+        try:
+            version=self.BootloaderCMD('RD_VER')
+            if version!=b'\x00\x02\x00\x05':
+                raise ProtocolError("requires the new P24QP bootloader 5.0; install once via ICSP")
+            self.devid=self.GetDevice()
+            if self.devid not in self.devices: raise ProtocolError(f"unlisted device 0x{self.devid:04x}")
+            self.device=self.devices[self.devid]
+        except BaseException:
+            self.ser.close()
+            raise
 
     def close(self): self.ser.close()
 

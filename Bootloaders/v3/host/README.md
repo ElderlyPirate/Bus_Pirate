@@ -3,7 +3,7 @@
 
 This is the Python 3 port of Joseph Jezak's 2009 GPLv2-or-later
 `scripts/P24qp.py`, not a new serial protocol. Original credits and license
-remain in `p24qp.py` and `COPYING`. The upstream reference is
+remain in `p24qp.py` and `../../host/COPYING`. The upstream reference is
 https://github.com/DangerousPrototypes/Bus_Pirate/blob/2188001d0e4c572d955a987290226a698d7bbb18/scripts/P24qp.py .
 GitHub searches found historical Python 2 copies, not a verified maintained
 Python 3 fork. This port modernizes bytes, deadlines, validation and errors;

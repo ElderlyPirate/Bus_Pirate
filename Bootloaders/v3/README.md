@@ -53,7 +53,7 @@ The assembly exports its own XC16 startup symbols; no unused CRT/data-init
 path is linked. The application partition is unchanged. The inherited board
 entry/RTSP portions retain GPLv3-or-later; new marked contributions are
 Apache-2.0. The Python port separately retains Joseph Jezak's GPLv2-or-later
-grant. See COPYING.txt, host/COPYING and ../NOTICE.
+grant. See COPYING.txt, ../host/COPYING and ../NOTICE.
 
 **Hardware-unverified:** no V3 board is available. The instruction interpreter
 is not a complete PIC or UART timing model; do not claim a V3 bench result.

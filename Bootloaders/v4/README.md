@@ -58,13 +58,19 @@ with `dfu-util ... -R`, appended to the final upload command. A USB bus reset
 detected after successful manifestation requests PIC reset after a 100 ms
 detach; a retained strap stays resident.
 
-**Windows application return is not qualified:** the hardware test uploads
+**Windows software DFU exit is not qualified:** the hardware test uploads
 and verifies the complete application successfully, but `-R` prints
 `can't detach` and no application appears within 15 s, despite process exit 0.
 Do not equate a successful transfer/exit code with successful application
-return. Testing stops at that failure without a fallback reset or repair;
-the root cause is not yet established. See ../QUALIFICATION.md for exact
-results, installed-image and recovery details. No DfuSe-only `-s ...:leave`
+return. The original sequence stops at that failure without a fallback reset
+or repair. A subsequently authorized owner-performed power cycle with the
+XM64 signal leads disconnected boots the application on COM6 `04D8:FB00`,
+firmware v9.0/build `cb650e1c`, with two responsive information queries and
+`HiZ>` prompts. Normal cold-boot entry and a bootable manifested image are
+therefore verified; the remaining issue is the earlier DFU leave/reset
+transition, whose exact host/device/fixture cause is not yet isolated.
+See ../QUALIFICATION.md for exact results, installed-image and recovery
+details. No DfuSe-only `-s ...:leave`
 workaround is used. **Never run ICSP with a PGC/PGD jumper fitted.** Ask the
 owner explicitly for physical reset/replug/wiring changes.
 

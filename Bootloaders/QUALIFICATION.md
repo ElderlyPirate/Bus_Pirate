@@ -255,3 +255,58 @@ action and never run ICSP with a PGC-PGD jumper fitted.
 Per the owner's freeze, no PR title/body edit accompanies these results.
 Results are recorded only in this file and same-branch commits. MCC/V3 work
 remains separately checkpointed while this V4 hardware stop is reported.
+
+### V4 Isolated Cold Boot: Application PASS
+
+On 2026-12-10 the owner performs the requested physical diagnostic and reports:
+XM64 and BPv4 have always used their own separate USB supplies; XM64 PA4/PGC,
+PA5/PGD and PA6/MCLR are disconnected from the BPv4 ICSP header; GND remains
+connected; and BPv4 has been power-cycled. Separate power is not a new change
+introduced by this test. The agent neither reconnects ICSP nor issues a reset,
+ICSP, erase, flash or DFU-transfer command during this observation.
+
+USB/serial observations run from 14:35:37 to 14:35:47 local time (UTC+01:00):
+
+| Read-only check | Observed result |
+| --- | --- |
+| Present USB device before opening serial | Application `04D8:FB00`, serial `00000001`, COM6, status OK |
+| Present DFU instance | None: no `04D8:FAFF` / `BP4DFU50` instance in the present-device list |
+| Board banner | `Bus Pirate v4` |
+| Firmware banner/version/build | `ElderlyPirate Firmware v9.0 - goo.gl/gCzQnW - cb650e1c` |
+| Application-reported device/revision | `DEVID:0x1019 REVID:0x0004 (24FJ256GB106 A6)` |
+| CLI prompt | `HiZ>` |
+| Continued response | Two separate `i` information queries both return the banner and `HiZ>`, with a three-second idle interval after the first response read |
+| Present USB device after closing serial | Same application instance on COM6; no present DFU instance |
+
+The serial port is opened at 115200 baud. The only transmitted CLI bytes are
+an empty carriage-return line and two `i\r` read-only information requests.
+The application is already enumerated **before** the serial port is opened.
+COM9/XM64 is merely listed by USB/COM enumeration and is never opened.
+This verifies basic application startup/CLI responsiveness, not all firmware
+features or operating modes. The observed `cb650e1c` build comes from this
+live transcript, not the earlier archived application-upload claims.
+
+**Conclusion:** the successfully manifested image is persistent and bootable,
+and the bootloader's normal cold-boot application-entry path works under the
+owner-confirmed isolated fixture. The remaining observed failure is the prior
+software DFU detach/leave/reset transition, **not a persistent application-entry
+or successful-update manifestation failure**. The earlier `dfu-util -R`
+application-return failure is not relabeled PASS and no firmware fix is made.
+Because signal disconnection and power cycling occur together, this observation
+does not distinguish host reset delivery from device leave/reset handling or
+the previously connected programmer/entry-pin conditions. That finer root
+cause remains unresolved; negative-manifestation/recovery cases, software
+entry/leave cycles and Linux hardware transfers remain unqualified.
+
+Raw serial bytes, decoded transcript, USB snapshot and machine-readable result
+are preserved under ignored
+`tests/build/dfu-hardware-20261210-132547/cold-boot-20261210-143537/`.
+Raw transcript SHA-256:
+
+```text
+56022793d33ac3921371cac5bcdeb51a765512feeea7d70d14968a1682712c48
+```
+
+No repair, reflash, DFU re-entry, ICSP reconnection or additional physical
+action follows this observation. The board remains observed as the application.
+Production/application sources and the frozen PR title/body are unchanged.

@@ -15,6 +15,16 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#203 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #203: only the BPv3 terminal-buffer sizing addition below is
+ * original work licensed under Apache-2.0. The inherited notice above applies
+ * to the pre-existing material; existing CC0 grants remain. See NOTICE and
+ * ../LICENSES/Apache-2.0.txt.
+ */
+
 #ifndef BP_CONFIGURATION_H
 #define BP_CONFIGURATION_H
 
@@ -576,9 +586,22 @@
 /**
  * How big the serial terminal buffer can be, in bytes.
  *
+ * @warning This must be set to a power of two, ie. 256, 128, 64, 32, etc.
+ *
  * @todo Make sure that no hard-coded buffer sizes are present.
  */
+#ifdef BUSPIRATEV3
+/*
+ * The v3 only has 8 kB of RAM in total, so a 4 kB terminal buffer leaves the
+ * linker unable to place the data sections at all and the BPv3 target does
+ * not link.  The buffer is therefore sized per hardware, as is
+ * BP_COMMAND_BUFFER_SIZE above.  At 2 kB it occupies the same quarter of RAM
+ * as the 4 kB buffer does on the v4.
+ */
+#define BP_TERMINAL_BUFFER_SIZE 2048
+#else
 #define BP_TERMINAL_BUFFER_SIZE 4096
+#endif /* BUSPIRATEV3 */
 
 /**
  * Use a hardware timer to calculate delays instead of a NOP-based busy loop.

@@ -1,0 +1,40 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate command-line firmware build and BPv3 terminal-buffer sizing (#203)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original new #203 contributions are licensed under the Apache License,
+Version 2.0. The complete license text is in ../LICENSES/Apache-2.0.txt. This
+covers the standalone command-line Firmware/Makefile, the Firmware/.gitignore
+build-product list, this NOTICE, and the original terminal-buffer sizing added
+to Firmware/configuration.h. It does not grant rights in inherited firmware
+sources, third-party material, or build output, and it does not withdraw
+earlier grants.
+
+INHERITED LICENSES
+
+Firmware/configuration.h keeps its inherited CC0 notice at the top; the
+original #203 additions are marked with a scoped "CC0-1.0 AND Apache-2.0"
+notice. The rest of the firmware tree keeps its own per-file notices and
+terms. The repository LICENSE warns that not all files are public domain and
+that some components carry other licenses, including the Creative Commons
+Attribution 3.0 Unported terms on the V4 USB/CDC stack and GPL notices on
+bootloaders and alternate firmware. Those terms are unchanged by this change.
+
+The command-line Makefile only invokes the toolchain; it does not relicense
+the sources it compiles. XC16 startup/runtime objects and device-support files
+remain subject to the installed Microchip terms and their own notices.
+
+The combined firmware is NOT uniformly Apache-2.0. This source-level notice
+is not a declaration that all binary redistribution rights or vendor-runtime
+terms have been cleared.
+
+BUILD OUTPUT
+
+Firmware/build/, bpv3.elf, bpv3.hex, bpv3.map, bpv4.elf, bpv4.hex and
+bpv4.map are local build products. They are ignored by Firmware/.gitignore,
+are not part of the #203 source contribution, and do not acquire an Apache
+license from this NOTICE.

@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buspirate-p24qp"
+version = "5.0.0"
+description = "AN1157/P24QP host for the Bus Pirate V3 5.0 ICSP-installed loader"
+readme = "v3/host/README.md"
+requires-python = ">=3.10"
+license = "GPL-2.0-or-later"
+license-files = ["host/COPYING"]
+authors = [{name = "Joseph Jezak"}, {name = "Bus Pirate contributors"}]
+dependencies = ["pyserial>=3.5", "PyYAML>=6.0"]
+
+[project.optional-dependencies]
+test = ["build>=1.2", "setuptools>=77"]
+
+[project.scripts]
+p24qp = "p24qp_host.p24qp:main"
+
+[tool.setuptools]
+packages = ["p24qp_host"]
+py-modules = ["ihex"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+p24qp_host = "v3/host"
+"" = "host"
+
+[tool.setuptools.package-data]
+p24qp_host = ["devices.yaml", "README.md"]

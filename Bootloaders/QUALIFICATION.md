@@ -72,7 +72,7 @@ download/upload or Windows driver-binding result is implied by that check.
 
 **V3: hardware-unverified; no V3 board is available.**
 
-### V4 Preflight PASS; Backup Timeout Stops Flashing
+### V4 Preflight PASS; Initial Backup Timeout
 
 On 2026-12-10 the owner confirms the previously used wiring, with pins 2/VDD
 and 6 open and **no PGC-PGD jumper fitted**. This clears the earlier physical
@@ -103,8 +103,8 @@ last logged progress address is `0x028000`. No complete backup BIN/HEX or
 backup-result/hash record is produced, and the second read is not reached.
 No backup reader process remains after the timeout.
 
-**STOP:** no further target commands, erase, write, flash or DFU transfers are
-issued after the timeout. No target flash contents are modified by this attempt.
+That attempt stops before any further target commands, erase, write, flash or
+DFU transfers. No target flash contents are modified by the timed-out attempt.
 This is a host execution-limit failure, not evidence that the production DFU
 firmware fails. Windows binding/enumeration, DFU download/upload, application
 return, physical entry paths, recovery and repeat cycles remain untested.
@@ -114,5 +114,61 @@ retained locally under ignored
 `tests/build/dfu-hardware-20261210-132547/`. Do not treat this partial attempt
 as a recoverable full-image backup. A complete, independently re-read backup,
 hash and recovery material remain mandatory before any destructive operation.
-Resume only with owner authorization; use a suitably long-lived, incrementally
-persisted backup operation rather than repeating the timed-out foreground job.
+The owner subsequently authorizes the resumable background retry recorded below,
+with destructive work still gated on the complete backup and second read.
+
+### Resumable Full Backup And Second Read: PASS
+
+The owner-authorized retry runs on 2026-12-10, from 13:46:03 to 14:10:04
+local time (UTC+01:00), using the existing `picprog.Programmer` read API and
+the unchanged confirmed wiring/no-jumper state. The helper permits only ping,
+read-ID, read-config and read-data commands; it has no permitted erase/write/
+DFU operation. Each canonical row is fsynced and atomically saved with its
+program address and SHA-256 before the progress manifest is updated.
+
+| Backup gate | Verified result |
+| --- | --- |
+| Exact program range | `0x000000`..`0x02ABFE`, exclusive end `0x02AC00` |
+| Coverage | 1,368 rows, each 128 PC units / 256 canonical bytes |
+| Complete BIN | 350,208 bytes, including reset, loader, app and configuration |
+| First-read gaps | None |
+| Second full read | All 1,368 independently read rows match the first read |
+| Comparison gaps | None |
+| Identity/config checks | All 32 records retain ID `0x001019`, revision 4, CW1/CW2 `0x3E7F`/`0x239E` |
+| Backup HEX validation | Strict parser roundtrip exactly matches every BIN byte |
+
+Fresh original target SHA-256:
+
+```text
+BIN 8f2d963a057bde3a9d9fda18eff2609429a5ff787ac5c54ee6930f9b67c25eb9
+HEX 489031edc9deda8b00eff8d745eaf2965dd6f7bcc473f390eec53b150df0f945
+```
+
+The second-read worker initially stops on a **local Windows metadata error**:
+`[WinError 5] Access is denied` replacing `manifest.json.tmp` with
+`manifest.json`. At that point all 1,368 first-read rows and 124 matching
+comparison rows are durable (the last committed manifest lists 123). No target
+read failure, mismatch or identity/config change is reported. The error record
+and pending checkpoint are preserved. A bounded retry for local file replacement
+is added to the ignored helper; it never retries a target transaction. Offline
+tests cover transient and persistent local errors. The owner-requested resume
+validates existing row hashes and continues from the 124 saved comparison rows.
+The foreground monitor stays attached until the worker exits successfully;
+no background reader remains at the successful backup gate.
+
+All 2,736 persisted first/comparison row files are then independently checked
+locally against the assembled BIN and their manifest hashes. Complete BIN/HEX,
+the row manifest, existing programmer host, reference programmer firmware HEX,
+the hash-checked production loader and a recovery recipe are preserved under
+ignored `tests/build/dfu-hardware-20261210-132547/recovery-material/`. The source
+programmer HEX hash is not claimed to be a dump of the running XM64 firmware.
+
+A separate application HEX/DFU is packaged from this fresh backup, excluding
+the old loader and protected configuration page. No application source is
+edited, rebuilt, shrunk or repartitioned. Its full 1,360-row capsule passes
+13,720 checks through the native production DFU harness and dfu-suffix 0.11
+validation before any target download. These are offline checks only.
+
+The mandatory backup/hash/second-read/recovery-material gate now passes.
+Production DFU installation and USB/application hardware qualification are the
+next authorized phase, not yet a hardware PASS in this record.

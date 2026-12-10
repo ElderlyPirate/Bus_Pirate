@@ -134,11 +134,11 @@ dispatch:
         ze [PTR],W6
         cp COUNT,#2
         bra nz,normal
+        cp0 W6
+        bra nz,bad
         mov.b [PTR+1],W0
         cp0.b W0
         bra z,reset
-        cp0 W6
-        bra nz,bad
         mov.b [PTR+1],W0
         cp.b W0,#2
         bra nz,bad
@@ -407,8 +407,9 @@ finalize:
         cp W0,#2
         bra z,finalack
         clr TBLPAG
-        mov #vector,PTR
-        mov #APP,ADDRESS
+        ; Commit the continuation first; the entry stays erased until last.
+        mov #vector+4,PTR
+        mov #APP+2,ADDRESS
         mov #2,COUNT
 vload:  tblwtl.b [PTR++],[ADDRESS++]
         tblwtl.b [PTR++],[ADDRESS--]
@@ -416,7 +417,8 @@ vload:  tblwtl.b [PTR++],[ADDRESS++]
         inc PTR,PTR
         mov #0x4003,W0
         rcall Commit
-        inc2 ADDRESS,ADDRESS
+        mov #vector,PTR
+        mov #APP,ADDRESS
         dec COUNT,COUNT
         bra nz,vload
         mov #APP,SAVEADDR

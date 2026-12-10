@@ -46,6 +46,7 @@ class P24QPTests(unittest.TestCase):
         self.assertEqual(vm.flash[0],0x04A800)
         self.assertEqual(vm.flash[0xA7FC],0x040200)
         self.assertEqual(vm.flash[0xA7FE],0)
+        self.assertEqual([a for op,a in vm.commits[-2:]],[0xA7FE,0xA7FC])
         self.assertEqual(vm.flash[0x200],0x614213)
         self.assertTrue(all(a<0xA800 for op,a in vm.commits))
 
@@ -57,6 +58,9 @@ class P24QPTests(unittest.TestCase):
         for a,count in ((0xA400,2),(0xA800,1),(1,1),(0xFF0000,1)):
             self.assertEqual(self.transact(bytes([3,count])+a.to_bytes(3,'little')),b'\xff')
         self.assertEqual(len(self.serial.vm.commits),before)
+        for invalid in (b'\1\0',b'\x08\0',b'\xff\0'):
+            self.assertEqual(self.transact(invalid),b'\xff')
+            self.assertFalse(self.serial.vm.reset)
         for size in (0,1,2,63,255,260):
             payload=b'\2\1\x00\2\0'+bytes(size)
             if len(payload)<=261:self.assertEqual(self.transact(payload),b'\xff')
@@ -115,6 +119,11 @@ class P24QPTests(unittest.TestCase):
         # Rejected input invalidates a staged entry as well as the repeat cache.
         self.assertEqual(self.transact(b'\x08\x01'),b'\xff')
         self.assertEqual(self.transact(b'\x08'),b'\xff')
+        self.assertEqual(vm.flash.get(0xA7FC),0xFFFFFF)
+        self.prog.WriteFlash(0,entry+row[8:])
+        vm.fail_at=len(vm.commits)+2
+        self.assertEqual(self.transact(b'\x08'),b'\xff')
+        self.assertEqual(vm.flash.get(0xA7FE),0)
         self.assertEqual(vm.flash.get(0xA7FC),0xFFFFFF)
 
     def test_host_preflight_never_erases_invalid_images(self):

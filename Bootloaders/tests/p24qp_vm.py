@@ -37,6 +37,7 @@ class Machine:
         self.repeat = 1
         self.reset = False
         self.fail_commit = False
+        self.fail_at = None
 
     def regno(self, s):
         return self.aliases[s] if s in self.aliases else int(s[1:])
@@ -84,7 +85,7 @@ class Machine:
 
     def commit(self):
         op = self.sfr['NVMCON']
-        if self.fail_commit:
+        if self.fail_commit or self.fail_at == len(self.commits)+1:
             self.sfr['NVMCON'] = op | (1<<13)
             return
         address = max(self.latches) if self.latches else 0

@@ -36,6 +36,8 @@ cached commands. NVM uses DISI/key/WR/two NOPs, WREN clearing, WRERR checks
 and row readback. The physical reset GOTO is restored after page-zero erase;
 its words are not reprogrammed by subsequent row writes. The original app
 GOTO is staged and verified at `0xA7FC` on VERIFY_OK, after host readback.
+The continuation word is programmed first and the entry opcode last, so a
+reset between the two commits cannot expose an entry with an erased continuation.
 
 Page zero contains reset/IVT: power loss during its erase/reset restoration
 can still require ICSP recovery. This layout is not an atomic update scheme.

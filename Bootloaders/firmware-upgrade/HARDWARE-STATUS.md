@@ -1,36 +1,35 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
-## V4 read-only preflight (XM64 passes; BPv4 USB missing)
+## V4 read-only preflight (XM64 passes; BPv4 USB still absent)
 
 Requested preflight: XM64 `ping`/`id`/`read-config`, confirm no PGC/PGD
 jumper, install the old ds30 5.0 CDC loader, run the migration, verify DFU,
 install a test application, restore the known-good images.
 
-Observed host state:
+Observed host state (latest run):
 
 - XM64 `COM9` present as `USB\VID_1209&PID_0002`.
 - `picprog --port COM9 ping`: `Pong — programmer alive.`
 - `picprog --port COM9 id`: device ID `0x001019`, revision `0x00000004`,
   PIC24FJ256GB106 detected.
 - `picprog --port COM9 read-config`: `CW1 = 0x3E7F`, `CW2 = 0x239E`.
-  (The first invocation hit a transient access-denied/port-contention error;
-  the retry after 0.75 s succeeded. No destructive command was involved.)
 - The BPv4 application CDC port `COM6` (`04d8:fb00`) is **not present**.
-- The BPv4 DFU device `04d8:faff` is **not present**; `dfu-util -l` lists
-  no DFU device.
-- No PnP device with `VID_04D8` is present.
+- The BPv4 DFU device `04d8:faff` is **not present**: `dfu-util -l` lists no
+  device, no PnP device with `VID_04D8` is present, and `usbipd list` shows no
+  bus `2-3` or `04d8:faff`. Only a persisted DFU GUID remains in usbipd.
+- WSL is stopped; there is no attached usbipd client visible to this host.
 
 **No ICSP erase, write or verify was run. The old ds30 loader was not
-installed. No jumper state was assumed.** Preflight stopped per instruction
-because the BPv4 USB is absent. The explicit no-PGC/PGD-jumper confirmation is
-still required before any ICSP erase/write.
+installed.** The owner's update states the unit has no PGC/PGD jumper; that
+confirmation is recorded. Preflight stopped because the BPv4 USB is still not
+visible on this host, per the owner's stop rule.
 
-The XM64 is wired to the BPv4 and the read-only target identity/config check
-passes. The missing item is the BPv4 USB connection to this host: connect the
-BPv4 USB (application `04d8:fb00` or DFU `04d8:faff`) and re-run the
-preflight. `read-config` exposes CW1/CW2 only; CONFIG3 is not read by this
-command and remains covered by the updater's pre-write WPDIS check.
+The missing item is the BPv4 USB connection **to this Windows host**: connect
+or attach the BPv4 (application `04d8:fb00` or DFU `04d8:faff`) so Windows
+`dfu-util`/pyserial can see it, then re-run the preflight. The XM64 `read-config`
+command exposes CW1/CW2 only; CONFIG3 is not read by it and remains covered by
+the updater's pre-write WPDIS check.
 
 ## Ready-to-run images
 

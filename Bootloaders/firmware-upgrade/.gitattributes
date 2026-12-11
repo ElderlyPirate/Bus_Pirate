@@ -1,0 +1,5 @@
+# Preserve inherited legacy and Microchip linker-script bytes exactly.
+# Their historical trailing whitespace is not a new-code defect.
+legacy/** -whitespace
+updaters/v3/*.gld -whitespace
+updaters/v4/*.gld -whitespace

@@ -1,8 +1,8 @@
-# V4 updater — legacy CDC/ds30/5.0 to USB DFU 1.1
+# V4 updater — ds30 → new v5 USB DFU
 
-XC16 2.10 application loaded through the old USB CDC loader. It does not use
-CDC, USB or the old loader's flash routines; it is a headless application
-that blinks the two safe LEDs and resets into DFU.
+XC16 2.10 application loaded through the old ds30 USB CDC loader. It does not
+use CDC, USB or the old ds30 loader's flash routines; it is a headless
+application that blinks the two safe LEDs and resets into DFU.
 
 ## Build
 
@@ -36,11 +36,11 @@ loader resident rather than a half-written updater.
 1. Mask interrupts, set the clock/table page, keep RB9 (target supply enable)
    low, and set up RB8/RB10 as the only LEDs.
 2. Verify the embedded image CRC. On failure, set the persistent RAM
-   signature/flag and reset; the reset vector enters the intact old loader,
-   which sees the request and stays resident. Nothing is written.
+   signature/flag and reset; the reset vector enters the intact old ds30
+   loader, which sees the request and stays resident. Nothing is written.
 3. Read CONFIG1/CONFIG2/CONFIG3. Require `0x3E7F`/`0x239E` and the CONFIG3
    write-protect-disable bit. A mismatch sets the persistent RAM request and
-   resets to the old loader before any erase.
+   resets to the old ds30 loader before any erase.
 4. Check the reset GOTO is `0x0400`; write it only if it is not.
 5. Erase and write all seven pages of `0x0400..0x1FFF`, verifying every row;
    retry a page once. Verify the version word at `0x1FF6 = 0x0500`.
@@ -64,7 +64,8 @@ linked into the image carry their own vendor terms as well.
 
 ## Hardware status
 
-**Hardware-gated.** The owner board currently has the new DFU loader. An
-end-to-end migration test needs the old 5.0 CDC loader restored by ICSP first,
-then this updater, then DFU verification, then restore. Do not run ICSP with a
-PGC/PGD jumper fitted; the owner must authorize the wiring and sequence.
+**Hardware-gated.** The owner board currently has our new v5 DFU loader. An
+end-to-end migration test needs the old ds30 CDC loader (5.0) restored by ICSP
+first, then this updater, then DFU verification, then restore. Do not run ICSP
+with a PGC/PGD jumper fitted; the owner must authorize the wiring and
+sequence.

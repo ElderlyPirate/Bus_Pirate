@@ -10,6 +10,9 @@ linked** by the new migration package.
 - Historical path:
   `Bootloaders/BPv3-bootloader/old/upgrader-v2tov4/` in
   `bpv4-ledgers` (source of the files copied here).
+- The historical v2→v4 updater was a **ds30 version update**. The new
+  package in `../../` is a **ds30 → new v5 protocol migration** (P24QP on V3,
+  USB DFU on V4); do not describe the new tool as a “ds30/v5 update”.
 - Target: PIC24FJ64GA002 (Bus Pirate v3) only. It writes a ds30 loader page
   at `0xA800`, blanks/restores entries and commits `GOTO 0xA800` at `0x0000`.
 - A second historical installer, `upgrader-v4tov4`, is also V3-only. Its

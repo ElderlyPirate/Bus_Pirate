@@ -10,8 +10,9 @@ import tempfile
 import time
 
 from . import __version__
+from .detection import detect_source
 from .dfu import DfuUtil, verify_v4
-from .ds30 import Ds30Session, V3_DEVICE_IDS, V4_DEVICE_IDS
+from .ds30 import Ds30Session
 from .errors import (
     ImageError, ManifestError, MigrationError, ProtocolError, TransportError,
     VerificationError,
@@ -23,7 +24,7 @@ from .p24qp import P24qpSession
 from .plan import build_plan, describe_plan
 from .transport import (
     RecordingTransport, SerialTransport, describe_ports, find_serial_port,
-    find_serial_ports, list_serial_ports,
+    find_serial_ports, get_port_info, list_serial_ports,
 )
 from . import v3 as v3_flow
 from . import v4 as v4_flow
@@ -33,8 +34,8 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="bp-bootloader-migrate",
         description=(
-            "One-time migration of a Bus Pirate V3 ds30/5.0 or V4 CDC/ds30/5.0 "
-            "board to the P24QP or USB DFU loader through the old loader."),
+            "One-time ds30 -> new v5 migration of a Bus Pirate V3 or V4 board: "
+            "P24QP (V3) or USB DFU (V4) through the old ds30 source loader."),
     )
     parser.add_argument("--version", action="version", version=__version__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -116,62 +117,22 @@ def _open_transport(port: str) -> RecordingTransport:
     return RecordingTransport(SerialTransport(port))
 
 
-def _hello_v3(transport: RecordingTransport, log: MigrationLog,
-              timeout: float) -> None:
-    session = Ds30Session(transport, timeout)
-    try:
-        info = session.hello()
-    except ProtocolError as exc:
-        try:
-            version = P24qpSession(transport, 2.0).rd_ver()
-            if version == b"\x00\x02\x00\x05":
-                raise VerificationError(
-                    "the board already answers as a P24QP loader; "
-                    "it has already been migrated") from exc
-        except VerificationError:
-            raise
-        except Exception:
-            pass
-        raise VerificationError(
-            "no legacy ds30 hello response. Use the firmware's '$' command "
-            "(no PGC/PGD jumper) or check the port and baud rate") from exc
-    log.add("ds30_hello", device_id=info.device_id, version=info.version,
-            status=f"0x{info.status:02x}", board=info.board)
-    if info.board != "v3":
-        raise VerificationError(
-            f"this is a {info.board} board (device ID {info.device_id}); "
-            "use the v4 command")
-    if info.device_id not in V3_DEVICE_IDS:
-        raise VerificationError(f"unsupported V3 device ID {info.device_id}")
-    if info.version_major not in (4, 5):
-        raise VerificationError(
-            f"unexpected legacy loader version {info.version}; "
-            "this tool targets ds30 4.x/5.x")
-    print(f"Legacy V3 ds30 loader {info.version} detected (device {info.device_id})")
-
-
-def _hello_v4(transport: RecordingTransport, log: MigrationLog,
-              timeout: float) -> None:
-    session = Ds30Session(transport, timeout)
-    try:
-        info = session.hello()
-    except ProtocolError as exc:
-        raise VerificationError(
-            "no legacy V4 CDC/ds30 hello response. Use the firmware's '$' "
-            "command or the NORMAL button, and check the 04d8:faff port") from exc
-    log.add("ds30_hello", device_id=info.device_id, version=info.version,
-            status=f"0x{info.status:02x}", board=info.board)
-    if info.board != "v4":
-        raise VerificationError(
-            f"this is a {info.board} board (device ID {info.device_id}); "
-            "use the v3 command")
-    if info.device_id not in V4_DEVICE_IDS:
-        raise VerificationError(f"unsupported V4 device ID {info.device_id}")
-    if info.version_major != 5:
-        raise VerificationError(
-            f"unexpected legacy loader version {info.version}; "
-            "this tool targets the 5.0 CDC loader")
-    print(f"Legacy V4 CDC/ds30 loader {info.version} detected (device {info.device_id})")
+def _gate(transport: RecordingTransport, target: str, plan: object,
+          log: MigrationLog, timeout: float,
+          port_info: object | None = None) -> object:
+    result = detect_source(transport, target, plan, timeout, port_info)  # type: ignore[arg-type]
+    log.add("detection", target=target, accepted=result.accepted,
+            reason=result.reason, partition=result.partition,
+            notes=list(result.notes),
+            device_id=result.info.device_id if result.info else None,
+            version=result.info.version if result.info else None,
+            status=(f"0x{result.info.status:02x}" if result.info else None))
+    if not result.accepted:
+        raise VerificationError(f"source gate refused: {result.reason}")
+    print(f"Source gate accepted: {result.summary()}")
+    for note in result.notes:
+        print(f"  note: {note}")
+    return result
 
 
 def _run_v3(args: argparse.Namespace, log: MigrationLog) -> int:
@@ -190,7 +151,7 @@ def _run_v3(args: argparse.Namespace, log: MigrationLog) -> int:
             print("Entering the legacy ds30 loader through the firmware '$' command...")
             v3_flow.enter_legacy_bootloader(transport)
             log.add("entry", method="firmware-$")
-        _hello_v3(transport, log, args.timeout)
+        _gate(transport, "v3", plan, log, args.timeout)
         print("Uploading the temporary updater through the legacy loader...")
         session = Ds30Session(transport, args.timeout)
         session.write_plan(plan, _write_progress(log))
@@ -247,7 +208,16 @@ def _run_v4(args: argparse.Namespace, log: MigrationLog) -> int:
 
     transport = _open_transport(port)
     try:
-        _hello_v4(transport, log, args.timeout)
+        try:
+            _gate(transport, "v4", plan, log, args.timeout,
+                  get_port_info(port))
+        except VerificationError as exc:
+            dfu = DfuUtil(args.dfu_util)
+            if dfu.available and dfu.bpv4_loader() is not None:
+                raise VerificationError(
+                    "the board already enumerates as the new v5 DFU loader; "
+                    "nothing to migrate") from exc
+            raise
         print("Uploading the temporary updater through the legacy loader...")
         session = Ds30Session(transport, args.timeout)
         session.write_plan(plan, _write_progress(log))
@@ -302,7 +272,7 @@ def _run_v4(args: argparse.Namespace, log: MigrationLog) -> int:
         print(f"DFU readback evidence: {readback_path}")
         log.set_result("pass")
     else:
-        print("DFU ENUMERATION PASS: the 5.0 DFU loader is running, but raw "
+        print("DFU ENUMERATION PASS: the new v5 DFU loader is running, but raw "
               "readback was skipped, so loader integrity is not independently "
               "confirmed.")
         log.set_result("pass-enumeration-only")

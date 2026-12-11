@@ -34,7 +34,7 @@ TARGETS = {
         "array_low": 0x4000,
         "array_upper": 0x6000,
         "version_address": 0x1FF6,
-        "config": {},
+        "config": {0x2ABFA: "CONFIG3", 0x2ABFC: "CONFIG2", 0x2ABFE: "CONFIG1"},
         "license": "CC0-1.0/Apache-2.0/CC-BY-3.0 embedded loader; see ../../../../v4/COPYING-USB.txt and ../../../../NOTICE",
     },
 }

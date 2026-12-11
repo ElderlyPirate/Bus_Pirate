@@ -29,10 +29,10 @@ programmer, known-good full image. **No PGC/PGD jumper fitted**; use `$`.
 3. The host then sends P24QP `RD_VER`/`RD_FLASH`. Pass requires
    `00 02 00 05`, the full `0xA800..0xABFF` page match, version `0x0500`,
    CONFIG2/CONFIG1 `0x799F/0x3F7F`, and a blank `0xA7FC`.
-4. Power-cycle; confirm the new loader stays resident (blank application
+4. Power-cycle; confirm the new v5 loader stays resident (blank application
    entry). Install a test application with the P24QP host and confirm it runs.
 5. Interruption tests:
-   - Stop the host during the updater upload. Reset: the old loader must
+   - Stop the host during the updater upload. Reset: the old ds30 loader must
      still answer and the host must be able to retry.
    - Interrupt power during the `0xA800` replacement. Expect ICSP recovery;
      record the failure and do not claim a pass.
@@ -44,31 +44,45 @@ V3 remains **hardware-unverified** until this plan runs.
 
 ## V4 hardware plan (explicit owner authorization required)
 
-Bench: BPv4 PIC24FJ256GB106, ICSP programmer wired to the header, USB cable,
-Windows or Linux host with `dfu-util` 0.11, a known-good full-image backup,
-the old 5.0 CDC/ds30 loader image, a test application image, and a current-
-limited supply. **Never run ICSP with a PGC/PGD jumper fitted.**
+Bench: BPv4 PIC24FJ256GB106, XM64 ICSP programmer wired to the header, USB
+cable, Windows or Linux host with `dfu-util` 0.11, a current-limited supply,
+and the known-good images (no full 256 KB target dump):
+
+| Image | SHA-256 |
+| --- | --- |
+| new v5 DFU loader | `14a7925fda1b67642a84c0b2b384a7297a293aaf9e019dbb8c19d41f976f4ce3` |
+| combined v9.0 application | `f15412b85a9c059e1c2d231c2316cb6fb8b5e4dfa59c0d8b2a1370f530e606d0` |
+| old ds30 5.0 CDC loader (built from `5714d081`) | `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c` |
+| merged restore (new v5 loader + v9.0 app) | `7f11417919a3d1d331fd20d370d9cd21f01461726a50bd3424186e92f1ec3056` |
+
+The merged restore image preserves reset GOTO `0x0400`, the new loader window
+`0x0400..0x1FFF`, the v9.0 application at `0x2000+` and CONFIG1/CONFIG2
+`0x3E7F/0x239E`. **Never run ICSP with a PGC/PGD jumper fitted.**
 
 ### Preflight / authorization checklist
 
-- [ ] Owner authorizes restoring the old loader by ICSP, running the migration,
-      installing a test application and restoring the original image.
+- [ ] Owner authorizes restoring the old ds30 loader by ICSP, running the migration,
+      installing a test application and restoring the known-good images.
 - [ ] Photo of the ICSP header shows pin-1 orientation and the exact wiring.
 - [ ] Explicit written confirmation that no PGC/PGD jumper is fitted (and the
       header/photo is understood).
-- [ ] Full current image, configuration and hashes are backed up.
-- [ ] Recovery programmer and known-good image are proven on the bench.
+- [ ] Current target identity, configuration and image hashes are recorded;
+      no full 256 KB dump is performed.
+- [ ] XM64 is enumerated and its `ping` succeeds.
+- [ ] The known-good images above and the recovery programmer are on the bench.
 - [ ] The host has `dfu-util` 0.11 and the old CDC driver situation is known.
 
 Stop immediately if any box is unchecked.
 
 ### Sequence
 
-1. ICSP read the current full image and configuration; record SHA-256 of the
-   image and the `CONFIG1/CONFIG2/CONFIG3` values. Confirm
+1. `picprog.py --port COM9 ping`, then `id`, then `read-config`. Record the
+   device ID, revision and `CONFIG1/CONFIG2/CONFIG3` values; confirm
    `CONFIG1=0x3E7F`, `CONFIG2=0x239E` and the CONFIG3 write-protect-disable
-   bit. If not, stop and report; the updater will refuse to replace the loader.
-2. ICSP-install the old 5.0 CDC/ds30 loader; verify the image and config.
+   bit. Do **not** perform a full 256 KB dump. If the config or ID is
+   unexpected, stop and report; the updater will refuse to replace the loader.
+2. ICSP-install the old ds30 5.0 CDC loader (`dbfe...`) with
+   `picprog.py write ... --verify`; verify the image and config.
    **Disconnect all ICSP wiring and remove any jumper before powering the
    application.**
 3. Boot the old application; confirm the CDC application port `04d8:fb00` and
@@ -76,33 +90,39 @@ Stop immediately if any box is unchecked.
 4. Run:
    `bp-bootloader-migrate v4 --enter --yes --updater ...
    --manifest ... --log v4.json`.
-   The log must show the app `$` entry, the CDC loader `04d8:faff` hello,
-   each page/row `K`, the restart ACK, DFU enumeration (`ver=0500`, serial
-   `BP4DFU50`) and, with readback, a 348,160-byte raw upload whose
+   The tool first sends the read-only source gate: the ds30 HELLO must show
+   device `241`, version `5.0`, status `K`, and the V4 port must be
+   `04d8:faff`; the generated plan must stay inside `0x2000..0x7BFF`. It
+   refuses before any write otherwise. The log must then show the app `$`
+   entry, each page/row `K`, the restart ACK, DFU enumeration (`ver=0500`,
+   serial `BP4DFU50`) and, with readback, a 348,160-byte raw upload whose
    `0x0400..0x1FFF` window is all `0xFF` and whose `0x2000` entry is blank.
 5. Independent check (recommended): ICSP-read `0x0400..0x1FFF` and compare it
-   with the new loader image/hash. This is the strongest proof; DFU readback
+   with the new v5 loader image/hash. This is the strongest proof; DFU readback
    deliberately masks the loader window.
 6. Install a test application with
    `Bootloaders/host/dfu_image.py app.hex --output app.dfu`, `dfu-suffix -c`,
    and `dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -D app.dfu`. Confirm it runs.
-7. Interruption tests:
+7. Restore the known-good merged image (`7f114...`) with ICSP; verify reset
+   GOTO `0x0400`, the new v5 loader window, the v9.0 application entry at
+   `0x2000` and CONFIG1/CONFIG2 `0x3E7F/0x239E`. Confirm the application runs.
+8. Interruption tests (only after a successful restore path is proven):
    - Stop the host during the updater upload. Reset: the old CDC loader must
      still appear (the entry page was blanked first), and the host must retry.
    - Interrupt power during the `0x0400..0x1FFF` replacement. Expect ICSP
-     recovery; record the exact failure.
+     recovery with `dbfe...` or `7f114...`; record the exact failure.
    - Interrupt power after the loader is written but before the `0x2000`
-     entry is blanked. On reset the new loader should hand off to the updater,
+     entry is blanked. On reset the new v5 loader should hand off to the updater,
      which must finish and stay in DFU; verify.
-8. Restore the original image with ICSP and confirm the board is unchanged.
 
 ### Pass criteria
 
 - DFU enumerates as `04d8:faff`, `bcdDevice 0x0500`, serial `BP4DFU50`.
 - Raw readback is complete, the loader window is masked and the application
   entry is blank.
-- ICSP readback (if performed) matches the new loader image/hash.
-- A test application installs and runs; the original image can be restored.
+- ICSP readback (if performed) matches the new v5 loader image/hash.
+- A test application installs and runs; the known-good merged image restores
+  the new v5 loader + v9.0 application.
 - No claim is made for a step that was skipped; the JSON log records every
   command and the verification that actually ran.
 

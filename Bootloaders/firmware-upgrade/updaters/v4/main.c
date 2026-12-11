@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0
  *
- * Bus Pirate v4 legacy CDC/ds30/5.0 -> USB DFU 1.1 bootloader updater.
+ * Bus Pirate v4 ds30 -> new v5 USB DFU 1.1 bootloader updater.
  *
  * The legacy bootloader loads this image into the application partition and
  * enters it at 0x2000.  entry.s jumps to the updater at 0x2400.  The updater
  * replaces the legacy loader at 0x0400..0x1FFF with the embedded DFU loader,
- * then erases the 0x2000 entry page so the new loader stays resident in DFU.
+ * then erases the 0x2000 entry page so the new v5 loader stays resident in DFU.
  *
  * The V4 loader and the legacy loader use the same partition; the reset GOTO
  * at 0x0000 already points at 0x0400 and is preserved.  Configuration is
@@ -29,8 +29,9 @@
 #define CONFIG2_ADDRESS    0xABFCu
 #define CONFIG1_ADDRESS    0xABFEu
 #define CONFIG_TBLPAG      0x0002u
-#define EXPECT_CONFIG1     0x3E7Fu
-#define EXPECT_CONFIG2     0x239Eu
+/* EXPECT_CONFIG1/2 and LOADER_CONFIG1/2 come from the generated
+ * image_meta.h, which extracts them from the current DFU loader build.
+ * Do not duplicate those values here. */
 #define WPDIS_BIT          0x2000u    /* CONFIG3: 1 = write protection disabled */
 
 #define OLD_LOADER_ENTRY   0x0400u
@@ -110,7 +111,7 @@ static void check_configuration(void)
     uint16_t config2 = config_word(CONFIG2_ADDRESS);
     uint16_t config3 = config_word(CONFIG3_ADDRESS);
 
-    if (config1 != EXPECT_CONFIG1 || config2 != EXPECT_CONFIG2 ||
+    if (config1 != LOADER_CONFIG1 || config2 != LOADER_CONFIG2 ||
         (config3 & WPDIS_BIT) == 0) {
         recover_to_old_loader();
     }

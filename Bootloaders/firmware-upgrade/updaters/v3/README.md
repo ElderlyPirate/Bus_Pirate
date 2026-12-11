@@ -1,7 +1,7 @@
-# V3 updater — legacy ds30/5.0 to P24QP 5.0
+# V3 updater — ds30 → new v5 P24QP
 
-XC16 2.10 application loaded through the old ds30 loader. It is **not** a
-P24QP host and it does not use the old loader's flash routines.
+XC16 2.10 application loaded through the old ds30 source loader. It is **not**
+a P24QP host and it does not use the old ds30 loader's flash routines.
 
 ## Build
 
@@ -28,17 +28,17 @@ under GPL-3.0-or-later.
 | Reset page committed | `0x0000..0x007F` |
 | New reset GOTO | `0x04A800` at `0x0000` |
 
-The old-loader upload writes the code pages first and the `0xA400` page last.
-The reset/IVT page is not uploaded; the old loader already owns it and the
-updater does not need the IVT.
+The old ds30 loader upload writes the code pages first and the `0xA400` page
+last. The reset/IVT page is not uploaded; the old ds30 loader already owns it
+and the updater does not need the IVT.
 
 ## Runtime sequence
 
 1. Disable interrupts, wait for the PLL, set up UART1 (`RP5` RX, `RP4` TX,
    115200) and the MODE LED.
 2. Read the two embedded arrays with table reads and compute the CRC32. A
-   mismatch prints `BP3-MIGRATE FAIL 00000001` and jumps to the old loader's
-   `0xABF8` bljump entry; no flash is written.
+   mismatch prints `BP3-MIGRATE FAIL 00000001` and jumps to the old ds30
+   loader's `0xABF8` bljump entry; no flash is written.
 3. Print `BP3-MIGRATE 1 image=<CRC32>` and wait up to 60 s for the host's
    `A5 5A 42 50 01 EC` GO frame.
 4. Erase the `0xA800` page once, write all eight rows from the embedded image
@@ -50,6 +50,13 @@ updater does not need the IVT.
 
 The final page write is the irreversible step; a power loss there needs ICSP
 recovery. The updater never erases its own running code at `0x8000..0x9FFF`.
+
+## Configuration
+
+The embedded page includes CONFIG2/CONFIG1 = `0x799F/0x3F7F`. The old ds30
+5.0 build at `5714d081` fuses the same words; see
+[`../../V3-CONFIG.md`](../../V3-CONFIG.md) for the bit-level evidence and the
+non-stock-board caveat.
 
 ## Hardware status
 

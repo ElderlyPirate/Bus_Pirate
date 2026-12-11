@@ -47,6 +47,9 @@ class BuildArtifactTests(unittest.TestCase):
         self.assertEqual(manifest.image.loader_hex_sha256, V4_HASH)
         self.assertEqual(len(plan.expected_loader), 0x0E00 * 3)
         self.assertEqual(manifest.image.version, 0x0500)
+        self.assertEqual(manifest.image.config.get("CONFIG1"), 0x3E7F)
+        self.assertEqual(manifest.image.config.get("CONFIG2"), 0x239E)
+        self.assertEqual(manifest.image.config.get("CONFIG3"), 0xFFFF)
         if V4_LOADER.exists():
             self.assertEqual(read_hex(V4_LOADER).sha256, V4_HASH)
 

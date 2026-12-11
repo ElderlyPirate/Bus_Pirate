@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bp-bootloader-migrate"
 version = "0.1.0"
-description = "One-time migration of legacy Bus Pirate V3/V4 bootloaders"
+description = "One-time ds30 -> new v5 migration of Bus Pirate V3/V4 bootloaders"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}

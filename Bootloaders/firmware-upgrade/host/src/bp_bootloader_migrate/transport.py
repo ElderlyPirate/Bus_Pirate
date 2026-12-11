@@ -133,6 +133,17 @@ def find_serial_port(vid: int, pid: int) -> str | None:
     return ports[0] if len(ports) == 1 else None
 
 
+def get_port_info(device: str) -> SerialPortInfo | None:
+    """Return pyserial metadata for a port, or None for manual/unknown ports."""
+    try:
+        for port in list_serial_ports():
+            if port.device == device:
+                return port
+    except TransportError:
+        return None
+    return None
+
+
 def describe_ports() -> str:
     ports = list_serial_ports()
     if not ports:

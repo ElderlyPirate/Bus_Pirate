@@ -1,9 +1,9 @@
 # Host tool — `bp-bootloader-migrate`
 
-Python 3.10+ (tested on 3.13) package. It speaks the legacy ds30 wire protocol
-to the old loader, uploads the temporary updater, performs the target-specific
-GO/restart sequence, and verifies the result with P24QP readback (V3) or
-`dfu-util` (V4).
+Python 3.10+ (tested on 3.13) package for the **ds30 → new v5** migration. It
+speaks the ds30 wire protocol to the old source loader, uploads the temporary
+updater, performs the target-specific GO/restart sequence, and verifies the
+result with P24QP readback (V3) or `dfu-util` (V4).
 
 The protocol code is a clean-room implementation of the observed wire facts:
 `0xC1` hello, four reply bytes, three-byte big-endian PC address, command,
@@ -55,8 +55,16 @@ V3 updater page in the protected `0xA400..0xABFF` window.
 - **Before upload:** strict Intel HEX, manifest SHA-256, expected device page
   set, entry target, forbidden-region checks, embedded image CRC, and a
   dry-run plan.
+- **Source gate (read-only):** a ds30 HELLO must show the supported board ID,
+  version and status; V4 also requires the `04d8:faff` port when metadata is
+  available; the plan may not write the source loader/configuration pages.
+  V3 additionally probes P24QP `RD_VER` to detect an already-migrated board;
+  V4 checks for an already-running DFU device. Any mismatch is a hard refusal
+  before the first erase. The old ds30 loaders have no flash-read command, so
+  the gate uses identity/version/partition plus plan validation; the target
+  readback is the independent post-check.
 - **Handshake:** legacy ds30 device ID (212/213/2 for V3, 241 for V4) and a
-  4.x/5.0 version; clone status `0x13` is accepted.
+  ds30 4.x/5.x version; clone status `0x13` is accepted.
 - **Per command:** `K`/clone OK only. `P`, `N`, `V` and `U` are hard failures
   with the address and command in the log.
 - **V3:** the updater banner's embedded-image CRC must match the manifest
@@ -84,7 +92,7 @@ For V4, `--no-dfu-readback` still performs DFU enumeration and reports
 ## Safety
 
 - `--yes` is required for any write. `--dry-run` never opens a port.
-- V3: use `$`, not a PGC/PGD jumper. A fitted strap makes the old loader
+- V3: use `$`, not a PGC/PGD jumper. A fitted strap makes the old ds30 loader
   re-enter itself at its timeout instead of starting the updater.
 - V4: keep the application CDC port open during `$` reset; the tool does this
   in `--enter`. Release any NORMAL button/strap before the restart command.
@@ -103,6 +111,8 @@ python run_tests.py
 ```
 
 The suite covers framing/checksums, status mapping, strict HEX parsing,
-manifest binding, plan ordering and entry relocation, P24QP escaping/readback,
-DFU listing/readback checks, CLI dry-run/log behavior and, when the updaters
-have been built, the real manifests against the current loader hashes.
+manifest binding, plan ordering and entry relocation, source-gate acceptance
+and refusal (wrong ID/version/status/port, already migrated, forbidden write
+windows), P24QP escaping/readback, DFU listing/readback checks, a flash-model
+end-state check, CLI dry-run/log behavior and, when the updaters have been
+built, the real manifests against the current loader hashes.

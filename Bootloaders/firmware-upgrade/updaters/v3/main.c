@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Bus Pirate v3 legacy ds30/5.0 -> P24QP/AN1157 bootloader updater.
+ * Bus Pirate v3 ds30 -> new v5 P24QP/AN1157 bootloader updater.
  *
  * The host uploads this application through the old ds30 bootloader into
  * application flash.  It starts at 0x8000; the host also writes the old
@@ -129,7 +129,7 @@ static void wait_for_go(void)
             matched = (byte == frame[0]) ? 1u : 0u;
         }
     }
-    fatal(2, false);        /* no GO: old loader still intact */
+    fatal(2, false);        /* no GO: old ds30 loader still intact */
 }
 
 static void make_blank_row(uint16_t low[64], uint16_t upper[64])

@@ -282,6 +282,7 @@ hardware; the offline tests use a fake transport.
 firmware-upgrade/
   README.md
   TEST-PLAN.md
+  HARDWARE-STATUS.md     current preflight/blocker record
   V3-CONFIG.md           bit-level old-ds30 vs new-v5 configuration evidence
   LICENSES.md
   Makefile

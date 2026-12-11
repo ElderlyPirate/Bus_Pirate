@@ -1,7 +1,36 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
-## V4 read-only preflight (XM64 passes; BPv4 USB still absent)
+## V4 preflight failure — target ICSP read all ones (2026-12-11, latest)
+
+Both USB devices are visible on Windows:
+
+- XM64 `COM9` `/ 1209:0002`; BPv4 application `COM6` `/ 04d8:fb00`
+  (usbipd bus 2-3, Shared, not attached to WSL).
+- `dfu-util -l`: no DFU device (application is running, as expected).
+- Owner confirms reset and no PGC/PGD jumper.
+
+Read-only preflight result:
+
+- `picprog --port COM9 ping`: `Pong — programmer alive.`
+- `picprog --port COM9 id`: **device ID `0xFFFFFF`, revision `0x00FFFFFF`,
+  unknown ID** (not `0x001019`/rev 4).
+- `picprog --port COM9 read-config`: **CW1 = 0xFFFF, CW2 = 0xFFFF** (not
+  `0x3E7F/0x239E`).
+
+This is a **target ICSP read/link failure**, not a valid PIC24FJ256GB106
+identity. The earlier preflight in this same session returned the correct
+`0x001019` / `0x00000004` / `0x3E7F` / `0x239E`; the link has changed or
+failed. Possible causes include ICSP header contact, MCLR/PGC/PGD wiring,
+target power, or the target not being in a programmable state.
+
+**No ICSP erase, write or verify was run. The old ds30 loader was not
+installed.** Stopped per the no-blind-retry rule. Re-check the ICSP wiring and
+target power, then repeat only the read-only `ping`/`id`/`read-config`
+preflight; do not proceed until `id` returns `0x001019` and config returns
+`0x3E7F/0x239E`.
+
+## Earlier read-only preflight (XM64 passes; BPv4 USB still absent)
 
 Requested preflight: XM64 `ping`/`id`/`read-config`, confirm no PGC/PGD
 jumper, install the old ds30 5.0 CDC loader, run the migration, verify DFU,

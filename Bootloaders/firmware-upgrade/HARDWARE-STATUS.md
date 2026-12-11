@@ -1,7 +1,32 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
-## V4 preflight — XM64 passes, BPv4 app USB absent (latest)
+## V4 preflight — XM64 passes, COM6 is a stale phantom (latest)
+
+After the owner fixed the XM64, the read-only ICSP preflight passes again:
+
+- `picprog --port COM9 ping`: `Pong — programmer alive.`
+- `id`: `0x001019`, revision `0x00000004`, PIC24FJ256GB106.
+- `read-config`: `CW1 = 0x3E7F`, `CW2 = 0x239E`.
+- XM64 `COM9` `/ 1209:0002` is present.
+- Owner confirms reset and no PGC/PGD jumper.
+
+The BPv4 `COM6` is only a stale persisted name on this host:
+
+- pyserial lists `COM6|VID=1240|PID=64256`, but opening it fails with
+  `FileNotFoundError` and `mode COM6` reports `Illegal device name`.
+- PnP status for `USB\VID_04D8&PID_FB00\00000001` is **Unknown** (not
+  present); all 04D8 records are stale.
+- `usbipd list` shows no bus `2-3`/`04d8:fb00`; only persisted GUIDs.
+- `dfu-util -l` shows no DFU device.
+
+**No ICSP erase, write or verify was run. The old ds30 loader was not
+installed.** Stopped because the required BPv4 app `COM6 / 04d8:fb00` is not
+actually present/openable on this host. Connect/reattach the BPv4 USB to
+Windows (not WSL) so `COM6` opens and returns the application identity, then
+repeat the read-only preflight.
+
+## Earlier V4 preflight — XM64 passes, BPv4 app USB absent
 
 After the owner's XM64 fix, the read-only ICSP checks pass:
 

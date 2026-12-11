@@ -37,7 +37,8 @@ class DfuDevice:
 
     @property
     def is_bpv4_loader(self) -> bool:
-        return (self.vid, self.pid) == (DFU_VID, DFU_PID)
+        return ((self.vid, self.pid) == (DFU_VID, DFU_PID)
+                and self.version == 0x0500 and self.serial == DFU_SERIAL)
 
 
 @dataclass(frozen=True)
@@ -84,6 +85,8 @@ def verify_app_region(data: bytes) -> tuple[bool, bool]:
     if len(data) != APP_REGION_BYTES:
         raise VerificationError(
             f"DFU upload is {len(data)} bytes, expected {APP_REGION_BYTES}")
+    if data[:8] != bytes.fromhex("0004040000000000"):
+        raise VerificationError("DFU upload reset is not the complete GOTO 0x0400")
     loader_masked = all(
         data[offset:offset + 4] == CANONICAL_BLANK_WORD
         for offset in range(LOADER_RAW_START, LOADER_RAW_END, 4))
@@ -115,10 +118,10 @@ class DfuUtil:
         return parse_listing(result.stdout + result.stderr)
 
     def bpv4_loader(self) -> DfuDevice | None:
-        for device in self.list_devices():
-            if device.is_bpv4_loader:
-                return device
-        return None
+        devices = [device for device in self.list_devices() if device.is_bpv4_loader]
+        if len(devices) > 1:
+            raise VerificationError("multiple matching DFU devices; disconnect other boards")
+        return devices[0] if devices else None
 
     def readback(self, output: Path) -> bytes:
         result = self._run([

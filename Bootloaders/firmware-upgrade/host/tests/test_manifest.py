@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 import _path  # noqa: F401
 import json
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +62,34 @@ class ManifestTests(unittest.TestCase):
             manifest = load_manifest(manifest_path)
             with self.assertRaises(ManifestError):
                 manifest.validate_updater(updater)
+
+    def test_entry_raw_address_continuation_and_geometry_must_agree(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            updater_path, manifest_path = make_v3_updater(Path(temp))
+            updater = read_hex(updater_path)
+            manifest = load_manifest(manifest_path)
+            invalid = [
+                replace(manifest, entry=replace(manifest.entry, raw=b"\0" * 6)),
+                replace(manifest, entry=replace(manifest.entry, address=0x8000)),
+                replace(manifest, image=replace(manifest.image, region_words=-1)),
+                replace(manifest, image=replace(manifest.image, region_pages=2)),
+                replace(manifest, image=replace(manifest.image, version=0x0400)),
+            ]
+            for value in invalid:
+                with self.subTest(value=value), self.assertRaises(ManifestError):
+                    value.validate_updater(updater)
+            data = json.loads(manifest_path.read_text())
+            for field, value in (("schema", True), ("updater_pages", ["0x8001"]),
+                                 ("updater_pages", ["0x8000", "0x8000"])):
+                edited = dict(data)
+                edited[field] = value
+                manifest_path.write_text(json.dumps(edited))
+                with self.subTest(field=field, value=value), self.assertRaises(ManifestError):
+                    load_manifest(manifest_path)
+            data["image"].pop("region_words")
+            manifest_path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ManifestError, "manifest field"):
+                load_manifest(manifest_path)
 
 
 if __name__ == "__main__":

@@ -74,7 +74,7 @@ def read_frame(transport: Transport, timeout: float) -> bytes:
             escaped = True
         elif value == ETX:
             return bytes(wire)
-        if len(wire) > 300:
+        if len(wire) > 2 + 2 * (261 + 1) + 1:
             raise ProtocolError("P24QP response is too long")
     raise ProtocolError("P24QP response timed out")
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 import tempfile
@@ -33,6 +34,16 @@ from . import v3 as v3_flow
 from . import v4 as v4_flow
 
 
+def _positive_timeout(value: str) -> float:
+    try:
+        seconds = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("timeout must be a positive finite number") from exc
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise argparse.ArgumentTypeError("timeout must be a positive finite number")
+    return seconds
+
+
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="bp-bootloader-migrate",
@@ -55,7 +66,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
                              help="validate images and print the write plan only")
         command.add_argument("--log", type=Path,
                              help="write a JSON evidence log here")
-        command.add_argument("--timeout", type=float, default=5.0,
+        command.add_argument("--timeout", type=_positive_timeout, default=5.0,
                              help="legacy protocol response timeout in seconds")
 
     for name in ("v3", "v4"):
@@ -84,6 +95,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 def _load(args: argparse.Namespace) -> tuple[object, object, object]:
     updater = read_hex(args.updater)
     manifest = load_manifest(args.manifest)
+    if manifest.target != args.command:
+        raise ManifestError(
+            f"{args.command} command cannot use a {manifest.target} updater/manifest")
     plan = build_plan(updater, manifest)  # type: ignore[arg-type]
     return updater, manifest, plan
 
@@ -264,6 +278,11 @@ def _run_v4(args: argparse.Namespace, log: MigrationLog) -> int:
         else:
             raise MigrationError(state.message + "\n" + describe_ports())
 
+    existing_dfu = DfuUtil(args.dfu_util)
+    if existing_dfu.available and existing_dfu.bpv4_loader() is not None:
+        raise VerificationError(
+            "a v5 DFU device is already present; disconnect other boards before "
+            "migration so verification cannot succeed against the wrong device")
     transport = _open_transport(port)
     try:
         try:
@@ -331,9 +350,9 @@ def _run_v4(args: argparse.Namespace, log: MigrationLog) -> int:
         log.set_result("pass")
     else:
         print("DFU ENUMERATION PASS: the new v5 DFU loader is running, but raw "
-              "readback was skipped, so loader integrity is not independently "
-              "confirmed.")
+              "upload checks were skipped.")
         log.set_result("pass-enumeration-only")
+    print("Actual loader-code byte equality requires ICSP; DFU masks that window.")
     print("Install a fresh application with Bootloaders/host/dfu_image.py and "
           "dfu-util; the legacy application was replaced by the updater.")
     return 0

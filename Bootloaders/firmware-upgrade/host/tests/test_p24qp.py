@@ -33,6 +33,14 @@ class FakeP24qpDevice:
 
 
 class P24qpTests(unittest.TestCase):
+    def test_fully_escaped_flash_row_is_not_truncated(self) -> None:
+        row = bytes((0x55, 4, 5, 0)) * 64
+        header = bytes((1, 64, 0, 0xA8, 0))
+        wire = encode_frame(header + row)
+        self.assertGreater(len(wire), 300)
+        transport = FakeTransport(lambda request: wire)
+        self.assertEqual(P24qpSession(transport).read_flash(0xA800, 64), row)
+
     def test_escaping_roundtrip(self) -> None:
         payload = bytes((0x55, 0x04, 0x05, 0x00, 0xAA))
         wire = encode_frame(payload)

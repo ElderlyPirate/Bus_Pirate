@@ -82,18 +82,17 @@ def detect_v4_state(ports: Iterable[SerialPortInfo],
     if dfu is not None:
         version = f"0x{dfu.version:04x}"
         serial = dfu.serial or "(no serial)"
-        note = ""
         if dfu.version != 0x0500 or dfu.serial != "BP4DFU50":
-            note = (f"DFU identity is {serial} ver={version}; expected "
-                    "BP4DFU50/0x0500, treating it as a new-v5 DFU board")
+            return V4BoardState(
+                UNKNOWN, None, dfu, False,
+                f"unexpected DFU identity {serial} ver={version}; expected BP4DFU50/0x0500")
         return V4BoardState(
             NEW_DFU, None, dfu, False,
             "new v5 DFU loader is resident (04d8:faff). This is a valid "
-            "current state. The migration needs the old ds30 CDC loader: "
-            "install dbfe7d0d... by ICSP, remove all ICSP wiring, boot, then "
-            "run against the old loader's serial 04d8:faff port. No COM6/"
-            "application port is required.",
-            (note,) if note else ())
+            "current state; nothing needs migrating. No COM6/application port "
+            "is required. Installing a ds30 source by ICSP is a separate, "
+            "explicitly authorized migration test.",
+            ())
 
     if old_app_ports:
         if len(old_app_ports) > 1:

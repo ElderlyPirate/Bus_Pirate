@@ -44,7 +44,10 @@ def wait_for_banner(transport: Transport, expected_crc: int,
         if "FAIL" in line:
             raise VerificationError(f"updater refused to run: {line}")
         if line.startswith(f"{BANNER} 1 image="):
-            value = line.split("image=", 1)[1].strip().split()[0]
+            fields = line.split("image=", 1)[1].strip().split()
+            if not fields:
+                raise VerificationError("updater banner is missing its image CRC; GO not sent")
+            value = fields[0]
             try:
                 actual = int(value, 16)
             except ValueError as exc:

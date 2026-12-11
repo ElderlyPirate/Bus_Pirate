@@ -12,7 +12,7 @@ from .hexfile import HexImage
 
 
 def _int(value: object, name: str) -> int:
-    if isinstance(value, int):
+    if type(value) is int:
         return value
     if isinstance(value, str):
         try:
@@ -68,6 +68,15 @@ class UpdaterManifest:
     def validate_updater(self, updater: HexImage) -> None:
         if self.target != self.image.target:
             raise ManifestError("manifest target is inconsistent")
+        expected = {"v3": (0xA800, 512, 1, 0), "v4": (0x400, 3584, 7, 0x2000)}
+        if self.target not in expected:
+            raise ManifestError("unsupported updater target")
+        start, words, pages_count, entry_address = expected[self.target]
+        if ((self.image.region_start, self.image.region_words, self.image.region_pages)
+                != (start, words, pages_count) or self.image.version != 0x0500):
+            raise ManifestError("manifest loader geometry/version differs from target")
+        if self.entry.address != entry_address:
+            raise ManifestError("manifest entry address differs from target")
         if updater.sha256 != self.updater_hex_sha256:
             raise ManifestError(
                 "updater HEX hash does not match the build manifest; rebuild it")
@@ -81,10 +90,12 @@ class UpdaterManifest:
         if len(self.entry.raw) != 6:
             raise ManifestError("entry vector must be six bytes")
         word0 = updater.word(self.entry.address)
-        if word0.value & 0xFFFF != self.entry.target:
+        word1 = updater.word(self.entry.address + 2)
+        if ((word0.value, word1.value) !=
+                (0x040000 | (self.entry.target & 0xFFFF), self.entry.target >> 16)):
             raise ManifestError("entry target does not match the updater HEX")
-        if (word0.upper & 0x7F) != 0x04:
-            raise ManifestError("entry is not a GOTO")
+        if self.entry.raw != word0.canonical + word1.canonical:
+            raise ManifestError("entry bytes do not match the updater HEX")
 
 
 def _parse_image(data: object) -> ImageManifest:
@@ -130,14 +141,22 @@ def load_manifest(path: Path) -> UpdaterManifest:
         raise ManifestError(f"cannot read manifest {path}: {exc}") from exc
     if not isinstance(data, dict):
         raise ManifestError("manifest root must be an object")
-    if data.get("schema") != 1:
+    if type(data.get("schema")) is not int or data["schema"] != 1:
         raise ManifestError("unsupported manifest schema")
-    image = _parse_image(data.get("image"))
-    entry = _parse_entry(data.get("entry"))
+    try:
+        image = _parse_image(data.get("image"))
+        entry = _parse_entry(data.get("entry"))
+    except (KeyError, TypeError) as exc:
+        raise ManifestError(f"missing or malformed manifest field: {exc}") from exc
     pages_raw = data.get("updater_pages", [])
     if not isinstance(pages_raw, list):
         raise ManifestError("updater_pages must be a list")
-    pages = tuple(_int(page, "updater page") // 0x400 for page in pages_raw)
+    addresses = tuple(_int(page, "updater page") for page in pages_raw)
+    if any(address < 0 or address % 0x400 for address in addresses):
+        raise ManifestError("updater pages must be nonnegative and page-aligned")
+    if len(set(addresses)) != len(addresses):
+        raise ManifestError("duplicate updater pages")
+    pages = tuple(address // 0x400 for address in addresses)
     target = str(data.get("target", ""))
     if target not in ("v3", "v4"):
         raise ManifestError(f"unknown manifest target {target!r}")

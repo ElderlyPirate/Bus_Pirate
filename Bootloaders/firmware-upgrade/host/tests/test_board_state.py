@@ -46,11 +46,12 @@ class BoardStateTests(unittest.TestCase):
         self.assertEqual(state.kind, UNKNOWN)
         self.assertFalse(state.is_valid_board)
 
-    def test_unexpected_dfu_identity_has_note(self) -> None:
+    def test_unexpected_dfu_identity_is_not_a_valid_board(self) -> None:
         other = DfuDevice(0x04D8, 0xFAFF, 0x0100, "OTHER", "Found DFU")
         state = detect_v4_state([], [other])
-        self.assertEqual(state.kind, NEW_DFU)
-        self.assertTrue(any("expected" in note for note in state.notes))
+        self.assertEqual(state.kind, UNKNOWN)
+        self.assertFalse(state.is_valid_board)
+        self.assertIn("expected", state.message)
 
 
 if __name__ == "__main__":

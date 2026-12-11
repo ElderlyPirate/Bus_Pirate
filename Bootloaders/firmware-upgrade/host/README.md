@@ -69,17 +69,22 @@ V3 updater page in the protected `0xA400..0xABFF` window.
   before the first erase. The old ds30 loaders have no flash-read command, so
   the gate uses identity/version/partition plus plan validation; the target
   readback is the independent post-check.
-- **Handshake:** legacy ds30 device ID (212/213/2 for V3, 241 for V4) and a
-  ds30 4.x/5.x version; clone status `0x13` is accepted.
+- **Handshake:** ds30 device ID 212 for V3, 241 for V4; V3 accepts 4.x/5.x,
+  V4 requires 5.0. V3 accepts status `0x13` only with the supported device ID;
+  other parts are refused before uploading the updater. The updater additionally
+  checks the actual GA002/GB106 silicon ID before erasing loader flash.
 - **Per command:** `K`/clone OK only. `P`, `N`, `V` and `U` are hard failures
   with the address and command in the log.
 - **V3:** the updater banner's embedded-image CRC must match the manifest
   before GO. After the updater resets, `RD_VER` must return `00 02 00 05`,
   the full `0xA800..0xABFF` page must match the embedded image, the version
   must be `0x0500`, CONFIG2/CONFIG1 must match and `0xA7FC` must be blank.
-- **V4:** the DFU device must enumerate as `04d8:faff`, version `0x0500`.
+- **V4:** the DFU device must enumerate as `04d8:faff`, version `0x0500`,
+  serial `BP4DFU50`. An already present DFU board is refused before upload so
+  post-migration verification cannot pass against a different board.
   With readback enabled, the raw `dfu-util -U` image must be 348,160 bytes,
-  the loader window must be canonical erased words (`FF FF FF 00`) and the
+  reset must be the complete GOTO `0x0400`, the loader window must be canonical
+  erased words (`FF FF FF 00`) and the
   `0x2000` entry must be the same canonical blank word. The phantom byte is
   `00`, not `FF`.
 
@@ -89,14 +94,15 @@ The tool classifies the current USB state without opening a port:
 
 | State | USB evidence | Meaning |
 | --- | --- | --- |
-| `new_dfu` | DFU `04d8:faff` / `BP4DFU50` | **Valid current state.** The new v5 DFU loader is resident. Install the old ds30 loader by ICSP, remove all ICSP wiring, then run against the old loader's serial `04d8:faff` port. No COM6/application port is required. |
+| `new_dfu` | DFU `04d8:faff` / `BP4DFU50` / version `0500` | **Valid destination state; nothing needs migrating.** No COM6/application port is required. Installing a ds30 source by ICSP is only a separately authorized migration test. |
 | `old_loader` | serial `04d8:faff` | The old ds30 CDC loader is resident; the migration can run directly. `--enter` is not needed. |
 | `old_app` | serial `04d8:fb00` | The old application is running; use `--enter` (or `$`) to enter the old loader. |
 | `unknown` | neither | Report the available serial/DFU evidence and stop. |
 
-A `new_dfu` board returns exit code 4, not a “missing COM6” error. The ICSP
-install of the old loader depends only on the XM64 + powered target with the
-correct ID/config; it never requires an application COM port.
+A `new_dfu` board returns exit code 4, not a missing-application-port error.
+An ICSP test install depends on programmer/target preflight and authorization,
+not an application COM port. Unexpected DFU identities are not accepted as a
+valid destination.
 
 ## Exit codes
 

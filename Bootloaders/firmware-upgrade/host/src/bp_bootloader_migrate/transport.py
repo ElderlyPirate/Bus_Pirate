@@ -30,13 +30,16 @@ class SerialTransport:
         self.port = port
         try:
             self._serial = serial.Serial(
-                port, baudrate, timeout=0.05, write_timeout=write_timeout)
+                port, baudrate, bytesize=serial.EIGHTBITS, parity=serial.PARITY_NONE,
+                stopbits=serial.STOPBITS_ONE, timeout=0.05, write_timeout=write_timeout,
+                xonxoff=False, rtscts=False, dsrdtr=False)
         except Exception as exc:  # pyserial raises several unrelated types
             raise TransportError(f"cannot open {port}: {exc}") from exc
 
     def write(self, data: bytes) -> None:
         try:
-            self._serial.write(data)
+            if self._serial.write(data) != len(data):
+                raise TransportError("short serial write")
             self._serial.flush()
         except Exception as exc:
             raise TransportError(f"write to {self.port} failed: {exc}") from exc

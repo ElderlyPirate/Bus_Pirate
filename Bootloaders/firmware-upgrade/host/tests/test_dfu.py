@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 import _path  # noqa: F401
 import unittest
+from unittest.mock import patch
 
 from bp_bootloader_migrate.dfu import (
     APP_ENTRY_RAW, APP_REGION_BYTES, LOADER_RAW_START,
-    parse_listing, verify_app_region,
+    DfuDevice, DfuUtil, parse_listing, verify_app_region,
 )
 from bp_bootloader_migrate.errors import VerificationError
 
@@ -23,7 +24,7 @@ class DfuTests(unittest.TestCase):
         self.assertEqual(devices[0].serial, "BP4DFU50")
 
     def test_verify_app_region(self) -> None:
-        blank = b"\xFF\xFF\xFF\x00" * (APP_REGION_BYTES // 4)
+        blank = bytes.fromhex("0004040000000000") + b"\xFF\xFF\xFF\x00" * (APP_REGION_BYTES // 4 - 2)
         self.assertEqual(verify_app_region(blank), (True, True))
         data = bytearray(blank)
         data[LOADER_RAW_START] = 0
@@ -35,7 +36,26 @@ class DfuTests(unittest.TestCase):
     def test_flat_ff_is_not_canonical(self) -> None:
         # A flat 0xFF file is wrong because the phantom byte must be 0.
         data = b"\xFF" * APP_REGION_BYTES
-        self.assertEqual(verify_app_region(data), (False, False))
+        with self.assertRaises(VerificationError):
+            verify_app_region(data)
+
+    def test_reset_corruption_is_rejected_even_when_entry_is_blank(self) -> None:
+        data = bytearray(bytes.fromhex("0004040000000000")
+                         + b"\xFF\xFF\xFF\x00" * (APP_REGION_BYTES // 4 - 2))
+        data[4] = 255
+        with self.assertRaisesRegex(VerificationError, "complete GOTO"):
+            verify_app_region(bytes(data))
+
+    def test_strict_identity_and_ambiguous_devices(self) -> None:
+        good = DfuDevice(0x04D8, 0xFAFF, 0x0500, "BP4DFU50", "")
+        wrong = DfuDevice(0x04D8, 0xFAFF, 0x0500, "OTHER", "")
+        self.assertFalse(wrong.is_bpv4_loader)
+        dfu = DfuUtil("unused-fake")
+        with patch.object(dfu, "list_devices", return_value=[wrong]):
+            self.assertIsNone(dfu.bpv4_loader())
+        with patch.object(dfu, "list_devices", return_value=[good, good]):
+            with self.assertRaisesRegex(VerificationError, "multiple"):
+                dfu.bpv4_loader()
 
     def test_wrong_upload_length(self) -> None:
         with self.assertRaises(VerificationError):

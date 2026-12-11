@@ -42,7 +42,7 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(info.version, "5.00")
 
     def test_clone_status_is_accepted(self) -> None:
-        transport = FakeTransport(lambda data: b"\x02\x05\x00\x13")
+        transport = FakeTransport(lambda data: b"\xd4\x05\x00\x13")
         info = Ds30Session(transport).hello()
         self.assertEqual(info.board, "v3")
         self.assertEqual(info.status, 0x13)

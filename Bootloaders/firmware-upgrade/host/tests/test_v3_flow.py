@@ -21,6 +21,13 @@ class V3FlowTests(unittest.TestCase):
             v3.wait_for_banner(transport, 0x5D57A0E1, timeout=1.0)
         self.assertEqual(transport.writes, [])
 
+    def test_missing_banner_crc_blocks_go(self) -> None:
+        transport = FakeTransport()
+        transport.feed(b"BP3-MIGRATE 1 image=\r\n")
+        with self.assertRaisesRegex(VerificationError, "missing.*CRC"):
+            v3.wait_for_banner(transport, 0x5D57A0E1, timeout=1.0)
+        self.assertFalse(transport.writes)
+
     def test_go_and_pass(self) -> None:
         def handler(data: bytes) -> bytes:
             if data == v3.GO_FRAME:

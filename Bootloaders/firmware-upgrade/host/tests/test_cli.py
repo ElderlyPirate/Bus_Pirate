@@ -50,6 +50,20 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("ERROR", stderr.getvalue())
 
+    def test_valid_other_target_pair_is_rejected_before_hardware(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            for command, builder in (("v3", make_v4_updater), ("v4", make_v3_updater)):
+                updater, manifest = builder(Path(temp) / command)
+                with patch.object(cli, "_open_transport") as transport, \
+                        patch.object(cli, "_v4_state") as state, \
+                        contextlib.redirect_stderr(io.StringIO()) as errors:
+                    result = main([command, "--updater", str(updater),
+                                   "--manifest", str(manifest), "--yes", "--port", "FAKE"])
+                self.assertEqual(result, 1)
+                self.assertIn("command cannot use", errors.getvalue())
+                transport.assert_not_called()
+                state.assert_not_called()
+
     def test_dry_run_log(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             updater, manifest = make_v3_updater(Path(temp))
@@ -62,6 +76,30 @@ class CliTests(unittest.TestCase):
             data = json.loads(log.read_text(encoding="utf-8"))
             self.assertEqual(data["result"], "dry-run")
             self.assertIn("plan", [record["event"] for record in data["records"]])
+
+    def test_existing_dfu_board_cannot_verify_another_board_migration(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            updater, manifest = make_v4_updater(Path(temp))
+            with patch.object(cli, "DfuUtil") as dfu, \
+                    patch.object(cli, "_open_transport") as transport, \
+                    contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors:
+                dfu.return_value.available = True
+                dfu.return_value.bpv4_loader.return_value = DfuDevice(
+                    0x04D8, 0xFAFF, 0x0500, "BP4DFU50", "")
+                result = main(["v4", "--updater", str(updater), "--manifest", str(manifest),
+                               "--port", "FAKE", "--yes"])
+            self.assertEqual(result, 1)
+            self.assertIn("wrong device", errors.getvalue())
+            transport.assert_not_called()
+
+    def test_nonfinite_or_nonpositive_timeout_is_a_usage_error(self) -> None:
+        for value in ("nan", "inf", "-1", "0"):
+            with self.subTest(value=value), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as result:
+                    main(["v3", "--updater", "unused", "--manifest", "unused",
+                          "--timeout=" + value, "--dry-run"])
+                self.assertEqual(result.exception.code, 2)
 
     def test_v4_new_dfu_is_a_valid_state_not_a_com6_error(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

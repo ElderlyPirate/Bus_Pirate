@@ -47,9 +47,15 @@ class DetectionTests(unittest.TestCase):
         self.assertEqual(result.info.version, "5.00")
 
     def test_v3_accepts_clone_status(self) -> None:
-        result = self._detect("v3", b"\xd5\x05\x00\x13")
+        result = self._detect("v3", b"\xd4\x05\x00\x13")
         self.assertTrue(result.accepted, result.reason)
         self.assertTrue(any("clone" in note for note in result.notes))
+
+    def test_v3_rejects_unsupported_parts_before_upload(self) -> None:
+        for identity in (213, 2):
+            with self.subTest(identity=identity):
+                result = self._detect("v3", bytes((identity, 5, 0, 0x13)))
+                self.assertFalse(result.accepted)
 
     def test_v3_rejects_v4_identity(self) -> None:
         result = self._detect("v3", b"\xf1\x05\x00K")
@@ -86,6 +92,17 @@ class DetectionTests(unittest.TestCase):
         result = self._detect("v4", b"\xf1\x05\x00K",
                               SerialPortInfo("COM9", 0x04D8, 0xFAFF))
         self.assertTrue(result.accepted, result.reason)
+
+    def test_v4_rejects_unqualified_minor_version(self) -> None:
+        self.assertFalse(self._detect("v4", b"\xf1\x05\x01K").accepted)
+
+    def test_cross_target_plan_does_not_send_a_probe(self) -> None:
+        temp, plan = _plan("v4")
+        self.addCleanup(temp.cleanup)
+        transport = FakeTransport()
+        result = detect_source(transport, "v3", plan, 0.1)
+        self.assertFalse(result.accepted)
+        self.assertFalse(transport.writes)
 
     def test_v4_rejects_clone_status(self) -> None:
         result = self._detect("v4", b"\xf1\x05\x00\x13")

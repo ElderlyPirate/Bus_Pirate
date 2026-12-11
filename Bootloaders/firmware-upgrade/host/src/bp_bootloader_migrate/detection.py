@@ -59,8 +59,6 @@ def _identity(target: str, info: DeviceInfo) -> tuple[bool, str, str, tuple[str,
             return False, f"V3 ds30 status 0x{info.status:02x} is not OK", "", ()
         if info.status == STATUS_CLONE_OK:
             notes.append("Sandbox Electric BPv3.b clone status 0x13 accepted")
-        if info.device_id in (213, 2):
-            notes.append("GA004/clone device ID accepted for the V3 partition")
         return True, "", (
             "source loader 0xA800..0xABFF; entry 0xA7FC; "
             "updater window 0x8000..0x9FFF"), tuple(notes)
@@ -68,7 +66,7 @@ def _identity(target: str, info: DeviceInfo) -> tuple[bool, str, str, tuple[str,
     if target == "v4":
         if info.device_id not in V4_DEVICE_IDS:
             return False, f"device ID {info.device_id} is not the V4 GB106 ds30 source", "", ()
-        if info.version_major != 5:
+        if (info.version_major, info.version_minor) != (5, 0):
             return False, (
                 f"V4 ds30 version {info.version} is not the expected 5.0 "
                 "CDC loader"), "", ()
@@ -117,8 +115,11 @@ def validate_plan_geometry(plan: MigrationPlan) -> tuple[bool, str]:
 
 
 def detect_source(transport, target: str, plan: MigrationPlan,
-                  timeout: float,
-                  port_info: SerialPortInfo | None = None) -> DetectionResult:
+                   timeout: float,
+                   port_info: SerialPortInfo | None = None) -> DetectionResult:
+    if target != plan.target:
+        return DetectionResult(target, False, "source target and write plan differ",
+                               None, "", ())
     try:
         info = Ds30Session(transport, timeout).hello()
     except ProtocolError as exc:

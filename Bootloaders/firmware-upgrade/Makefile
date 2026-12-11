@@ -16,6 +16,7 @@ updaters: loaders
 
 test: updaters
 	$(MAKE) -C host test "PYTHON=$(PYTHON)"
+	$(PYTHON) updaters/v3/tests/test_firmware.py
 
 clean:
 	$(MAKE) -C updaters/v3 clean

@@ -200,12 +200,24 @@ static void write_reset_vector(void)
     make_blank_row(low, upper);
     low[0] = RESET_GOTO_LOW;
     upper[0] = RESET_GOTO_UPPER;
+    low[1] = 0;
+    upper[1] = 0;
     if (!nvm_erase_page(RESET_ROW) ||
         !nvm_program_row(RESET_ROW, low, upper) ||
         !nvm_verify_row(RESET_ROW, low, upper)) {
         fatal(0x40, true);
     }
     uart_puts("BP3-MIGRATE reset OK\r\n");
+}
+
+static bool target_supported(void)
+{
+    uint16_t saved = TBLPAG;
+    uint16_t identity;
+    TBLPAG = 0xFF;
+    identity = __builtin_tblrdl(0);
+    TBLPAG = saved;
+    return identity == 0x0447u;
 }
 
 int main(void)
@@ -225,6 +237,9 @@ int main(void)
     timer_init();
     uart_init();
 
+    if (!target_supported()) {
+        fatal(3, false);
+    }
     uart_puts("BP3-MIGRATE 1 ");
     crc = image_crc32();
     uart_puts("image=");

@@ -15,7 +15,8 @@ programmer and checked recovery images available. V3 hardware is unverified.
 
 ## Build And Test
 
-From the repository root, using XC16 2.10, Make, CMake and Python 3.10+:
+From the repository root, using XC16 2.10, Make, CMake, Python 3.10+ and a native
+GCC-compatible compiler (`HOST_CC` may select it):
 
 ```sh
 make -C Bootloaders v3 v4 "XC16=/path/to/xc16-"
@@ -60,7 +61,8 @@ serial ds30 source is a different interface despite sharing a VID/PID.
 - `--dry-run` opens no hardware. Actual writes require `--yes`, a matching
   image/manifest, accepted ds30 identity/version/status and a protected-range
   write plan. The source loader has no general flash-read command; HELLO is
-  not independent proof of its binary or flash contents.
+  not independent proof of its binary or flash contents. Before erasing, the
+  updater also checks the actual silicon ID (GA002 for V3, GB106 for V4).
 - V3 uploads updater code first and its relocated entry last, checks the
   updater banner CRC before GO, then compares the new P24QP loader/configuration
   page and blank entry by readback. The updater rewrites the final configuration

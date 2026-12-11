@@ -9,10 +9,8 @@
 #include <stdint.h>
 #include "image.h"
 
-/* These addresses are part of the build contract and are repeated in the
- * generated image_data.c.  Keep them below 0x10000 so TBLPAG stays zero. */
-#define IMAGE_LOW_ADDR   0x9000u
-#define IMAGE_UPPER_ADDR 0x9800u
+#define IMAGE_LOW_ADDR   LOADER_ARRAY_LOW_ADDRESS
+#define IMAGE_UPPER_ADDR LOADER_ARRAY_UPPER_ADDRESS
 
 uint16_t image_low_word(unsigned index)
 {

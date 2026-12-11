@@ -21,7 +21,7 @@ $(GENERATED): $(BUILD)/.image.stamp
 
 $(BUILD)/bp3-updater.elf: main.c flash.c image.c image.h flash.h \
 		p24FJ64GA002_updater.gld $(GENERATED)
-	"$(XC16)gcc" -mcpu=24FJ64GA002 -O1 -msmall-code -Wall -Wextra -Werror \
+	"$(XC16)gcc" -mcpu=24FJ64GA002 -O1 -msmall-code -std=gnu99 -Wall -Wextra -Werror \
 		-I$(BUILD) -I. \
 		-Wl,--script=p24FJ64GA002_updater.gld,-Map=$(BUILD)/bp3-updater.map \
 		main.c flash.c image.c $(BUILD)/image_data.c -o $@

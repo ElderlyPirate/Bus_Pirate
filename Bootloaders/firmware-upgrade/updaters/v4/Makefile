@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Bus Pirate v4 legacy CDC/ds30/5.0 -> USB DFU bootloader updater.
 # The embedded DFU loader retains CC0, Apache-2.0 and CC-BY-3.0 portions;
-# see ../../../v4/COPYING-USB.txt and ../../NOTICE.
+# see ../../../v4/COPYING-USB.txt and ../../../NOTICE.
 XC16 ?= xc16-
 PYTHON ?= python
 LOADER_HEX ?= ../../../v4/build/bpv4-bootloader.hex

@@ -138,6 +138,8 @@ static void write_reset_vector(void)
     }
     low[0] = RESET_GOTO_LOW;
     upper[0] = RESET_GOTO_UPPER;
+    low[1] = 0;
+    upper[1] = 0;
     if (!nvm_erase_page(0x0000) ||
         !nvm_program_row(0x0000, low, upper) ||
         !nvm_verify_row(0x0000, low, upper)) {
@@ -149,8 +151,12 @@ static void check_reset_vector(void)
 {
     uint16_t low;
     uint8_t upper;
+    uint16_t continuation_low;
+    uint8_t continuation_upper;
     nvm_read_word(0x0000, &low, &upper);
-    if (low != RESET_GOTO_LOW || (upper & 0x7Fu) != RESET_GOTO_UPPER) {
+    nvm_read_word(0x0002, &continuation_low, &continuation_upper);
+    if (low != RESET_GOTO_LOW || upper != RESET_GOTO_UPPER ||
+        continuation_low != 0 || continuation_upper != 0) {
         write_reset_vector();
     }
 }
@@ -207,6 +213,16 @@ static void blank_application_entry(void)
     }
 }
 
+static bool target_supported(void)
+{
+    uint16_t saved = TBLPAG;
+    uint16_t identity;
+    TBLPAG = 0xFF;
+    identity = __builtin_tblrdl(0);
+    TBLPAG = saved;
+    return identity == 0x1019u;
+}
+
 int main(void)
 {
     SRbits.IPL = 7;
@@ -219,6 +235,9 @@ int main(void)
     TBLPAG = 0;
     leds_init();
 
+    if (!target_supported()) {
+        recover_to_old_loader();
+    }
     if (image_crc32() != LOADER_IMAGE_CRC32) {
         recover_to_old_loader();
     }

@@ -8,8 +8,8 @@
 #include <stdint.h>
 #include "image.h"
 
-#define IMAGE_LOW_ADDR   0x4000u
-#define IMAGE_UPPER_ADDR 0x6000u
+#define IMAGE_LOW_ADDR   LOADER_ARRAY_LOW_ADDRESS
+#define IMAGE_UPPER_ADDR LOADER_ARRAY_UPPER_ADDRESS
 
 uint16_t image_low_word(unsigned index)
 {

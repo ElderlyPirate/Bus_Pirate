@@ -4,8 +4,8 @@
 
 The generated data belongs to the bootloader image it embeds.  V3 embeds the
 GPL-3.0-or-later P24QP loader image; V4 embeds the CC0/Apache-2.0/CC-BY-3.0
-DFU loader image.  See ../v3/COPYING.txt, ../v4/COPYING-USB.txt and
-../../NOTICE.
+DFU loader image. See ../../../v3/COPYING.txt, ../../../v4/COPYING-USB.txt
+and ../../../NOTICE.
 """
 from __future__ import annotations
 
@@ -163,6 +163,8 @@ def build(target: str, hex_path: Path, output: Path) -> dict[str, object]:
         "#define BP_UPGRADE_IMAGE_META_H",
         "",
         f"#define LOADER_REGION_START 0x{start:04X}u",
+        f"#define LOADER_ARRAY_LOW_ADDRESS 0x{int(spec['array_low']):04X}u",
+        f"#define LOADER_ARRAY_UPPER_ADDRESS 0x{int(spec['array_upper']):04X}u",
         f"#define LOADER_IMAGE_WORDS {words}u",
         f"#define LOADER_IMAGE_PAGES {pages}u",
         f"#define LOADER_VERSION 0x{version.value:04X}u",

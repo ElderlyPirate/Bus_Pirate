@@ -8,6 +8,9 @@
 2. Run `python Bootloaders/firmware-upgrade/host/run_tests.py` after building;
    real-artifact tests must run, not skip. Validate generated configuration,
    embedded CRC, SHA-256 binding, entry encoding and complete write plans.
+   `make -C Bootloaders/firmware-upgrade test` also executes production C reset,
+   silicon-ID and flash-range functions with native NVM stand-ins; these are not
+   PIC instruction/timing or power-loss simulations.
 3. Exercise invalid HEX/manifests, cross-target inputs, wrong source identities,
    versions/status/ports, protected writes, interrupted flows and failed readback
    using fake transports. Dry runs must never open hardware.

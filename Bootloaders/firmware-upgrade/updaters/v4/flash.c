@@ -24,7 +24,8 @@ static int nvm_commit(uint16_t command)
 
 int nvm_erase_page(uint32_t address)
 {
-    if ((address & 0x3FFu) != 0) {
+    if ((address & 0x3FFu) != 0 ||
+        (address != 0 && !(address >= 0x0400u && address <= 0x2000u))) {
         return 0;
     }
     TBLPAG = (uint16_t)(address >> 16);
@@ -38,8 +39,14 @@ int nvm_program_row(uint32_t address, const uint16_t low[64],
     unsigned index;
     uint16_t offset;
 
-    if ((address & 0x7Fu) != 0) {
+    if ((address & 0x7Fu) != 0 ||
+        (address != 0 && !(address >= 0x0400u && address < 0x2000u))) {
         return 0;
+    }
+    for (index = 0; index < 64; ++index) {
+        if (upper[index] > 0xFFu) {
+            return 0;
+        }
     }
     TBLPAG = (uint16_t)(address >> 16);
     offset = (uint16_t)address;

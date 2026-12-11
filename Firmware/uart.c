@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #include "uart.h"
 
 #ifdef BP_ENABLE_UART_SUPPORT
@@ -25,7 +35,6 @@
 #include "uart2.h"
 
 extern mode_configuration_t mode_configuration;
-extern command_t last_command;
 
 #define UART_COMMON_BAUD_RATES_COUNT 15
 #define UART_BAUD_RATE_CALCULATION_SAMPLES 25
@@ -135,6 +144,9 @@ void UARTsettings(void) {
   bp_write_dec_byte(uart_settings.receive_polarity);
   bpSP;
   bp_write_dec_byte(mode_configuration.high_impedance);
+  bpSP;
+  /* This standalone UART is full-duplex; match the shared seven-field header. */
+  bp_write_dec_byte(0);
   MSG_MODE_HEADER_END;
 }
 

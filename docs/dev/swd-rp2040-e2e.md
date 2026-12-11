@@ -43,8 +43,8 @@ it with its own `-s <tcl dir>`.
 
 ## Entry
 
-1. Flash `Firmware/bpv4.hex` with `pirate-loader`; the board returns as CDC
-   `04D8:FB00`.
+1. Flash `Firmware/bpv4.hex` with the v4 DFU host path in
+   [flashing.md](flashing.md); the board returns as CDC `04D8:FB00`.
 2. Send 20 x `0x00` for `BBIO1`, then `0x0A`; the board becomes `04D8:FB01`
    (`Bus Pirate v4 CMSIS-DAP`).
 3. On Windows bind `04D8:FB01` to WinUSB before the host tool opens it.

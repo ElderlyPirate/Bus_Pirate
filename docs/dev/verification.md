@@ -59,11 +59,11 @@ not a test report.  Native fixtures are named in [tests.md](tests.md).
 | Page | Basis |
 |---|---|
 | [building.md](building.md) | Makefile, `configuration.h`, the MPLAB-X project, `tools/packstrings/` and `Firmware/tests/`; the combined default v3/v4 link results are reproducible build results |
-| [flashing.md](flashing.md) | the firmware `$` path, the two bootloader sources and `pirate-loader`; the `pk2cmd` switch set and per-OS driver installation are unverified |
-| [bootloaders.md](bootloaders.md) | the v3 ds30 and v4 USB bootloader sources, their image/native tests and the directory Makefiles; v3 is build/host-evidence only; the v4 5.0 NORMAL/PGC-PGD entry is supported and confirmed |
+| [flashing.md](flashing.md) | the firmware `$` path, the v3 P24QP host, the v4 DFU host/descriptors and `dfu_image.py`, and the PR #214 v4 hardware record; the `pk2cmd` switch set and per-OS driver installation are unverified; v3 is build-only |
+| [bootloaders.md](bootloaders.md) | the v3 P24QP and v4 DFU sources, their host tools, image/native tests and the migration package; v3 is build/host-evidence only; v4 is hardware-qualified on the tested board per PR #214 |
 | [tooling.md](tooling.md) | the tracked host tree, `scripts/bp/` package metadata and command source; the removed legacy tools are mapped to their `bp` replacements |
 | [tests.md](tests.md) | the current `Firmware/tests/test_*.py` set and each suite's source/docstring; no aggregate runner exists |
-| [release.md](release.md) | the combined default image state from §Current combined image, the Makefile, bootloader Makefiles and `scripts/bp/pyproject.toml`; the MPLAB-X `dist/` output directory is IDE-generated and unverified |
+| [release.md](release.md) | the combined default image state from §Current combined image, the Makefile, loader Makefiles and `scripts/bp/pyproject.toml`; the application hashes are the recorded `3614f611` values, not re-verified in this tree; the loader hashes are the PR #214 record; the MPLAB-X `dist/` output directory is IDE-generated and unverified |
 | [shared-machinery.md](shared-machinery.md) | the shipped core helpers named in its table |
 | [code-map.md](code-map.md) | file + symbol locations; no line numbers |
 | [avrisp-design-notes.md](avrisp-design-notes.md) | the AVRISP sources and the user set; AVR053 and the custom-build omission are recorded there |
@@ -125,19 +125,24 @@ At build head `3614f611` (the documentation record base is `3614f611`; later doc
 | `Firmware/tests` inventory | 50 suite scripts plus the `test_platform.py` helper; the SWD slice is in [swd-testing.md](swd-testing.md) |
 | Full 50-suite re-run at `3614f611` | not run in this docs step; the audit ran the SWD, UART and AVRISP sets on the family image |
 | Reproducibility | documented condition for the recorded hashes is `VERSION=3614f611`; not re-run in this docs step |
+| Loader artifacts | PR #214 production hashes `0e7550c4...`/`14a7925f...`; the ignored `Bootloaders/*/build/` files in this tree are old ds30 fixtures, not the current loaders |
+| Loader/migration tests | image, native and host suites at the #214 head; v4 hardware record in PR #214.  `Bootloaders/QUALIFICATION.md` records an earlier intermediate build and is stale for the final head |
 | SWD dev pages | the 8 `swd-*.md` pages plus the 7 updated dev pages: 0 missing link targets, 0 bad anchors, 0 tab characters (read-only check) |
 | Environment | XC16 2.10, GNU Make 4.4.1, Python 3.13.7, Git for Windows POSIX utilities |
 
-The bootloader and host-frontend checks were run on an earlier combined record
-(`2c632c52`): both bootloaders pass their image tests, and the host frontend
-suite passes.  Those artifacts did not change at `3614f611` (the bootloaders
-were not rebuilt; the SWD family did not touch `scripts/bp/`), so the results
-carry to the same images.
+At the bootloader PR head and an earlier combined record (`2c632c52`), the
+loader image suites, the migration host suite and the host frontend suite are
+recorded as passing.  The PR #214 V4 hardware record covers the loader
+replacement, DFU download/upload/leave, two complete
+migration/application/restore chains and the corrected restore; it is not a
+full application-image bench requalification.  V3 is build-only and
+hardware-unverified.
 
-These are host/native and image-structure checks.  They are not a hardware,
-USB, electrical or target-qualification result.  The two AVRISP XC16 gates
-passed with the XC16 2.10 compiler.  The SWD bench evidence is separate and is
-recorded in [swd-verification.md](swd-verification.md).
+These offline checks are host/native and image-structure checks.  They are not
+an electrical or target-qualification result.  The V4 hardware qualification
+is separate and is recorded in PR #214; the two AVRISP XC16 gates passed with
+the XC16 2.10 compiler.  The SWD bench evidence is separate and is recorded in
+[swd-verification.md](swd-verification.md).
 
 ## Documentation provenance
 

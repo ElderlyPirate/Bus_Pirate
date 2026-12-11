@@ -1,315 +1,581 @@
 # Bootloaders
 
-**Status:** maintainer-facing.  Sources: `Bootloaders/v3/` (ds30 loader),
-`Bootloaders/v4/` (USB CDC loader), `Bootloaders/pirate-loader/` and
-`Bootloaders/tests/`.
+**Status:** maintainer-facing.  Sources: `Bootloaders/v3/p24qp.s` and
+`config.c` with `v3/host/p24qp.py` and `devices.yaml` (AN1157/P24QP);
+`Bootloaders/v4/dfu.c`, `usb_stack.c`, `flash.c`, `main.c` and
+`descriptors.h` (USB DFU 1.1); `Bootloaders/host/dfu_image.py`;
+`Bootloaders/firmware-upgrade/`; and `Bootloaders/tests/`.
 
-This page describes the resident loaders: the folder layout, versions, entry
-rules, host protocol, and when to update the loader rather than just flash an
-application.  Flashing an application is [flashing.md](flashing.md).
+The maintained transports are **v3 AN1157/P24QP serial** and **v4 USB DFU
+1.1 on EP0**.  The retired ds30/CDC loaders, `pirate-loader` and the old
+GUI/update bundles are not in the tree.  Flashing an application is
+[flashing.md](flashing.md); loader installation, migration and recovery are
+below.
 
 ## Scope
 
-- **In:** the bootloader tree, the v3 and v4 entry rules, the host frames and
-  status bytes, the build/test route, and the decision to update a loader.
+- **In:** the loader tree and source authority, loader identity, the v3 and
+  v4 address maps and entry rules, the P24QP and DFU wire formats, the host
+  commands, the one-time ds30 migration package, ICSP installation and
+  recovery, and the build/test route.
 - **Out:** the application build ([building.md](building.md)) and the normal
   application flash procedure ([flashing.md](flashing.md)).
 
-## Versions and folder map
+## Which loader do I have?
 
-| Path | Contents |
+| Board / loader | Physical link | Entry | Identity | Host tool | Migration |
+|---|---|---|---|---|---|
+| v3, old ds30 | UART1 through FTDI, 115200 | PGC/PGD jumper; `$` only on 5.0 | `bp-bootloader-migrate detect`; ds30 device 212 | `bp-bootloader-migrate` only | supported source |
+| v3, v5 P24QP | UART1 through FTDI, 115200 | `$` or PGC/PGD jumper | `p24qp.py --info`; `RD_VER` = `00 02 00 05` | `p24qp.py` | current |
+| v4, old ds30 CDC | USB CDC, `04D8:FAFF` | NORMAL or PGC/PGD strap; `$` from old app | `bp-bootloader-migrate detect`; ds30 device 241 | `bp-bootloader-migrate` only | supported source |
+| v4, v5 DFU | USB DFU 1.1, EP0 | `$`, NORMAL, or PGC/PGD strap | `dfu-util -l`; DFU `0x0500`, serial `BP4DFU50` | `dfu_image.py` + `dfu-util` | current |
+
+`04D8:FAFF` is shared by the retired v4 serial loader and the current v4 DFU
+loader.  The USB class is different: the old loader was a CDC serial device;
+the current loader is a DFU device with no COM/ttyACM port.  Identity, not
+VID:PID alone, decides which one is present.  `bp ports` lists serial ports
+only and cannot see the current DFU device; use `dfu-util -l`.
+
+## Versions and source authority
+
+The application revision is **v9.0** on both boards.  The bootloader revision
+is **5.0** on both boards; it is independent of the application version.
+
+| Component | Value | Source |
+|---|---|---|
+| v3 P24QP loader | 5.0 | `0xABFA` = `0x0500`; `RD_VER` = `00 02 00 05` |
+| v4 DFU loader | 5.0 | `0x1FF6` = `0x0500`; `LOADER_VERSION` in `dfu.h` |
+| v3 host | `p24qp.py`, package `buspirate-p24qp` 5.0.0 | `Bootloaders/pyproject.toml` |
+| v4 host | `dfu_image.py` + external `dfu-util` 0.11 | `Bootloaders/host/dfu_image.py` |
+| Migration host | `bp-bootloader-migrate` 0.1.0 | `firmware-upgrade/host/pyproject.toml` |
+| Host frontend | `bp` 0.1.0 | `scripts/bp/pyproject.toml` |
+
+The P24QP host refuses any `RD_VER` other than `00 02 00 05`.  The v3 DEVID
+is read from `0xFF0000` and is `0x0447` for the official PIC24FJ64GA002
+profile.  The v4 DFU device reports bcdDevice `0x0500`, bcdDFU `0x0110` and
+serial `BP4DFU50`; the DFU interface is DFU mode (`FE/01/02`), not a runtime
+DFU interface.
+
+The authoritative component records live beside the sources:
+
+| Source | Owns |
 |---|---|
-| `Bootloaders/v3/` | v3 ds30 loader for the PIC24FJ64GA002; one source set |
-| `Bootloaders/v4/` | v4 USB CDC loader for the PIC24FJ256GB106; one source set |
-| `Bootloaders/pirate-loader/` | shared host tool, version **1.0.7** |
-| `Bootloaders/tests/` | native image/protocol tests and opt-in hardware probes |
+| `Bootloaders/README.md` | transport summary, fit gates, hardware gate, licenses |
+| `Bootloaders/v3/README.md` | v3 layout, protocol, safety, hardware limit |
+| `Bootloaders/v3/host/README.md` | P24QP host CLI and YAML metadata |
+| `Bootloaders/v4/README.md` | v4 layout, DFU host, block format, recovery |
+| `Bootloaders/QUALIFICATION.md` | earlier production fit/offline record; see §Status |
+| `Bootloaders/firmware-upgrade/README.md` | migration package and safety |
+| `Bootloaders/firmware-upgrade/host/README.md` | `bp-bootloader-migrate` CLI and exit codes |
+| `Bootloaders/firmware-upgrade/TEST-PLAN.md` | migration test plan |
+| `Bootloaders/host/dfu_image.py` | V4 DFU capsule and upload verifier |
+| `firmware-upgrade/host/src/bp_bootloader_migrate/restore.py` | file-only V4 restore composer |
+| `Bootloaders/tests/` | native, image and host tests |
 
-The **application revision is v9.0 on both boards**.  The **bootloader revision
-is 5.0 on both boards**; it is independent of the application version.  The v4
-hello replies **`F1 05 00 4B`** (device ID `F1` = 241, version **5.0**, `K`).
-The v3 hello reports ds30 protocol **1.0.2**; its separate stored word at
-`0xABFA` reports loader **5.0** (`0x0500`).  Protocol device IDs 212/241 are not
-the silicon DEVID values.
+Bootloader images are built from source, not downloaded.  No prebuilt loader
+binary is shipped.
 
-The old v3/v4 loader revisions, self-upgraders, alternate applications, GUI
-binaries and duplicate host binaries are removed; they remain available in Git
-history.  Bootloader images are built from source, not downloaded, and no
-prebuilt loader binary is shipped.
+## Address contract
 
-## Address and protocol contract
+An address in a loader command is a PIC program/table address, not an
+instruction index, packed byte offset or Intel HEX byte offset.  A 24-bit
+instruction occupies two program addresses and four Intel HEX bytes
+(including a phantom byte).  A row is 64 instructions = 128 program addresses
+= 256 payload bytes including phantom bytes.  An erase page is 1024 program
+addresses.
 
-An address in a command is a PIC program/table address, not an instruction
-index, packed byte offset or Intel HEX byte offset.  A 24-bit instruction
-occupies two program addresses and four Intel HEX bytes (including a phantom
-byte).  A row is 64 instructions = 128 program addresses = 192 payload bytes.
-An erase page is eight rows = 1024 program addresses.
-
-The host sends `C1`; the loader replies with device ID, protocol major,
-protocol minor and `K`.  Subsequent commands are:
-
-```
-address[23:16], address[15:8], address[7:0], command, size, payload..., checksum
-```
-
-`size` includes the checksum.  The entire packet sums to zero modulo 256.
-Command `01` has size `01` and arms a deferred page erase.  Command `02` has
-size `C1` (193) and supplies exactly one complete row.  The deferred erase
-belongs to the specified page and is consumed by one subsequent write in that
-page; an error cancels it.  Row zero's reset GOTO is rewritten to the loader.
-Replies: `K` success, `N` checksum, `P` protected/invalid address, `U` invalid
-command/length, `V` programming or readback failure.  Malformed lengths are
-drained without overflowing the row buffer.  No incomplete command starts NVM.
-
-The v4 `FF`, size `01`, requests restart; its arbitrary address bytes are
-ignored for compatibility with the existing host tool.
-
-### Worked hello and erase exchange
-
-v4, at 115200 8N1 over USB CDC:
-
-```
-host -> C1
-host <- F1 05 00 4B        device 241, loader 5.0, K
-host -> 00 20 00 01 01 DE  erase page 0x2000 (sum = 0x100)
-host <- 4B                 K
-```
-
-v3, at 115200 8N1 over UART1:
-
-```
-host -> C1
-host <- D4 01 02 4B        device 212, ds30 protocol 1.0.2, K
-host -> 02 40 00 01 01 BC  erase page 0x2400 (sum = 0x100)
-host <- 4B                 K
-```
-
-A row write is the same header with command `02`, size `C1`, 192 payload bytes
-and a final checksum.  For example, a row at `0x2400` starts
-`02 40 00 02 C1`, followed by the 192 bytes and one checksum byte.  The loader
-stages, programs and reads back the row before it returns `K`.
-
-## v3 bootloader (ds30 loader)
-
-Source: `Bootloaders/v3/ds30loader.s` plus `settings.inc` and the device linker
-script.  It is built by the directory Makefile, not by a prebuilt GUI.  The
-loader occupies one program page at `0xA800`:
+### v3 P24QP map
 
 | Item | Address |
 |---|---|
 | Hardware reset GOTO | `0x0000` -> `0xA800` |
-| IVT / AIVT | `0x0004` / `0x0104` (application-owned in normal operation) |
-| Relocated application reset GOTO | `0xA7FC`, `0xA7FE` |
-| Loader | `0xA800` through `0xABF7` |
-| Legacy firmware entry | `0xABF8` |
-| Version | `0xABFA` = `0x0500` (5.0) |
+| Application IVT / AIVT | `0x0004` / `0x0104` (application-owned) |
+| Relocated application entry | `0xA7FC`, `0xA7FE` (blank while loader-resident) |
+| Loader budget | `0xA800` through `0xABF7`, 1,016 PC units |
+| Version | `0xABFA` = `0x0500` |
 | CONFIG2 / CONFIG1 | `0xABFC` / `0xABFE` = `0x799F` / `0x3F7F` |
 | Persistent entry flag / signature | RAM `0x27FA` / `0x27FC` |
+| Obsolete firmware entry | `0xABF8`; erased in the current loader image |
 
-The last valid aligned row starts at `0xA780` and includes the relocated GOTO.
-Only `TBLPAG=0` is allowed.  The entire last erase page is protected, including
-the configuration words.  ICSP, not this loader, installs or updates the loader.
+The last safe aligned application row starts at `0xA780` and covers
+`0xA780`-`0xA7FF`, so it contains the relocated GOTO at `0xA7FC`.
+Application writes require `TBLPAG=0`; the DEVID read uses
+the `0xFF0000` table page.  The loader never erases its own page or the
+configuration words.  ICSP, not this loader, installs or updates the loader.
 
-### Entry
-
-At reset the loader decides between staying in the bootloader and jumping to
-the application:
-
-1. Compare the application signature at `0x27FC` against `0x31415926`.  A
-   mismatch goes to the jumper test.
-2. If the signature matches, read `skip_pgc_pgd_check` at `0x27FA` (the flag
-   the firmware `$` command sets).  If it is set, clear it and enter the loader
-   directly.
-3. Otherwise run the jumper test: drive **PGD** low, hold **PGC** as an input
-   with an internal pull-up, and sample it.  A **PGC/PGD jumper** pulls PGC low
-   and selects the bootloader; with no jumper PGC reads high and the loader
-   selects the application.  **No external pull-up is required.**
-4. In the bootloader it waits for host commands at **115200 8N1**.  The receive
-   wait is bounded (`BLDELAY = 17`, about 560 ms per byte at 16 MHz).
-
-The current v3 **5.0** loader understands the `$` flag.  Older v3 4.1/4.3
-loaders do not; use the PGC/PGD jumper with those.  The jumper method always
-works, including with no application present.  A host-wait timeout clears a
-pending erase and either remains resident or returns to the application.  An
-erased application always stays recoverable.
-
-### Errors and limits
-
-Strict command/length, table-page and alignment checks precede all NVM access.
-The NVM unlock is guarded by `DISI`, followed by the two required NOPs; `WREN` is
-cleared afterward and `WRERR`/readback failures return `V`.  UART receive
-handles overrun, framing and parity faults; transmit observes FIFO capacity and
-drains before exit.  The running loader rejects writes that would reach its own
-page: the last safe row starts at `0xA780`; a row whose write reaches `0xA800`
-or beyond is rejected with `P`.  Replacing the loader therefore requires a
-hardware programmer.
-
-### Host framing
-
-The v3 ds30 loader uses the same address/command/length/checksum shape and the
-same `K` / `N` / `U` / `P` / `V` status bytes.  The hello reply is
-`[DEVICEID][VERMAJ][VERMIN]` followed by `K`; the stored loader revision is
-separate at `0xABFA`.  `pirate-loader` speaks this framing for the v3 part.
-
-## v4 bootloader (USB CDC)
-
-Source: `Bootloaders/v4/` (`bootloader.c`, `bootloader.h`, the polled USB stack
-and descriptors).  It builds by the directory Makefile.  The loader enumerates
-as **`04D8:FAFF`** and reports version **5.0** (`VER_H = 5`, `VER_L = 0`).
+### v4 DFU map
 
 | Item | Address |
 |---|---|
-| Hardware reset GOTO | `0x0000` -> `0x0400` |
-| IVT / AIVT | `0x0004` / `0x0104` |
-| Loader allocation | `0x0400` through `0x1FFF` |
-| Version | `0x1FF6` = `0x0500` (5.0) |
+| Hardware reset GOTO | `0x0000` -> `0x0400`, opcode `0x04` |
+| IVT / AIVT | `0x0004` / `0x0104` (application-owned) |
+| Loader code budget | `0x0400` through `0x1FF3`, 7,156 PC units |
+| Version | `0x1FF6` = `0x0500` |
 | Application entry | `0x2000` |
 | Protected configuration erase page | `0x2A800` through `0x2ABFF` |
 | CONFIG3 / CONFIG2 / CONFIG1 | `0x2ABFA` / `0x2ABFC` / `0x2ABFE` |
-| Persistent entry flag / signature | RAM `0x47FA` / `0x47FC` |
+| Persistent request flag / signature | RAM `0x47FA` / `0x47FC` |
 
-CONFIG1/2 remain `0x3E7F` / `0x239E`; the 12 MHz primary crystal and DIV3 PLL
-settings yield the USB 48 MHz clock and FCY=16 MHz.  Full rows are staged,
-programmed and verified, with `DISI` protecting the key sequence.  Erases are
-bound to an accepted page; rows are aligned and checked against the complete
-loader/configuration windows before any table write.  Page zero is allowed for
-application vectors but its reset GOTO always points to `0x0400`.
+CONFIG1/2 remain `0x3E7F` / `0x239E`; the configuration page is not
+programmed by an application download.  The 12 MHz primary crystal and DIV3
+PLL settings yield USB 48 MHz and FCY = 16 MHz.
 
-### Entry and exit
+## v3 P24QP loader
 
-NORMAL held, a PGC/PGD jumper, or the existing firmware signature plus entry
-flag forces residency.  The **NORMAL button is a supported v4 hardware entry**;
-the firmware `$` route remains preferred when the application prompt is
-available.  Otherwise the loader reads the first application
-instruction at **`0x2000`, not `0x4000`**, and remains resident if it is erased.
-Both its low 16 bits and high byte are checked.  This is a presence guard, not
-an image checksum or a guarantee against interrupted application programming.
-The flag is consumed once; application handoff releases the button/jumper
-pull-ups, outputs and the loader timer.  RB9 is the target supply enable, never
-an activity LED, and is held off throughout loader execution.
+Source: `Bootloaders/v3/p24qp.s` plus `config.c` and the device linker script.
+The directory Makefile builds it.  The loader is the only maintained v3
+transport; there is no ds30 compatibility layer and no `0xABF8` entry.
 
-Restart acknowledges the command without overwriting an SIE-owned buffer,
-waits for IN completion (bounded to 250 ms), detaches for 100 ms, then resets.
-A blank application returns to the loader.  Interrupted packets require a new
-hello after a 1 s idle timeout.  USB reset, reconfiguration and endpoint halt
-invalidate partial protocol state and pending erase; no stale packet may write.
+### Entry
+
+1. If the application signature at `0x27FC` is `0x31415926`, copy the
+   persistent flag at `0x27FA` into the residency decision.  The flag is
+   always cleared.
+2. Otherwise drive PGD low, hold PGC as an input with an internal pull-up, and
+   sample it.  A **PGC/PGD jumper** pulls PGC low and selects the loader; with
+   no jumper PGC reads high and the loader selects the application.  **No
+   external pull-up is required.**
+3. Residency waits for host commands at **115200 8N1** on UART1 (RP5 RX,
+   RP4 TX).  The baud divisor is a build constant; there is no autobaud.
+
+The current 5.0 loader understands the `$` flag.  Older v3 4.1/4.3 loaders do
+not; use the PGC/PGD jumper with those.  A blank application entry keeps the
+loader resident.  Remove the entry strap before expecting reset to start an
+application.
+
+### Protocol
+
+AN1157 Table A-1: two `55` start bytes, DLE `05` escaping, ETX `04`, and an
+additive zero-sum checksum.  The checksum is the two's-complement of the sum
+of the payload bytes.  Any `55`, `04` or `05` inside the payload or checksum
+is prefixed with `05`.
+
+| Operation | Payload after the two `55` bytes |
+|---|---|
+| `RD_VER` | `00 02`; reply `00 02 00 05` |
+| `RESET` | `00 00`; no reply |
+| `RD_FLASH` | `01 <count> <addr low> <addr mid> <addr high>` |
+| `WT_FLASH` | `02 01 <addr low> <addr mid> <addr high> <256 bytes>` |
+| `ER_FLASH` | `03 <page count> <addr low> <addr mid> <addr high>` |
+| `VERIFY_OK` | `08`; reply `08` |
+
+`RD_FLASH` returns the five-byte request header followed by four bytes per
+instruction.  `WT_FLASH` and `ER_FLASH` reply with the command byte
+(`02`/`03`).  Repeat/replicate forms reuse the previous successful write or
+erase under strict history checks.  A rejected command, bad length, bad
+checksum, protected address or NVM failure returns **`0xFF`** and invalidates
+cached commands; there is no `P` status byte.
+
+Writes accept one aligned 64-instruction row (256 bytes including phantom
+bytes).  Erases accept aligned 1024-instruction pages and never the
+loader/configuration page.  NVM uses `DISI`, the key sequence, `WR`, two
+NOPs, `WREN` clearing, `WRERR` checks and row readback.  The physical reset
+GOTO is restored after a page-zero erase.  The original application GOTO is
+staged and committed at `0xA7FC` only on `VERIFY_OK`, after host readback.
+Page zero contains reset and IVT: power loss during its erase/restoration can
+still require ICSP recovery.  This is not an atomic update scheme.
+
+### Worked exchanges
+
+Read the loader version:
+
+```
+host -> 55 55 00 02 FE 04
+host <- 55 55 00 02 00 05 F9 04      RD_VER: 00 02 00 05
+```
+
+Erase the 42 application pages (`0x0000..0xA7FF`):
+
+```
+host -> 55 55 03 2A 00 00 00 D3 04
+host <- 55 55 03 FD 04                command 03 accepted
+```
+
+Write one row; the header is shown and the 256-byte payload is elided:
+
+```
+host -> 55 55 02 01 <addr lo> <addr mid> <addr hi> <256 bytes> <sum> 04
+host <- 55 55 02 FE 04                command 02 accepted
+```
+
+### Host
+
+```sh
+python -m pip install -r Bootloaders/v3/host/requirements.txt
+python Bootloaders/v3/host/p24qp.py --serial COMx --info
+python Bootloaders/v3/host/p24qp.py --serial COMx --auto Firmware/bpv3.hex
+python Bootloaders/v3/host/p24qp.py --serial COMx --write Firmware/bpv3.hex
+python Bootloaders/v3/host/p24qp.py --serial COMx --read backup.hex
+python Bootloaders/v3/host/p24qp.py --serial COMx --erase
+python Bootloaders/v3/host/p24qp.py --serial COMx --reset
+```
+
+`--auto` validates the complete HEX, erases application pages, writes rows,
+reads each row back, commits the relocated entry, then requests reset.
+`--write` performs the same verified update but stays resident.  `--info`
+prints the loader revision and DEVID.  `--read` reconstructs an application
+HEX with the application GOTO at offset zero.  `--erase` excludes the
+loader/configuration page.  `--config PATH` selects another host YAML profile;
+the YAML is host metadata, not a P24QP wire format.  Configuration changes
+require ICSP.  The host does not retry NVM writes.
+
+## v4 DFU loader
+
+Source: `Bootloaders/v4/` (`dfu.c`, `usb_stack.c`, `flash.c`, `main.c`,
+`descriptors.h`).  The loader is a standard DFU 1.1 device on EP0 only.  There
+is no CDC, ds30 or DfuSe addressing.  The loader does not replace itself; use
+ICSP or the gated ds30 migration package below.
+
+### Entry and presence guard
+
+NORMAL held, a PGC/PGD strap at reset, or the application signature plus the
+persistent flag forces residency.  Otherwise the loader reads the first
+application instruction at **`0x2000`, not `0x4000`**, and remains resident if
+it is erased.  Both its low 16 bits and high byte are checked.  This is a
+presence guard, not an image checksum or a guarantee against interrupted
+programming.  The flag is consumed once.  Application handoff releases the
+button/jumper pull-ups, outputs and Timer1.  RB9 is the target supply enable,
+never an activity LED, and is held off throughout loader execution.
+
+Restart waits for the control transfer to become idle (bounded to 250 ms),
+detaches for 100 ms, then resets.  A blank application returns to the loader.
+The DFU OUT data stage has a 1 s deadline independent of USB SOF.  USB reset,
+reconfiguration and ABORT discard pending jobs and partial control writes; no
+stale packet may program NVM.
 
 ### USB implementation
 
 The stack is deliberately polled: no fast path drops EP0 transactions and no
 ISR shares C state with the parser.  Hardware-updated BDs are volatile,
-512-byte aligned, and use the PIC24 count/status/address layout.  EP0 is 8
-bytes; EP1 IN advertises a ten-byte notification endpoint; EP2 IN/OUT are
-64-byte bulk endpoints.  Boot replies are only 1/4 bytes, so each is already a
-short packet; the firmware's streaming/ZLP machinery is unnecessary here.
+512-byte aligned and use the PIC24 count/status/address layout.  The control
+endpoint uses 64-byte packets; the DFU logical transfer is 256 bytes,
+assembled across packets.  Descriptor termination, deferred `SET_ADDRESS`,
+stalls, SETUP cancellation and unsupported standard selectors are handled in
+the polled path.  Invalid descriptors or endpoints stall before any
+array traversal.
 
-EP0 tracks data/status phases, DATA1 status OUT, descriptor termination,
-deferred `SET_ADDRESS`, stalls and SETUP cancellation.  Requests validate type,
-direction, recipient, interface, endpoint, index, selector and length.  Invalid
-descriptors/endpoints stall before any array traversal.  `GET_STATUS` does not
-modify a BD.  Configuration zero disables all non-control endpoints.  Halt
-changes stop that DMA direction before reclaiming its BD and reset toggles.
-Line coding is exactly seven wire bytes, never a native enum/struct ABI;
-unsupported requests stall.  OUT ZLPs are recycled, not delivered as bytes.
+`GET_STATUS` does not modify a BD.  Configuration zero disables non-control
+endpoints.  Timer1 supplies protocol deadlines independently of USB SOF, so
+unplug/suspend cannot freeze the timeout.  Idle enumeration is indefinite but never blocks USB servicing.
+Full USB suspend-current compliance is not claimed: the loader does not
+implement board-wide low-power sleep.
 
-Timer1 supplies deadlines independently of USB SOF, so unplug/suspend cannot
-freeze protocol timeouts.  Idle enumeration is intentionally indefinite, but
-never blocks USB servicing.  Full USB suspend-current compliance is not
-claimed: this loader does not implement board-wide low-power sleep.
+### DFU identity and descriptor set
 
-## Updating the bootloader
+| Item | Value |
+|---|---|
+| VID:PID | `04D8:FAFF` |
+| bcdDevice | `0x0500` |
+| Serial string | `BP4DFU50` |
+| Interface class | DFU mode, `FE/01/02` |
+| bcdDFU | `0x0110` |
+| Transfer size | 256 bytes |
+| Microsoft OS descriptor | WinUSB WCID |
 
-Application flashes are routine; bootloader writes are rare.  Update the
-bootloader only when:
+The serial string is distinct from the retired serial loader instance.  The
+VID:PID is shared with that loader; use the DFU class, version and serial to
+identify the current device.  `dfu-util -l` must show `04d8:faff`, `ver=0500`
+and serial `BP4DFU50`; match all three and do not select a `04d8:fb00`
+application device.  The `Found DFU:` path/devnum may vary.
 
-- the board has an old loader without `$` support (v3 4.1/4.3) and you want
-  software entry;
-- a bootloader defect fix is specifically required;
-- the bootloader region is blank or corrupted, or an ICSP install is needed.
+### Download file format
 
-Both current loaders protect their own page, so **the running loader cannot
-replace itself**.  Use a hardware programmer (ICSP/Pickit2 or equivalent) to
-write the loader image.  The programming header needs MCLR, PGC, PGD and a
-common ground; the programmer may supply target VDD, so disconnect the Bus
-Pirate's USB power while it does.  No external pull-up is needed on PGC/PGD —
-the programmer drives them.  Then enter the loader (NORMAL button or PGC/PGD
-jumper on v4; PGC/PGD jumper on v3) and write the application with
-`pirate-loader`.  No software self-upgrader, GUI, or prebuilt loader bundle is
-shipped.
+`dfu_image.py` validates an application HEX and emits an opaque sequence of
+256-byte blocks:
 
-- **v3:** build `Bootloaders/v3/`; the image includes the loader page and the
-  configuration words.  A blank/bricked chip needs the hardware programmer.
-  After the loader write, jumper into the loader and write `Firmware/bpv3.hex`
-  with `pirate-loader`; the host write places the relocated application GOTO at
-  `0xA7FC` and the loader rewrites the row at `0x0000` to point at `0xA800`.
-- **v4:** build `Bootloaders/v4/`; a blank/bricked chip needs the hardware
-  programmer.  After the loader write, hold NORMAL (or fit the PGC/PGD jumper)
-  while powering up, then write `Firmware/bpv4.hex` with
-  `pirate-loader --dev=<bootloader port> --hex=Firmware/bpv4.hex`.  The write
-  installs the loader's reset-vector jump at `0x0000`; a direct programmer write
-  of the application would leave the application's own reset vector in place.
+| Block | Contents |
+|---|---|
+| 0 | `BP4D`, u16 row count at 4, u16 transfer size 256 at 6, CRC32 at 8, u16 target `0x1019` at 12, `FF` padding through 255 |
+| 1..N | Canonical 64-instruction rows: low/high/upper/zero-phantom bytes; block 1 maps program address zero |
+| File suffix | Standard 16-byte DFU 1.1 suffix (VID/PID/release and suffix CRC), stripped by `dfu-util` before transfer |
+
+CRC32 is the standard reflected/zlib CRC of all N raw rows.  N is 65..1,360.
+The physical reset is normalized to GOTO `0x0400`; loader rows are canonical
+erased placeholders and are never writable.  The configuration erase page is
+excluded; configuration records in an application HEX are not programmed.
+Nonblank loader data, other protected-page data, out-of-range addresses,
+invalid phantom bytes, conflicting records, malformed checksums and a blank
+application entry fail closed.
+
+UPLOAD is deliberately **raw canonical flash, not the download file format**:
+1,360 rows (348,160 bytes), loader region masked as erased, no metadata or
+suffix.  It ends with a standard short transfer.  The verifier requires a
+complete upload and compares vectors plus the input's declared/padded extent.
+It does not claim that undeclared trailing flash was erased or substitute for
+an independent ICSP dump.  Convert the original application HEX for a new
+download; do not download the raw upload as a capsule.
+
+### Host
+
+Use `dfu-util` 0.11 on Windows or Linux, not a custom transport host.  The
+converter and verifier are `Bootloaders/host/dfu_image.py`.
+
+```sh
+python Bootloaders/host/dfu_image.py Firmware/bpv4.hex --output Firmware/bpv4.dfu
+dfu-suffix -c Firmware/bpv4.dfu
+dfu-util -l
+dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -D Firmware/bpv4.dfu
+dfu-util -d ,04d8:faff -S BP4DFU50 -a 0 -U readback.bin
+python Bootloaders/host/dfu_image.py Firmware/bpv4.hex --verify-upload readback.bin
+```
+
+`dfu-util -l` should show `04d8:faff`, `ver=0500` and serial `BP4DFU50`.
+The download is destructive to application flash.  Do not send an arbitrary
+binary or HEX file directly to DFU.  After verified manifestation, remove any
+entry strap or NORMAL press and append `-R` to the final command (or run a
+separate `-R`) to request a USB reset.  A reset after successful
+manifestation detaches for 100 ms and resets the PIC; a retained strap stays
+resident.  No DfuSe-only `-s ...:leave` is used.
+
+On Windows, the Microsoft OS descriptors advertise WinUSB; the qualified
+Windows test auto-bound the DFU instance.  If Windows caches an old driver for
+this VID:PID, bind **only the DFU instance**, not the application CDC device
+or XM64, to WinUSB.  Linux needs libusb and appropriate device permissions.
+There is no Windows fwupd dependency.
+
+### Write and recovery invariants
+
+The metadata target, geometry and padding are checked before the first erase.
+The entry page at `0x2000` is erased first; its first row is staged in RAM and
+programmed/read back only after all blocks and CRC pass and manifestation
+completes.  Interrupted, error or aborted transfers cannot commit that entry.
+NVM starts only after the GETSTATUS transfer's status ACK.  Each row is
+checked against loader/configuration windows and read back after programming.
+USB reset, reconfiguration and ABORT discard pending jobs and partial control
+writes.
+
+Page zero contains reset and IVT.  Power loss during its erase/reset rewrite
+still requires ICSP recovery; the fixed partition cannot make this window
+atomic.  There is no authenticity/signature check: CRC and readback detect
+corruption, not an untrusted firmware publisher.
+
+## Updating, migrating and recovering a loader
+
+Application flashes are routine; loader writes are rare.  The running v5
+loader protects its own page, so **it cannot replace itself**.  Install or
+replace a loader through ICSP, and keep a recovery programmer and checked
+images available.  The one-time software path below starts from a working old
+ds30 source loader; it is not self-upgrade for the current loader.
+
+### ICSP installation and recovery
+
+Use a hardware programmer (for example the XM64 ICSP programmer or a
+Pickit2) with the target unpowered from USB if the programmer supplies VDD.
+The header needs MCLR, PGC, PGD and a common ground.  **Never run ICSP with a
+PGC/PGD jumper fitted.**  No external pull-up is needed on PGC/PGD; the
+programmer drives them.
+
+The current qualification/recovery route uses the XM64 `picprog.py` commands:
+
+```sh
+picprog.py --port COMx ping
+picprog.py --port COMx id          # expect 0x001019 on the v4 fixture
+picprog.py --port COMx linecheck
+picprog.py --port COMx read-config
+```
+
+The `Bootloaders/README.md` hardware gate records the wiring and order:
+confirm the programmer is alive, confirm the target ID and line check, and
+preserve a fresh full image and hash before any erase.  A Pickit2 `pk2cmd`
+route is an alternative; its exact switch set is **unverified** here.
+
+A combined V4 ICSP restore obeys one ownership rule: **the loader owns reset,
+code and configuration; the application owns IVT, AIVT and application
+code.**  A whole-loader overlay on top of an application can replace the
+application's interrupt vectors and prevent USB operation.  A live restore
+diagnosed in PR #214 had 102 IVT and 102 AIVT entries pointing at `0x04C8`
+(where the live instruction was `0xFE0000`, RESET); the loader itself matched
+the qualified image, so the bad merge, not the loader, broke the application
+vectors.
+
+Compose and check a restore without touching hardware:
+
+```sh
+python -m bp_bootloader_migrate.restore --loader LOADER.hex \
+  --application APPLICATION.hex --verify RESTORE.hex
+python -m bp_bootloader_migrate.restore --loader LOADER.hex \
+  --application APPLICATION.hex --output NEW-RESTORE.hex
+```
+
+The composer checks the loader reset GOTO, version, configuration words, the
+application reset GOTO, both interrupt tables, and complete region ownership.
+The corrected restore from PR #214 is
+`486171f0e2413df5d54145bf265553aef823bcf74bc0b7ac66f91e907cf82295`;
+it changes only the 204 bad vector words.
+
+### ds30 -> v5 migration
+
+`Bootloaders/firmware-upgrade/` is the supported one-time migration package.
+It runs through a working old ds30 source loader and replaces it with the v5
+loader.  It deliberately consumes application flash temporarily; install a
+fresh application after migration.  Loader replacement is not power-fail
+atomic.  The component `Bootloaders/README.md` still carries an earlier
+"no software cutover path" sentence; this package supersedes that statement
+for the accepted ds30 source boards.  The current v5 loader still cannot
+replace itself.
+
+| Board | Accepted source | Destination | Temporary updater |
+|---|---|---|---|
+| V3 / PIC24FJ64GA002 | ds30 4.x or 5.x, device 212 | v5 AN1157/P24QP | `0x8000` onward |
+| V4 / PIC24FJ256GB106 | ds30 5.0, device 241 | v5 USB DFU 1.1 | `0x2400` onward, entry at `0x2000` |
+
+The V4 host classifies the current USB state without opening a port:
+
+| State | USB evidence | Meaning |
+|---|---|---|
+| `new_dfu` | DFU `04D8:FAFF`, `BP4DFU50`, version `0500` | valid destination; nothing to migrate; exit 4 |
+| `old_loader` | serial `04D8:FAFF` | old ds30 CDC loader resident; run directly, no `--enter` |
+| `old_app` | serial `04D8:FB00` | old application running; use `--enter` or `$` |
+| `unknown` | neither | report the evidence and stop |
+
+Install the host and inspect the plan:
+
+```sh
+python -m pip install -e Bootloaders/firmware-upgrade/host
+bp-bootloader-migrate --version
+bp-bootloader-migrate detect --port COMx
+bp-bootloader-migrate v3 --updater PATH/bp3-updater.hex \
+  --manifest PATH/manifest.json --dry-run
+bp-bootloader-migrate v4 --updater PATH/bp4-updater.hex \
+  --manifest PATH/manifest.json --dry-run
+```
+
+A real write requires `--yes` and the matching updater/manifest pair:
+
+```sh
+bp-bootloader-migrate v3 --port COMx --yes \
+  --updater PATH/bp3-updater.hex --manifest PATH/manifest.json \
+  --log v3-migration.json
+bp-bootloader-migrate v4 --port COMx --yes \
+  --updater PATH/bp4-updater.hex --manifest PATH/manifest.json \
+  --log v4-migration.json
+```
+
+`--dry-run` opens no hardware.  `--yes` is required for any write.  `--enter`
+sends and confirms the old application's `$` request; use it only when the old
+application is running, never against an already resident loader.  On V4 it
+uses the application CDC port or an explicit `--app-port`.  A V4 board already
+in DFU needs no migration.
+
+The updater and manifest are **build products**; the manifest binds the
+updater HEX SHA-256 to the embedded loader image SHA-256 and CRC32.  The host
+refuses a missing, stale or mismatched manifest, a target mismatch, an entry
+that is not a GOTO, a write plan that touches loader/configuration space, or a
+V3 updater page in the protected `0xA400..0xABFF` window.
+
+The source gate is read-only.  A ds30 HELLO must show the supported board ID,
+version and status; V4 also requires the `04D8:FAFF` port when metadata is
+available; the plan may not write the source loader/configuration pages.  V3
+also probes P24QP `RD_VER` to detect an already-migrated board; V4 checks for
+an already-running DFU device.  The old ds30 loaders have no general
+flash-read command, so HELLO is identity, not a flash-byte readback.  The
+updater also checks the actual GA002/GB106 silicon ID before erasing loader
+flash.
+
+The V3 updater uploads its code first and its relocated entry last, checks the
+updater banner CRC before GO, then compares the new P24QP loader/configuration
+page and blank entry by readback.  The V4 updater blanks the application entry
+before upload, writes its trampoline last, and checks the configuration before
+replacing the loader; configuration is not erased.
+
+After the upload, V3 requires `RD_VER` = `00 02 00 05`, the complete
+`0xA800..0xABFF` page to match the embedded image, version `0x0500`, the
+expected CONFIG2/CONFIG1 values, and a blank `0xA7FC`.  V4 requires DFU
+`04D8:FAFF`, version `0x0500`, serial `BP4DFU50`; the raw `dfu-util -U`
+readback must be 348,160 bytes with reset GOTO `0x0400`, the loader window
+masked as canonical erased words, and a blank `0x2000` entry.  DFU upload
+masks the loader window, so an independent ICSP comparison is required to
+claim actual loader-code bytes.
+
+Do not migrate with a PGC/PGD jumper fitted.  Release NORMAL and entry straps
+before restart.  A power loss in the loader replacement window needs ICSP
+recovery.  The migration host exit codes are:
+
+| Code | Meaning |
+|---|---|
+| 0 | migration and configured verification passed (dry-run also 0) |
+| 1 | validation, protocol or verification failure |
+| 2 | usage error / missing required option |
+| 3 | upload completed but DFU verification was skipped or `dfu-util` is missing |
+| 4 | valid board state but not migration-ready (for example `new_dfu`) |
+| 130 | interrupted |
+
+For V4, `--no-dfu-readback` still enumerates the DFU device and reports an
+enumeration pass, not full loader integrity.  `--no-dfu-verify` returns 3.
 
 ## Build and test
 
-Requires Microchip XC16 (the tree's defaults name 2.10), GNU Make and CMake.
-Python 3 and a native GCC-compatible C compiler run the host tests.  No
-build/test target opens a serial port or flashes a board.
+Requires Microchip XC16 (the tree's defaults name 2.10), GNU Make, CMake,
+Python 3.10+ and a native GCC-compatible C compiler.  The Makefile builds are
+the tested entry point; retained MPLAB X project source lists are not
+independently qualified.  No build/test target opens a serial port, USB
+device or programmer.
 
 ```sh
-make -C Bootloaders XC16=/path/to/xc16/bin/xc16-
+python -m pip install -r Bootloaders/v3/host/requirements.txt
+python -m pip install -e Bootloaders/firmware-upgrade/host
+make -C Bootloaders "XC16=/path/to/xc16/bin/xc16-"
 make -C Bootloaders test
-cmake -S Bootloaders/pirate-loader -B Bootloaders/pirate-loader/build
-cmake --build Bootloaders/pirate-loader/build --config Release
+make -C Bootloaders/firmware-upgrade all "XC16=/path/to/xc16/bin/xc16-"
+make -C Bootloaders/firmware-upgrade test
 ```
 
-Windows example (PowerShell):
+On Windows use `mingw32-make` and, for example,
+`"XC16=C:/Program Files (x86)/Microchip/MPLABXC16/v2.10/bin/xc16-"`.
 
-```powershell
-mingw32-make -C Bootloaders "XC16=C:/Program Files (x86)/Microchip/MPLABXC16/v2.10/bin/xc16-"
-mingw32-make -C Bootloaders test
-```
+Images and maps are `v3/build/bpv3-bootloader.{hex,elf,map}` and
+`v4/build/bpv4-bootloader.{hex,elf,map}`.  The loaders and hosts treat
+compiler warnings as errors.  The linked-image tests check reset/version/
+configuration words, the loader/application windows and map bounds.  Tests
+require fresh builds of both linked images; generated files stay under the
+ignored `build/` directories.  `dfu-util` is external and is not installed by
+these commands.
 
-Images and linker maps are `v3/build/bpv3-bootloader.{hex,map}` and
-`v4/build/bpv4-bootloader.{hex,map}`.  The loaders and host tool treat compiler
-warnings as errors.  The v3 image checks the reset word, version word,
-configuration words and the `0xA7FC`/`0xA7FE` placeholder; the v4 image checks
-the reset word, version at `0x1FF6`, CONFIG1/2 at `0x2ABFC`/`0x2ABFE`, and that
-no loader bytes fall in the application window.  Retained MPLAB X project
-metadata lists the same sources; the reproducible, qualified build path is the
-directory Makefile.  IDE builds are not independently qualified.
-
-`pirate-loader` 1.0.7 sets **115200 8N1** on Windows and uses `CS8` on POSIX;
-the older Windows 921600 bug is fixed.  There are no tracked prebuilt
-`pirate-loader` binaries in the current tree.
-
-The test inventory for the bootloader tree is:
+Fit gates are **1,016 PC units for V3 and 7,156 for V4**, not that many
+physical bytes.  Two PC units hold one 24-bit instruction (three physical
+bytes).  Do not silently expand a region to make a build fit.  PR #214's
+final-head record uses 1,000/1,016 PC units on V3 and 3,870/7,156 on V4;
+`QUALIFICATION.md` records an earlier 974/3,746 build and is a stale
+intermediate snapshot.
 
 | Test | Covers |
 |---|---|
 | `tests/test_images.py` | linked v3/v4 images: reset/version/config words, loader/application windows, map bounds |
-| `tests/test_native.py` | compile and run `test_v4.c` (polled USB/CDC/EP0 state machines with SFR stand-ins) and `test_loader.c` (HEX parsing and bounds) |
-| `tests/test_v3.py` | limited interpreter over the actual v3 assembly command path |
-| `tests/bench_v4_*.py` | opt-in hardware probes; never run by `make test` |
+| `tests/test_native.py` | production v4 DFU/EP0/detach state machines and host-generated capsules through production DFU; production flash paths with NVM stand-ins |
+| `tests/test_p24qp.py` | production v3 assembly interpreter and host integration: identity, framing/escaping, range guards, write/readback/finalization, NVM faults |
+| `tests/test_p24qp_host.py` | P24QP host regressions over in-memory serial fakes |
+| `tests/test_p24qp_package.py` | wheel/sdist/installed CLI without the source tree |
+| `tests/test_host.py` | strict HEX/YAML/image conversions, DFU suffix/CRC, protected ranges, upload verification |
+| `tests/test_mcc_measurement.py` | offline map-unit fixtures for the fit record |
+| `tests/test_bench_v4_dfu.py` | offline checks for the opt-in v4 DFU hardware harness |
+| `firmware-upgrade/host/tests/` | migration framing, manifests, plans, source gate, P24QP/DFU readback, restore composition |
+| `firmware-upgrade/updaters/v3/tests/` | V3 updater image/vector checks |
 
-The opt-in probes require a resident loader and, for the scratch step, erase an
-application page.  They are not part of the normal test target and are not a
-substitute for the documented flash procedure.
+`tests/bench_v4_dfu.py` is opt-in and never runs under `make test`; it needs a
+resident loader and can erase an application page.  It is not a substitute
+for the documented flash procedure.
 
-## Implementation basis and limits
+## Status
 
-- **v4:** the 5.0 NORMAL button and PGC/PGD jumper entry cases are supported and
-  confirmed.  The source and the native image/protocol tests cover the entry
-  logic.  `$` remains the preferred software route when the application prompt
-  is available.
-- **v3:** no v3 hardware is available.  The image is build/host-evidence only;
-  the `$` entry and physical jumper entry are source-derived and **not
-  verified on v3 hardware**.
+- **V4:** hardware-qualified on the tested board (PR #214).  The qualified
+  scope includes Windows WinUSB binding, `$`/NORMAL/PGC-PGD entry, standard
+  DFU download/upload/leave, repeated DFU cycles, two complete ds30 ->
+  v5 -> application -> restore chains, and the corrected restore with both
+  vector tables.  Limits: no native-Linux test, no power-loss atomicity in
+  the loader-replacement or page-zero windows, and no full USB
+  suspend-current claim.
+- **V3:** build-only and **hardware-unverified**.  No v3 board is available;
+  the assembly interpreter and image tests are not an electrical or UART
+  timing model.
 - Raw malformed EP0 control requests are native-test evidence, not a live
   USB-control-transfer claim.
-- ICSP uses a hardware programmer (for example the XM64 board's ICSP
-  programmer or a Pickit2); it is not a replacement programming engine for
-  this loader.
-- The detailed test build output stays in the ignored `Bootloaders/tests/build/`
-  directories.  It is not part of the maintained tree.
+
+The in-tree `Bootloaders/QUALIFICATION.md` and `Bootloaders/README.md` still
+record the earlier production gate (V4 qualification pending, hashes
+`c08da001...`/`18834de4...`).  They predate the final PR #214 head and are
+not the current V4 status record; PR #214 is authoritative for the qualified
+status and the production loader hashes.  See [release.md](release.md) for
+the artifact table.
 
 ## Related docs
 

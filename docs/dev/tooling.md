@@ -13,6 +13,8 @@ release contents are [release.md](release.md).
 
 - **In:** the in-tree generators and support files; the `bp` host frontend,
   its commands, configuration and exit contract; the XSVF host path; the
+  bootloader host tools (inventory only; procedures are in
+  [flashing.md](flashing.md) and [bootloaders.md](bootloaders.md)); the
   removed legacy host tools and their replacements.
 - **Out:** third-party client programs (`avrdude`, OpenOCD, picprog, sigrok,
   flashrom), which are covered with the function they serve; firmware build
@@ -129,8 +131,13 @@ The `bp ports` markers are:
 | VID:PID | Marker | Meaning |
 |---|---|---|
 | `04D8:FB00` | `[Bus Pirate v4 application]` | v4 running its application firmware |
-| `04D8:FAFF` | `[Bus Pirate v4 bootloader]` | v4 in bootloader mode |
+| `04D8:FAFF` | `[Bus Pirate v4 bootloader]` | **old ds30 CDC loader only**; the current v5 DFU loader shares the ID but is not serial |
 | `0403:6001` | `[FTDI (Bus Pirate v3 possible)]` | FTDI bridge; a v3 may use it, but the ID is not unique |
+
+The current v4 loader is **USB DFU 1.1**, not a COM/ttyACM serial device.
+`bp ports` uses pyserial and cannot list it; use `dfu-util -l` and match
+`04d8:faff` and serial `BP4DFU50`.  See
+[flashing.md](flashing.md) §Find the device after entry.
 
 No ports prints `No serial ports found.` and exits 0.  `bp ports` never
 connects, never resets the device, and never changes which port another
@@ -174,11 +181,21 @@ before the serial port is opened.
 
 ### Exit codes
 
-| Exit | Meaning |
+| Exit | Summary |
 |---|---|
-| `0` | Command completed successfully, including an empty I2C/1-Wire scan, a zero-error self-test, `bp ports` with no ports, and a successful XSVF scan/reset |
-| `1` | Runtime failure: bad port, timeout, protocol/NACK error, invalid hex, non-zero self-test, EEPROM verification mismatch, or a non-success XSVF player result |
-| `2` | Click usage failure, or an XSVF host/transport/setup failure: bad or empty file, wrong `BBIO1`/`XSV1` banner, missing reply/result, incomplete scan reply, failed `--leave` sequence, or a missing required port |
+| `0` | success |
+| `1` | runtime failure |
+| `2` | usage or XSVF host/transport/setup failure |
+
+Exit 0 includes an empty I2C/1-Wire scan, a zero-error self-test, `bp ports`
+with no ports, and a successful XSVF scan/reset.
+
+Exit 1 includes a bad port, timeout, protocol/NACK, invalid hex, a non-zero
+self-test, an EEPROM verification mismatch, and a non-success XSVF result.
+
+Exit 2 includes Click usage errors and an XSVF bad or empty file, wrong
+`BBIO1`/`XSV1` banner, missing reply/result, incomplete scan reply, failed
+`--leave` sequence, or a missing required port.
 
 The `bp xsvf` exit contract is stricter than the other commands: transport and
 setup failures exit 2, a player result byte exits 1, and a successful
@@ -289,15 +306,18 @@ SVF conversion is an external prerequisite.
 | `Firmware/Doxyfile` | Doxygen configuration for the firmware sources. |
 | `Firmware/tests/` | The native hardware-free suites; see [tests.md](tests.md). |
 | `Bootloaders/tests/` | Bootloader image/protocol tests and opt-in probes; see [bootloaders.md](bootloaders.md) §Build and test. |
+| `Bootloaders/v3/host/p24qp.py` | v3 P24QP application-flash host; see [flashing.md](flashing.md) §v3 flash. |
+| `Bootloaders/host/dfu_image.py` | V4 HEX-to-DFU capsule converter and upload verifier; see [flashing.md](flashing.md) §v4 flash. |
+| `Bootloaders/firmware-upgrade/host/` | `bp-bootloader-migrate` and the file-only V4 restore composer; see [bootloaders.md](bootloaders.md) §Updating, migrating and recovering a loader. |
 | `contrib/98-buspirate.rules` | Linux udev rule for `/dev/buspirate`; see [flashing.md](flashing.md) §Drivers and permissions. |
 | `hardware/` | Eagle schematics/boards, previews and 3D models; see [hardware/README.md](../../hardware/README.md). |
 | `scripts/bp/` | The `bp` host frontend. |
 
 Removed legacy samples (the C# raw-wire client, the oscilloscope example, the
-old Perl examples, `P24qp`, `TestFT232`, the high-voltage self-test and the
-original Qt GUI) remain available in Git history.  These are host-side
-programs; the repository does not package or install them separately from
-`bp`.
+old Perl examples, the legacy Python 2 `P24qp` script, `TestFT232`, the
+high-voltage self-test and the original Qt GUI) remain available in Git
+history.  These are host-side programs; the repository does not package or
+install them separately from `bp`.
 
 ## Test suites
 

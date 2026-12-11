@@ -120,7 +120,7 @@ The boundary rule: the core is not edited; extensions and workarounds live in
 | Host frontend tests | `scripts/bp/tests/` — `test_cli.py`, `test_config.py`, `test_ports.py`, `test_transport.py`, `test_types.py`, `test_protocol/`, `test_commands/` |
 | Firmware build | `Firmware/Makefile` — `BP_VERSION`, `CFLAGS`, `FLAG_STAMP`, `SOURCES`, `OBJECTS`; `Firmware/configuration.h` — feature blocks |
 | Message generation | `tools/packstrings/packstrings.py` — `get_messages()`, generated `.s`/`.h`; `Firmware/core_messages/` |
-| Bootloaders | `Bootloaders/v3/ds30loader.s` — `__reset`, `Receive`, `firmwarejump`; `Bootloaders/v4/main.c`, `bootloader.c`, `flash.c` — `main`, `boot_poll`, `command`, `flash_row`; `Bootloaders/pirate-loader/pirate-loader.c` |
+| Bootloaders | `Bootloaders/v3/p24qp.s` — `__reset`, `Receive`, `Commit`, `finalize`; `config.c`; `v3/host/p24qp.py` — `PIC24F_Prog`, `BootloaderCMD`, `WriteFlash`, `Program`; `Bootloaders/v4/dfu.c` — `dfu_setup`, `dfu_poll`, `dfu_received`; `main.c` — `main`; `flash.c` — `flash_erase`, `flash_program`, `flash_read`; `usb_stack.c`; `host/dfu_image.py` — `payload`, `build`, `verify_upload`; `firmware-upgrade/host/src/bp_bootloader_migrate/` — `cli`, `ds30`, `p24qp`, `v3`, `v4`, `restore` |
 | Native tests | `tests/test_*.py` — see [tests.md](tests.md) |
 
 ## Depth

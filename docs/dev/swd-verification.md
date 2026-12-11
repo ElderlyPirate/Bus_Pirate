@@ -13,9 +13,10 @@ data bytes (`0x3BD0`, 93%); V3 at 63,384 program bytes (`0xF798`, 99%) and
 4,512 data bytes (`0x11A0`, 55%).  The full V3/V4 HEX sizes and SHA-256 values
 are in [release.md §Current combined image](release.md#current-combined-image).
 `VERSION=3614f611` is the reproducible build head and its banner carries
-`3614f611`; the bootloaders remain **5.0** and were not rebuilt.  The sizes are
-linker results; the dynamic-memory figures are capacities, not measured
-worst-case stack depths.
+`3614f611`; the loaders are the separate **5.0** P24QP/DFU images from PR #214
+and are not rebuilt by this application build.  The sizes are linker results;
+the dynamic-memory figures are capacities, not measured worst-case stack
+depths.
 
 The merged image is build- and native-verified.  A full bench re-run on the
 merged image is **not recorded**: the audit ran on the SWD family probe images

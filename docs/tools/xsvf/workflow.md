@@ -41,10 +41,11 @@ COM1  ----:----  Communications Port (COM1)
 COM5  04D8:FB00  USB Serial Device (COM5)  [Bus Pirate v4 application]
 ```
 
-`04D8:FB00` is a v4 running its application; `04D8:FAFF` is a v4 in the
-bootloader.  An FTDI bridge (`0403:6001`) is only a possible v3, not proof of
-one.  Close any terminal program before running `bp xsvf`; Windows opens the
-port exclusively.
+`04D8:FB00` is a v4 running its application.  The retired serial loader used
+`04D8:FAFF`; a current v4 DFU loader shares that ID but is not a serial port
+and does not appear in `bp ports`.  An FTDI bridge (`0403:6001`) is only a
+possible v3, not proof of one.  Close any terminal program before running
+`bp xsvf`; Windows opens the port exclusively.
 
 Confirm the board before a run:
 

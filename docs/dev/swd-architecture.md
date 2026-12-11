@@ -331,10 +331,10 @@ The merged image at head **`3614f611`** links V4 at 127,587 program bytes
 bytes (`0xF798`, 99%) and 4,512 data bytes (`0x11A0`, 55%).  The full V3/V4 HEX
 sizes and SHA-256 values, with the bootloader images, are in the authoritative
 [release.md §Current combined image](release.md#current-combined-image) table.
-The bootloaders remain **5.0** and were not rebuilt for this head.  The stack
-figures are the linker's maximum dynamic-memory capacity, not measured
-worst-case depths.  Build details are in [building.md](building.md); the
-release record is [release.md](release.md).
+The loaders are the separate **5.0** P24QP/DFU images and are not rebuilt by
+this application build.  The stack figures are the linker's maximum
+dynamic-memory capacity, not measured worst-case depths.  Build details are
+in [building.md](building.md); the release record is [release.md](release.md).
 
 ## Licensing boundary
 
@@ -346,12 +346,15 @@ The personality is **not** uniformly one licence.  Three layers apply:
 | Imported Free-DAP core (`dap/dap.c`, `dap/dap.h`) | BSD-3-Clause | [`dap/LICENSE`](../../Firmware/programmer_cmsis_dap/dap/LICENSE), [`dap/README.md`](../../Firmware/programmer_cmsis_dap/dap/README.md) |
 | Existing Bus Pirate components | their own terms | root [`NOTICE`](../../NOTICE), [`COMBINED.md`](../../COMBINED.md), per-file SPDX headers |
 
-The existing-component layer includes the v4 USB stack (**CC BY 3.0**), the
-base firmware (**CC0** where noted), the AVRISP-MKII/LUFA pattern (MIT-style;
-the USB re-enumeration and descriptor structure in `usb_cmsis_dap.c` adapts it,
-as the module `NOTICE` records; see [avrisp-design-notes.md](avrisp-design-notes.md)
-and the AVRISP licence page), and the **GPL** v3/v4 bootloaders, which are
-separate images and not part of this personality.
+The existing-component layer includes the v4 DFU loader's inherited USB stack
+(**CC BY 3.0**), the base firmware (**CC0** where noted), the
+AVRISP-MKII/LUFA pattern (MIT-style; the USB re-enumeration and descriptor
+structure in `usb_cmsis_dap.c` adapts it, as the module `NOTICE` records; see
+[avrisp-design-notes.md](avrisp-design-notes.md) and the AVRISP licence
+page), the v3 P24QP loader (GPL-3.0-or-later for inherited portions plus
+scoped Apache-2.0 contributions) and the v4 DFU loader (Apache-2.0 with the
+inherited CC BY 3.0 USB stack).  The loaders are separate images and are not
+part of this personality.
 
 The Bus Pirate-authored files are Apache-2.0 only for the original
 contributions; the `0x0A` entry and feature-switch snippets added to existing

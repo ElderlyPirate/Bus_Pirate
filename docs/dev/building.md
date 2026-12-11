@@ -99,8 +99,8 @@ The Makefile embeds `git rev-parse --short HEAD` as `VERSION`.  A build from
 the documentation tip without `VERSION=3614f611` embeds the docs commit hash
 and differs only in the banner and the resulting HEX hash.  Use
 `VERSION=3614f611` for a reproducible image at the recorded head; that build's
-banner carries `3614f611`.  The bootloaders remain **5.0** and were not rebuilt
-at this head.
+banner carries `3614f611`.  The loaders are the separate **5.0** P24QP/DFU
+images from PR #214; this application build does not rebuild them.
 
 ### Selecting the toolchain and options
 
@@ -151,7 +151,7 @@ The omission of AVRISP and CMSIS-DAP is deliberate in the current tree: the
 custom list has neither switch.  To include the programmer, add
 `BP_ENABLE_AVRISP_MKII_SUPPORT`; to keep the SWD personality, add
 `BP_ENABLE_CMSIS_DAP_SUPPORT`.  The custom all-features build is a local
-experiment, not part of the image-ready default combined image.  See
+experiment, not part of the recorded default combined image.  See
 [avrisp-design-notes.md](avrisp-design-notes.md) §Build selection.
 
 Per-module switches and their default state:

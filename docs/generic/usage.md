@@ -353,7 +353,8 @@ a hardware reset.
 ## Bootloader jump — `$`
 
 Wiring: none beyond the USB/serial link.  Close any terminal or program that
-holds the port before the flash; the bootloader needs the port.
+holds the serial port before the flash.  The v3 loader uses that port; the v4
+loader re-enumerates as a USB DFU device, not a COM port.
 
 `$` asks for confirmation, then hands the board to the resident bootloader:
 
@@ -364,8 +365,9 @@ BOOTLOADER
 ```
 
 The firmware sets a persistent flag so the bootloader stays in its loader
-instead of jumping back to the application.  On v4 the board re-enumerates as a
-different USB device, so the port number can change.  On v3 the flag is
+instead of jumping back to the application.  On v4 the board re-enumerates as
+a USB **DFU** device, not a serial port; flash it with `dfu-util`, and the
+serial port returns when the application is running again.  On v3 the flag is
 understood by the current 5.0 loader; older 4.1/4.3 loaders ignore it and
 return to the application, so use the PGC/PGD jumper instead.  The v3 path is
 not verified.

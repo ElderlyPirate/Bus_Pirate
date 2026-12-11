@@ -7,3 +7,11 @@ NOTE: not all files are public domain.
 Code, code modifications, and hardware created by Dangerous Prototypes are released into the public domain under the Creative Commons '0' license, as noted in the file header.
 
 This source may also include files from other authors which have other licenses, for example GPL, or other open but restrictive licenses.
+
+Original new contributions for the V4 core foundation (#209) and the
+AVRISP-MKII programmer (#240) are licensed under the Apache License, Version
+2.0, where identified in the files. See LICENSES/Apache-2.0.txt and NOTICE for
+the per-component split. This does not replace inherited notices, revoke
+existing CC0 grants, or license the combined firmware uniformly under
+Apache-2.0. LUFA-derived AVRISP-MKII material retains its MIT-style terms in
+Documentation/avrisp-mkii-license.txt.

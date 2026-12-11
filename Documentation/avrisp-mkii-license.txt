@@ -1,0 +1,58 @@
+LUFA Library
+Copyright (C) Dean Camera, 2021.
+www.lufa-lib.org
+
+
+Permission to use, copy, modify, and distribute this software
+and its documentation for any purpose is hereby granted without
+fee, provided that the above copyright notice appear in all
+copies and that both that the copyright notice and this
+permission notice and warranty disclaimer appear in supporting
+documentation, and that the name of the author not be used in
+advertising or publicity pertaining to distribution of the
+software without specific, written prior permission.
+
+The author disclaims all warranties with regard to this
+software, including all implied warranties of merchantability
+and fitness.  In no event shall the author be liable for any
+special, indirect or consequential damages or any damages
+whatsoever resulting from loss of use, data or profits, whether
+in an action of contract, negligence or other tortious action,
+arising out of or in connection with the use or performance of
+this software.
+
+The AVRISP-MKII project source headers additionally carry this notice
+(including Jacob September's contribution to ISPProtocol.c):
+
+Copyright 2021 Dean Camera
+Copyright 2019 Jacob September
+
+Permission to use, copy, modify, distribute, and sell this
+software and its documentation for any purpose is hereby granted
+without fee, provided that the above copyright notice appear in
+all copies and that both that the copyright notice and this
+permission notice and warranty disclaimer appear in supporting
+documentation, and that the name of the author not be used in
+advertising or publicity pertaining to distribution of the
+software without specific, written prior permission.
+
+The author disclaims all warranties with regard to this
+software, including all implied warranties of merchantability
+and fitness. In no event shall the author be liable for any
+special, indirect or consequential damages or any damages
+whatsoever resulting from loss of use, data or profits, whether
+in an action of contract, negligence or other tortious action,
+arising out of or in connection with the use or performance of
+this software.
+
+AVRISP-MKII PIC24 personality
+
+The Bus Pirate AVRISP-MKII personality (Firmware/programmer_avrisp/)
+is a port of LUFA's AVRISP-MKII project. LUFA-derived material remains
+under the MIT-style terms reproduced above; those terms are not
+replaced or withdrawn. Original PIC24 Bus Pirate port additions are
+licensed under the Apache License, Version 2.0, as identified in the
+files and in NOTICE. The combined firmware is not uniformly Apache-2.0.
+
+Vendor contact addresses are omitted from this copy. The copyright
+notices and permission terms are otherwise unchanged.

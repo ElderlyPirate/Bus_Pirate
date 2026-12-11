@@ -15,6 +15,16 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#240 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #240 AVRISP-MKII feature gate. The inherited notice above
+ * applies to the pre-existing material. Original new contributions are
+ * licensed under Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE.
+ * Existing CC0 grants remain.
+ */
+
 #ifndef BP_CONFIGURATION_H
 #define BP_CONFIGURATION_H
 
@@ -258,6 +268,22 @@
  */
 
 /**
+ * #define BP_ENABLE_AVRISP_MKII_SUPPORT
+ *
+ * Enables the AVRISP-MKII compatible programmer personality: ISP, PDI and
+ * TPI programming of AVR targets, using the Bus Pirate as a programmer.
+ *
+ * @note BPv3 firmware status: NOT AVAILABLE
+ * @note BPv4 default firmware status: INCLUDED
+ *
+ * On BPv4 the personality can re-enumerate the device as an AVRISP mkII
+ * (VID/PID 03EB:2104) for use with avrdude-compatible hosts. BPv4 also
+ * provides a framed STK500v2 fallback over USB CDC. The protocol
+ * engine is ported from LUFA's AVRISP-MKII project; see
+ * Documentation/avrisp_mkii.md.
+ */
+
+/**
  * #define BP_ENABLE_SMPS_SUPPORT
  *
  * Enables support for driving a switched mode power supply via binary I/O
@@ -311,6 +337,7 @@
 #define BP_ENABLE_SPI_SUPPORT
 #define BP_ENABLE_SUMP_SUPPORT
 #define BP_ENABLE_UART_SUPPORT
+#define BP_ENABLE_AVRISP_MKII_SUPPORT
 #endif /* BUSPIRATEV4 */
 
 #ifdef BUSPIRATEV3
@@ -348,6 +375,10 @@
 #define BP_ENABLE_SUMP_SUPPORT
 #define BP_ENABLE_UART_SUPPORT
 #endif /* BP_CUSTOM_FEATURE_SET */
+
+#if defined(BP_ENABLE_AVRISP_MKII_SUPPORT) && !defined(BUSPIRATEV4)
+#error "The AVRISP-MKII personality requires Bus Pirate v4 hardware."
+#endif
 
 /* 1-Wire module configuration definitions. */
 

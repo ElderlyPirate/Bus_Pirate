@@ -4,8 +4,7 @@
 The legacy ds30 wire format packs one program word as three bytes in
 ``upper, low, high`` order.  Intel HEX stores the same word as four bytes at
 ``2 * PC address`` in ``low, high, upper, phantom`` order.  Keeping the two
-representations explicit avoids the byte-order mistakes in the historical
-upgrader.
+representations explicit prevents byte-order mistakes during migration.
 """
 from __future__ import annotations
 

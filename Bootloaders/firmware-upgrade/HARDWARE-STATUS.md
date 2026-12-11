@@ -1,7 +1,30 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
-## V4 preflight failure — target ICSP read all ones (2026-12-11, latest)
+## V4 preflight — XM64 passes, BPv4 app USB absent (latest)
+
+After the owner's XM64 fix, the read-only ICSP checks pass:
+
+- `picprog --port COM9 ping`: `Pong — programmer alive.`
+- `linecheck`: PGD pull-up=1/pull-down=0, `PGD floating/hi-Z`;
+  MCLR pull-up=1/pull-down=1, `MCLR held HIGH externally`.
+- `id`: **`0x001019`**, revision **`0x00000004`**, PIC24FJ256GB106.
+- `read-config`: **CW1 = 0x3E7F**, **CW2 = 0x239E**.
+- XM64 `COM9` `/ 1209:0002` is present.
+- Owner confirms reset and no PGC/PGD jumper.
+
+The BPv4 application USB is **not present** on this host:
+
+- serial ports are only `COM1` and `COM9`; no `COM6`.
+- no PnP device with `VID_04D8`.
+- `usbipd list` has no bus `2-3`/`04d8:fb00`; only the persisted DFU GUID.
+- no DFU device in `dfu-util -l`.
+
+**No ICSP erase, write or verify was run. The old ds30 loader was not
+installed.** Stopped because the required BPv4 app `COM6 / 04d8:fb00` check
+failed; connect the BPv4 USB to this host and repeat the read-only checks.
+
+## Earlier V4 preflight failure — target ICSP read all ones
 
 Both USB devices are visible on Windows:
 

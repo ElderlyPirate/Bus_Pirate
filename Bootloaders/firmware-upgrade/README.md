@@ -76,6 +76,15 @@ serial ds30 source is a different interface despite sharing a VID/PID.
   reset/code/configuration. Overlaying the whole loader HEX onto an application
   can replace its interrupt handlers and prevent USB operation.
 
+The file-only V4 restore checker/composer does not access hardware:
+
+```sh
+python -m bp_bootloader_migrate.restore --loader LOADER.hex \
+  --application APPLICATION.hex --verify RESTORE.hex
+python -m bp_bootloader_migrate.restore --loader LOADER.hex \
+  --application APPLICATION.hex --output NEW-RESTORE.hex
+```
+
 See [the test plan](TEST-PLAN.md), [host commands](host/README.md), per-updater
 build notes and [required licensing](LICENSES.md). No hardware PASS is implied
 by an offline build or test.

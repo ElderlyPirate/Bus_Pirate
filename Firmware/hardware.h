@@ -15,6 +15,16 @@
  * FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#209 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #209 core foundation. The inherited notice above applies
+ * to the pre-existing material. Original new contributions are licensed under
+ * Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE. Existing CC0
+ * grants remain.
+ */
+
 #ifndef BP_HARDWARE_H
 #define BP_HARDWARE_H
 
@@ -23,7 +33,7 @@
 #endif /* BUSPIRATEV3 */
 
 #ifdef BUSPIRATEV4
-#include "dp_usb/usb_stack_globals.h"
+#include "core_usb/usb_stack_globals.h"
 #include "hardwarev4.h"
 #include "onboard_eeprom.h"
 #endif /* BUSPIRATEV4 */
@@ -69,13 +79,11 @@
 #define DEV_ADDR_TYPE 0x0000
 #define DEV_ADDR_REV 0x0002
 
-static inline void bp_enable_pullup(void) {
-  BP_PULLUP_DIR = INPUT;
-  BP_PULLUP = LOW;
-}
+/* Release the active-low control, then allow 2 ms for its weak pull-up. */
+void bp_enable_pullup(void);
 
 static inline void bp_disable_pullup(void) {
-  BP_PULLUP = LOW;
+  BP_PULLUP_LAT = LOW;
   BP_PULLUP_DIR = OUTPUT;
 }
 
@@ -88,13 +96,13 @@ static inline void bp_set_pullup_state(bool state) {
 }
 
 static inline void bp_enable_voltage_regulator(void) {
+  BP_VREGEN_LAT = ON;
   BP_VREGEN_DIR = OUTPUT;
-  BP_VREGEN = ON;
 }
 
 static inline void bp_disable_voltage_regulator(void) {
+  BP_VREGEN_LAT = OFF;
   BP_VREGEN_DIR = OUTPUT;
-  BP_VREGEN = OFF;
 }
 
 static inline bool bp_get_voltage_regulator_state(void) {
@@ -127,13 +135,13 @@ static inline void bp_set_adc_state(bool state) {
 }
 
 static inline void bp_enable_mode_led(void) {
+  BP_LEDMODE_LAT = ON;
   BP_LEDMODE_DIR = OUTPUT;
-  BP_LEDMODE = ON;
 }
 
 static inline void bp_disable_mode_led(void) {
+  BP_LEDMODE_LAT = OFF;
   BP_LEDMODE_DIR = OUTPUT;
-  BP_LEDMODE = OFF;
 }
 
 static inline void bp_set_mode_led_state(const bool state) {
@@ -145,8 +153,8 @@ static inline void bp_set_mode_led_state(const bool state) {
 }
 
 static inline void bp_toggle_mode_led(void) {
+  BP_LEDMODE_LAT ^= ON;
   BP_LEDMODE_DIR = OUTPUT;
-  BP_LEDMODE ^= ON;
 }
 
 #endif /* !BP_HARDWARE_H */

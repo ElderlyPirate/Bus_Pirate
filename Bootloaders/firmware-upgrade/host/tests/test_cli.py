@@ -6,8 +6,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from bp_bootloader_migrate import cli
 from bp_bootloader_migrate.cli import main
+from bp_bootloader_migrate.dfu import DfuDevice
 
 from helpers import make_v3_updater, make_v4_updater
 
@@ -59,6 +62,34 @@ class CliTests(unittest.TestCase):
             data = json.loads(log.read_text(encoding="utf-8"))
             self.assertEqual(data["result"], "dry-run")
             self.assertIn("plan", [record["event"] for record in data["records"]])
+
+    def test_v4_new_dfu_is_a_valid_state_not_a_com6_error(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            updater, manifest = make_v4_updater(Path(temp))
+            device = DfuDevice(0x04D8, 0xFAFF, 0x0500, "BP4DFU50", "Found DFU")
+
+            class FakeDfu:
+                available = True
+
+                def __init__(self, executable=None):
+                    pass
+
+                def list_devices(self):
+                    return [device]
+
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), \
+                    patch.object(cli, "DfuUtil", FakeDfu), \
+                    patch.object(cli, "list_serial_ports", return_value=[]), \
+                    patch.object(cli, "find_serial_port", return_value=None):
+                code = main(["v4", "--updater", str(updater),
+                             "--manifest", str(manifest), "--yes"])
+            self.assertEqual(code, 4)
+            output = stdout.getvalue()
+            self.assertIn("new v5 DFU", output)
+            self.assertIn("ICSP", output)
+            self.assertIn("No COM6", output)
+            self.assertNotIn("application CDC port", output)
 
     def test_version(self) -> None:
         with contextlib.redirect_stdout(io.StringIO()):

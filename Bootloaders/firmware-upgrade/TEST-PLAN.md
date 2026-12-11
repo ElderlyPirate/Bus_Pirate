@@ -46,7 +46,10 @@ V3 remains **hardware-unverified** until this plan runs.
 
 Bench: BPv4 PIC24FJ256GB106, XM64 ICSP programmer wired to the header, USB
 cable, Windows or Linux host with `dfu-util` 0.11, a current-limited supply,
-and the known-good images (no full 256 KB target dump):
+and the known-good images (no full 256 KB target dump). The current board may
+be the new v5 DFU loader (`04d8:faff`/`BP4DFU50`); that is a **valid current
+state** and does not require `COM6`. The ICSP install of the old loader needs
+only the XM64 and a powered target with the expected ID/config.
 
 | Image | SHA-256 |
 | --- | --- |
@@ -68,6 +71,8 @@ The merged restore image preserves reset GOTO `0x0400`, the new loader window
       header/photo is understood).
 - [ ] Current target identity, configuration and image hashes are recorded;
       no full 256 KB dump is performed.
+- [ ] The current board state is accepted as either new v5 DFU or the old
+      loader/application; a new v5 DFU board does not require `COM6`.
 - [ ] XM64 is enumerated and its `ping` succeeds.
 - [ ] The known-good images above and the recovery programmer are on the bench.
 - [ ] The host has `dfu-util` 0.11 and the old CDC driver situation is known.
@@ -85,18 +90,23 @@ Stop immediately if any box is unchecked.
    `picprog.py write ... --verify`; verify the image and config.
    **Disconnect all ICSP wiring and remove any jumper before powering the
    application.**
-3. Boot the old application; confirm the CDC application port `04d8:fb00` and
-   the `HiZ>` prompt. Do not fit a PGC/PGD jumper.
-4. Run:
-   `bp-bootloader-migrate v4 --enter --yes --updater ...
+3. Remove all ICSP wiring and boot. The old ds30 loader should enumerate as
+   a **serial** `04d8:faff` port. No old-application `04d8:fb00`/`COM6` port
+   is required. Do not fit a PGC/PGD jumper. If instead the old application
+   is running (`04d8:fb00`), use `--enter` or `$`.
+4. Run the gated migration against the old loader serial port:
+   `bp-bootloader-migrate v4 --port COMx --yes --updater ...
    --manifest ... --log v4.json`.
-   The tool first sends the read-only source gate: the ds30 HELLO must show
-   device `241`, version `5.0`, status `K`, and the V4 port must be
-   `04d8:faff`; the generated plan must stay inside `0x2000..0x7BFF`. It
-   refuses before any write otherwise. The log must then show the app `$`
-   entry, each page/row `K`, the restart ACK, DFU enumeration (`ver=0500`,
-   serial `BP4DFU50`) and, with readback, a 348,160-byte raw upload whose
-   `0x0400..0x1FFF` window is all `0xFF` and whose `0x2000` entry is blank.
+   (Do **not** use `--enter` for the ICSP/old-loader path.) The tool first
+   classifies the USB state: a new-v5 DFU device is accepted as a valid state
+   but reports that the old loader must be installed by ICSP; a serial
+   `04d8:faff` is the migration-ready old loader. The read-only source gate
+   then requires the ds30 HELLO device `241`, version `5.0`, status `K`, and a
+   plan inside `0x2000..0x7BFF`; it refuses before any write otherwise. The
+   log must show each page/row `K`, the restart ACK, DFU enumeration
+   (`ver=0500`, serial `BP4DFU50`) and, with readback, a 348,160-byte raw
+   upload whose `0x0400..0x1FFF` window is all `0xFF` and whose `0x2000`
+   entry is blank.
 5. Independent check (recommended): ICSP-read `0x0400..0x1FFF` and compare it
    with the new v5 loader image/hash. This is the strongest proof; DFU readback
    deliberately masks the loader window.

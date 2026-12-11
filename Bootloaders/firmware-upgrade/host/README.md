@@ -38,7 +38,13 @@ bp-bootloader-migrate v3 --port COM5 --enter --yes \
   --updater .../bp3-updater.hex --manifest .../manifest.json \
   --log v3-migration.json
 
-# V4 migration, including the '$' entry and DFU readback.
+# V4 after ICSP-installing the old ds30 loader: the old loader CDC port is
+# already resident, so no --enter/application COM port is used.
+bp-bootloader-migrate v4 --port COM7 --yes \
+  --updater .../bp4-updater.hex --manifest .../manifest.json \
+  --log v4-migration.json
+
+# V4 with the *old application* running (04d8:fb00): use --enter to send '$'.
 bp-bootloader-migrate v4 --enter --yes \
   --updater .../bp4-updater.hex --manifest .../manifest.json \
   --log v4-migration.json
@@ -76,6 +82,21 @@ V3 updater page in the protected `0xA400..0xABFF` window.
   the loader window must be masked/erased and the `0x2000` entry must be
   blank.
 
+## V4 board states
+
+The tool classifies the current USB state without opening a port:
+
+| State | USB evidence | Meaning |
+| --- | --- | --- |
+| `new_dfu` | DFU `04d8:faff` / `BP4DFU50` | **Valid current state.** The new v5 DFU loader is resident. Install the old ds30 loader by ICSP, remove all ICSP wiring, then run against the old loader's serial `04d8:faff` port. No COM6/application port is required. |
+| `old_loader` | serial `04d8:faff` | The old ds30 CDC loader is resident; the migration can run directly. `--enter` is not needed. |
+| `old_app` | serial `04d8:fb00` | The old application is running; use `--enter` (or `$`) to enter the old loader. |
+| `unknown` | neither | Report the available serial/DFU evidence and stop. |
+
+A `new_dfu` board returns exit code 4, not a “missing COM6” error. The ICSP
+install of the old loader depends only on the XM64 + powered target with the
+correct ID/config; it never requires an application COM port.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -84,6 +105,7 @@ V3 updater page in the protected `0xA400..0xABFF` window.
 | 1 | Validation, protocol or verification failure |
 | 2 | argparse usage error / missing required option |
 | 3 | Upload completed but DFU verification was skipped or `dfu-util` is missing |
+| 4 | Valid current board state but not migration-ready (e.g. new DFU; ICSP install the old loader first, or old app; use `--enter`) |
 | 130 | Interrupted |
 
 For V4, `--no-dfu-readback` still performs DFU enumeration and reports
@@ -94,8 +116,11 @@ For V4, `--no-dfu-readback` still performs DFU enumeration and reports
 - `--yes` is required for any write. `--dry-run` never opens a port.
 - V3: use `$`, not a PGC/PGD jumper. A fitted strap makes the old ds30 loader
   re-enter itself at its timeout instead of starting the updater.
-- V4: keep the application CDC port open during `$` reset; the tool does this
-  in `--enter`. Release any NORMAL button/strap before the restart command.
+- V4: a board currently in the new DFU image is valid; no application COM6 is
+  required. ICSP-install the old loader, remove ICSP wiring, then run against
+  the old loader serial port without `--enter`. `--enter` is only for a board
+  still running the old application; keep its CDC port open during the `$`
+  reset. Release any NORMAL button/strap before the restart command.
 - The application is intentionally replaced by the updater. Install a fresh
   application afterwards.
 - A power loss in the loader replacement window needs ICSP recovery. The tool

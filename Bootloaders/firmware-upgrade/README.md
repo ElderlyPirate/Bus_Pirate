@@ -45,9 +45,9 @@ updater sources.
 
 ### V3
 
-1. Enter the old ds30 source loader without a PGC/PGD jumper: in the running
-   Bus Pirate terminal send `$` and confirm. (A fitted strap also enters the
-   loader, but it must be removed before the 500 ms timeout or the loader
+1. Enter the old ds30 source loader without a PGC/PGD jumper. If the old
+   application is running, send `$` and confirm. (A fitted strap also enters
+   the loader, but it must be removed before the 500 ms timeout or the loader
    re-enters itself instead of starting the updater.)
 2. The host (`bp-bootloader-migrate v3`) handshakes, uploads
    `updaters/v3/build/bp3-updater.hex` into application flash at
@@ -70,10 +70,20 @@ updater sources.
 
 ### V4
 
-1. Enter the old ds30 CDC loader with `$` (or the NORMAL button). The host
-   can automate this with `--enter`, which finds the application CDC port
-   `04d8:fb00`, sends `$`, keeps the port open while the firmware resets, then
-   waits for the ds30 CDC loader `04d8:faff`.
+The current board may be the **new v5 DFU loader** (`04d8:faff` / `BP4DFU50`).
+That is a **valid current state**, not a missing-COM6 error. The ICSP install
+of the old ds30 loader needs only the XM64 and a powered target with the
+expected ID/config; it never needs an application COM port. After ICSP, remove
+all ICSP wiring, boot, and the old ds30 loader enumerates as a **serial**
+`04d8:faff` port. Run the tool against that port directly (no `--enter`).
+
+`--enter` is only for a board still running the **old application**
+(`04d8:fb00`): it sends `$`, keeps the port open while the firmware resets,
+then waits for the old loader `04d8:faff`.
+
+1. If the board is in the new v5 DFU state, ICSP-install the old ds30 loader
+   first (no COM6 required). If the old application is running instead, enter
+   the old ds30 loader with `$`/`--enter` as above.
 2. The host (`bp-bootloader-migrate v4`) blanks the `0x2000` page first,
    uploads the updater code/data at `0x2400..0x7BFF`, and writes the
    `0x2000` entry trampoline (`GOTO 0x2400`) **last**. The reset/IVT page and
@@ -196,11 +206,13 @@ provide:
    during ICSP.
 2. Authorization to: record the current target identity/config/hashes
    **without a full 256 KB dump**; install the old ds30 CDC loader (5.0) with
-   ICSP; remove the ICSP wiring; boot the old application; run
-   `bp-bootloader-migrate v4 --enter` (which refuses unless the source HELLO
+   ICSP; remove the ICSP wiring; boot the old loader; run
+   `bp-bootloader-migrate v4 --port COMx` **without `--enter`** (the tool
+   rejects a non-old-loader source and refuses unless the HELLO
    identity/version/partition and write plan pass the safety gate); verify the
    new v5 DFU loader; install a test application with `dfu-util`; and restore
-   the known-good images.
+   the known-good images. The new v5 DFU image is a valid starting state and
+   does not require `COM6`.
 3. The known-good images and a recovery programmer on the bench:
    - new v5 DFU loader `14a7925fda1b67642a84c0b2b384a7297a293aaf9e019dbb8c19d41f976f4ce3`;
    - combined v9.0 application image `f15412b85a9c059e1c2d231c2316cb6fb8b5e4dfa59c0d8b2a1370f530e606d0`;

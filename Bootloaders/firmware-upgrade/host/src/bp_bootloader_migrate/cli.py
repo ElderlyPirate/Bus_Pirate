@@ -10,6 +10,9 @@ import tempfile
 import time
 
 from . import __version__
+from .board_state import (
+    NEW_DFU, OLD_APP, OLD_LOADER, V4BoardState, detect_v4_state,
+)
 from .detection import detect_source
 from .dfu import DfuUtil, verify_v4
 from .ds30 import Ds30Session
@@ -59,7 +62,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         command = sub.add_parser(name, help=f"migrate a Bus Pirate {name.upper()} board")
         common(command)
         command.add_argument("--enter", action="store_true",
-                             help="send the firmware's '$' entry request first")
+                             help="send the old application's '$' entry request "
+                                  "first (old application only; not needed when "
+                                  "the old loader is already resident)")
         if name == "v4":
             command.add_argument("--app-port",
                                  help="application CDC port for --enter")
@@ -115,6 +120,34 @@ def _require_yes(args: argparse.Namespace) -> None:
 
 def _open_transport(port: str) -> RecordingTransport:
     return RecordingTransport(SerialTransport(port))
+
+
+def _v4_state(args: argparse.Namespace) -> V4BoardState:
+    dfu = DfuUtil(args.dfu_util)
+    try:
+        devices = dfu.list_devices() if dfu.available else []
+    except MigrationError:
+        devices = []
+    try:
+        ports = list_serial_ports()
+    except TransportError:
+        ports = []
+    return detect_v4_state(ports, devices)
+
+
+def _report_v4_state(state: V4BoardState, log: MigrationLog) -> None:
+    log.add("v4_state", kind=state.kind, port=state.port,
+            migration_ready=state.migration_ready,
+            dfu_serial=state.dfu.serial if state.dfu else None,
+            dfu_version=(f"0x{state.dfu.version:04x}" if state.dfu else None),
+            message=state.message, notes=list(state.notes))
+
+
+def _print_v4_state(state: V4BoardState) -> None:
+    print(f"V4 board state: {state.kind}")
+    print(state.message)
+    for note in state.notes:
+        print(f"  note: {note}")
 
 
 def _gate(transport: RecordingTransport, target: str, plan: object,
@@ -184,27 +217,52 @@ def _run_v4(args: argparse.Namespace, log: MigrationLog) -> int:
     _require_yes(args)
 
     port = args.port
+    state: V4BoardState | None = None
     if args.enter:
         app_port = args.app_port or find_serial_port(0x04D8, 0xFB00)
-        if not app_port:
-            raise MigrationError(
-                "no unique V4 application CDC port (04d8:fb00); "
-                "pass --app-port\n" + describe_ports())
-        print(f"Entering the legacy loader through {app_port}...")
-        port = v4_flow.enter_legacy_bootloader(app_port)
-        log.add("entry", method="firmware-$", app_port=app_port, loader_port=port)
-    if not port:
-        ports = find_serial_ports(0x04D8, 0xFAFF)
-        if len(ports) == 1:
-            port = ports[0]
-        elif len(ports) > 1:
-            raise MigrationError(
-                "multiple V4 legacy loader ports are present; pass --port\n"
-                + describe_ports())
+        if app_port:
+            print(f"Entering the legacy loader through {app_port}...")
+            port = v4_flow.enter_legacy_bootloader(app_port)
+            log.add("entry", method="firmware-$", app_port=app_port,
+                    loader_port=port)
         else:
-            raise MigrationError(
-                "no V4 legacy CDC loader port (04d8:faff); pass --port or use "
-                "--enter\n" + describe_ports())
+            state = _v4_state(args)
+            _report_v4_state(state, log)
+            if port:
+                print("No old-application CDC port; using the supplied --port "
+                      "as the old ds30 loader.")
+            elif state.kind == OLD_LOADER:
+                print("Old ds30 loader is already resident; --enter is not "
+                      "needed.")
+                port = state.port
+            elif state.kind == NEW_DFU:
+                _print_v4_state(state)
+                log.set_result("prerequisite-not-met")
+                return 4
+            elif state.kind == OLD_APP:
+                raise MigrationError(state.message)
+            else:
+                raise MigrationError(state.message + "\n" + describe_ports())
+
+    if not port:
+        state = _v4_state(args)
+        _report_v4_state(state, log)
+        if state.kind == OLD_LOADER:
+            port = state.port
+            print(f"Using old ds30 loader port {port}")
+        elif state.kind == NEW_DFU:
+            # Valid board state, but the migration upload cannot run against
+            # a DFU interface. The ICSP install of the old loader has not
+            # happened yet; no COM6/application port is required for that.
+            _print_v4_state(state)
+            log.set_result("prerequisite-not-met")
+            return 4
+        elif state.kind == OLD_APP:
+            _print_v4_state(state)
+            log.set_result("prerequisite-not-met")
+            return 4
+        else:
+            raise MigrationError(state.message + "\n" + describe_ports())
 
     transport = _open_transport(port)
     try:
@@ -299,18 +357,30 @@ def _run_detect(args: argparse.Namespace) -> int:
         finally:
             transport.close()
     print("serial ports:")
+    ports = []
     try:
+        ports = list_serial_ports()
         print(describe_ports())
     except TransportError as exc:
         print(f"  {exc}")
     dfu = DfuUtil(args.dfu_util)
+    devices = []
     if dfu.available:
-        devices = dfu.list_devices()
-        print("DFU devices:")
-        print("\n".join("  " + device.line for device in devices) if devices
-              else "  none")
+        try:
+            devices = dfu.list_devices()
+        except MigrationError as exc:
+            print(f"DFU devices: dfu-util error: {exc}")
+        else:
+            print("DFU devices:")
+            print("\n".join("  " + device.line for device in devices)
+                  if devices else "  none")
     else:
         print("DFU devices: dfu-util not found")
+
+    state = detect_v4_state(ports, devices)
+    print(f"V4 board state: {state.kind} - {state.message}")
+    for note in state.notes:
+        print(f"  note: {note}")
     return 0
 
 

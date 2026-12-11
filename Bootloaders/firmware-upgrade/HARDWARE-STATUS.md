@@ -1,7 +1,25 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
-## V4 preflight — XM64 passes, COM6 is a stale phantom (latest)
+## Precondition correction — new DFU is a valid current state
+
+The current BPv4 image is the **new v5 DFU bootloader**, not the old
+application. The tool has been corrected accordingly:
+
+- `new_dfu` (`04d8:faff` / `BP4DFU50`) is a **valid current board state**; it
+  returns exit 4 with “install the old ds30 loader by ICSP” and **does not
+  require `COM6`**.
+- The ICSP install of the old ds30 loader requires only the XM64 and a powered
+  target with the expected ID/config.
+- After ICSP wiring is removed, the migration stage requires the old loader
+  **serial** `04d8:faff` port, not the previous application `04d8:fb00`.
+- `--enter` is only for a board still running the old application.
+
+No destructive action was taken for this correction. The host currently has
+only phantom `VID_04D8` records; no real BPv4 USB device is present, so no
+hardware retry was attempted. State-machine tests: 64 pass.
+
+## V4 preflight — XM64 passes, COM6 is a stale phantom
 
 After the owner fixed the XM64, the read-only ICSP preflight passes again:
 

@@ -1,6 +1,63 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # Hardware status — 2026-12-11
 
+## V4 migration run — 2026-12-11 (migration PASS; final boot pending physical ICSP removal)
+
+### Preflight
+
+- XM64 `COM9` present; `ping` Pong; `id` `0x001019`/rev `0x00000004`;
+  `read-config` CW1/CW2 `0x3E7F/0x239E`.
+- BPv4 application `COM6` / `04d8:fb00` present before the ICSP cycle.
+- Owner confirmed no PGC/PGD jumper.
+
+### Old ds30 loader ICSP install
+
+- Image `dbfe7d0d808b2c6d357eacb69e44f5e6d24ea9a7a94bb5620c2e88c55c5f725c`.
+- `picprog erase --include-config`: OK.
+- `picprog write ... --no-erase --verify`: **Verify OK** (31 chunks).
+- Post-install `id`/`read-config`: `0x001019`/rev4, CW1/CW2
+  `0x3E7F/0x239E`.
+- Old ds30 loader enumerated as **COM11 / 04d8:FAFF** (Not shared).
+
+### Gated migration
+
+- `bp-bootloader-migrate v4 --port COM11 --yes ...` (no `--enter`).
+- Source gate accepted: device `241`, version `5.00`, status `K`, old-loader
+  partition; 18 pages / 144 rows uploaded.
+- Restart ACK: true.
+- New DFU enumerated: **`04d8:faff`, `ver=0500`, serial `BP4DFU50`**.
+- The original CLI log `v4-migration-20261211.json` records `fail` only
+  because the host verifier wrongly required a flat byte array of `0xFF`.
+  The actual DFU upload is canonical PIC24 rows (`FF FF FF 00`). The verifier
+  was fixed and the captured/fresh readbacks pass:
+  - fresh readback `v4-migration-20261211-readback-fixed.bin`
+    SHA-256 `b722f456f3575ef3be3028bd42365a6e8e3e4ab1334173913924fc1468bdd724`
+  - reset word `0x0400`; loader window `FF FF FF 00`; application entry
+    `FF FF FF 00`; `verify_app_region == (True, True)`.
+- **Migration result: PASS** after corrected readback verification.
+
+### Test application
+
+- Application-only v9.0 image `bpv4-v9.0-app-only.hex`
+  SHA-256 `eaba00dce9e9ea1f5438753a168a50898ff19fc8e40aace3c3492dedb3a49c8b`.
+- DFU image `bpv4-v9.0-app-only.dfu`
+  SHA-256 `cabaa16fbc401cfc291648b8be8e29b706b935c729e7f71724b144533b748c7c`.
+- `dfu-util -D ... -R`: manifest/idle then USB reset.
+- Application verified: **Bus Pirate v4, ElderlyPirate v9.0 / 14256fd5,
+  DEVID 0x1019 REVID 0x0004, HiZ prompt** on `COM6`.
+
+### Known-good restore
+
+- Restore image `7f11417919a3d1d331fd20d370d9cd21f01461726a50bd3424186e92f1ec3056`.
+- `picprog erase --include-config`: OK.
+- The write command's shell invocation timed out after the erase, but a
+  read-only full-image `picprog verify` returned **Verify OK**, and post-restore
+  `id`/`read-config` remain `0x001019`/rev4, `0x3E7F/0x239E`.
+- `linecheck`: PGD floating/hi-Z, MCLR held HIGH externally.
+- After the ICSP cycle no `COM6`/DFU is enumerated; the target is held/reset
+  by the ICSP setup. **Physical ICSP removal and a power-cycle are required**
+  to confirm the restored application boots. No further writes were run.
+
 ## Precondition correction — new DFU is a valid current state
 
 The current BPv4 image is the **new v5 DFU bootloader**, not the old

@@ -1,0 +1,810 @@
+{
+  "target": "PIC24FJ64GA002",
+  "build_only": true,
+  "hardware_verified": false,
+  "full_MCC_GUI_generation_performed": false,
+  "compiler_version": "elf-gcc.exe (Microchip Technology) 4.5.1 (XC16, Microchip v2.10)  (A) Build date: Mar 27 2023",
+  "MCC_library_version": "1.26.1",
+  "peripheral_library_version": "1.171.5",
+  "official_FreeMarker_templates_rendered": true,
+  "source_pins": {
+    "labs.zip": {
+      "url": "https://codeload.github.com/microchip-pic-avr-examples/bootloader16-microchip-university-labs/zip/637bed8feb59d81185c99d9500f5db22aee2553e",
+      "sha256": "c7942c86e592e19ba0f1203d77bdbd6b7553fb954fd9d2ae2ef104965a03e59a"
+    },
+    "bootloader16bit-1.26.1.mc3lib": {
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/SoftwareLibraries/Firmware/bootloader16bit-1.26.1.mc3lib",
+      "sha256": "c65b2750294237863583c244a6ed587758423dc6f070b7dbb0c537704f6c2744"
+    },
+    "pic24-dspic33-pic32mm-1.171.5.mc3lib": {
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU16/ProductDocuments/SoftwareLibraries/Firmware/pic24-dspic33-pic32mm-1.171.5.mc3lib",
+      "sha256": "d3005a46e33da3597099785743a98342ee8e5436257a570e8cb3008a0d460c1b"
+    },
+    "mcbootflash.zip": {
+      "url": "https://codeload.github.com/bessman/mcbootflash/zip/d47b130df6e9ffc46a9d5aa4fe876293f092579a",
+      "sha256": "0f2dbbf8522a08a2d63a14071cc746d457b9972c9c4357bd6e901f1e07b4d9e5"
+    }
+  },
+  "GitHub_original_device": "PIC24FJ128GA705",
+  "GitHub_revision": "637bed8feb59d81185c99d9500f5db22aee2553e",
+  "official_device_checker": [
+    {
+      "device": "PIC24FJ64GA002",
+      "supported": true,
+      "interruptSelection": false
+    },
+    {
+      "device": "PIC24FJ256GB106",
+      "supported": true,
+      "interruptSelection": false
+    }
+  ],
+  "firmware_license": {
+    "Microchip_products_only": true,
+    "OSI_open_source_license": false,
+    "Apache_relicensing": false,
+    "license_sha256": "05a2188cc77f16c7709ab6dad2023657301cb38320d9a0390c524f8b1e0ec32e"
+  },
+  "host": {
+    "repository": "bessman/mcbootflash",
+    "revision": "d47b130df6e9ffc46a9d5aa4fe876293f092579a",
+    "license": "MIT",
+    "license_sha256": "9c833656587b428da2acea22bf26707a7bf0cd915ebd3d1f63ea443c06dea3c8",
+    "header_bytes": 11,
+    "command_codes": {
+      "READ_VERSION": 0,
+      "READ_FLASH": 1,
+      "WRITE_FLASH": 2,
+      "ERASE_FLASH": 3,
+      "CALC_CHECKSUM": 8,
+      "RESET_DEVICE": 9,
+      "SELF_VERIFY": 10,
+      "GET_MEMORY_ADDRESS_RANGE": 11
+    },
+    "unlock_key": 11141205,
+    "source_review_only": true,
+    "packet16_write_payload_bytes": 4,
+    "packet256_write_payload_bytes": 244,
+    "requires_device_memory_range_and_self_verify": true,
+    "optional_checksum_disabled_in_minimum_probe": true,
+    "current_P24QP_host_modified_or_deleted": false
+  },
+  "existing_budget_pc": 1016,
+  "existing_budget_physical_bytes": 1524,
+  "P24QP_untouched": true,
+  "P24QP_existing_build": {
+    "origin": 43008,
+    "capacity_pc": 1016,
+    "pc_units": 974,
+    "physical_bytes": 1461,
+    "static_ram_bytes": 272,
+    "occupied_span_pc": 974,
+    "sections": [
+      {
+        "name": ".loader",
+        "address": 43008,
+        "pc_units": 974,
+        "physical_bytes": 1461
+      }
+    ]
+  },
+  "unchanged_production_input_sha256": {
+    "Bootloaders\\v3\\p24qp.s": "220d5055a8df8c584d2e21b2b83deabdf9130c6d81ebae409ea7e47119393a86",
+    "Bootloaders\\v3\\Makefile": "24f72dbc128a7f65cd75bd248cb7d90bbaf2b63435361196d5c300c40aca3379",
+    "Bootloaders\\v3\\p24FJ64GA002.gld": "67ceaaf32c6946ac24ae5905c610503db01460034d3bb4f05c253b49c028ed8b",
+    "Bootloaders\\v3\\config.c": "998f201d658ba86aa499c6a681fbb3da8fb02925a22fc801a6521946870fd093",
+    "Bootloaders\\v3\\host\\p24qp.py": "f02f44c65a56da1c83ea1732992841d56774d5ceaf1aa44cba5660aa8a5eace3",
+    "Bootloaders\\v3\\host\\devices.yaml": "012e65082bb1b8f2a414ce605a2591791c0723fc1e5ca94a256d9f161f72c79a",
+    "Firmware\\p24FJ64GA002.gld": "5594e9b04e496d7e40ae00b4c98e3c588eebb725477c24e81a197727ce1a1b42"
+  },
+  "measurement_omissions": [
+    "firmware_RAM_signature_entry",
+    "entry_strap_settle_delay",
+    "UART_error_deadlines",
+    "reset_page_preservation",
+    "relocated_reset_commit",
+    "generated_clock_pin_trap_drivers",
+    "generated_interrupt_remapping_and_memory_reservation"
+  ],
+  "model_limitations": {
+    "optimistic_polled_UART": true,
+    "single_image_nonblank_verification": true,
+    "no_crypto": true,
+    "stock_generated_memory_reservation_not_used_with_upper_boot_linker": true,
+    "stock_config_app_low": 1024,
+    "existing_application_low": 512,
+    "existing_relocated_entry": 43004,
+    "stock_reset_at_programmable_low": true,
+    "board_map_integration_still_required": true,
+    "packet16_GUI_minimum_not_asserted": true
+  },
+  "cases": [
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2444,
+      "physical_bytes": 3666,
+      "static_ram_bytes": 520,
+      "occupied_span_pc": 2444,
+      "restricted_optimization_request": false,
+      "gap_pc": 1428,
+      "gap_physical_bytes": 2142,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45452,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1420
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "default256",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 256,
+      "disabled_commands": [
+        "checksum"
+      ],
+      "gc_sections": false,
+      "split_flash_sections": false,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2286,
+      "physical_bytes": 3429,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2286,
+      "restricted_optimization_request": false,
+      "gap_pc": 1270,
+      "gap_physical_bytes": 1905,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45294,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1262
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "small16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": false,
+      "split_flash_sections": false,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2226,
+      "physical_bytes": 3339,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2226,
+      "restricted_optimization_request": false,
+      "gap_pc": 1210,
+      "gap_physical_bytes": 1815,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45234,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1202
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "gc16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": false,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2066,
+      "physical_bytes": 3099,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2066,
+      "restricted_optimization_request": false,
+      "gap_pc": 1050,
+      "gap_physical_bytes": 1575,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45074,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1042
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "split16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": true,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2032,
+      "physical_bytes": 3048,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2032,
+      "sections": [
+        {
+          "name": ".text",
+          "address": 34816,
+          "pc_units": 348,
+          "physical_bytes": 522
+        },
+        {
+          "name": ".const",
+          "address": 35164,
+          "pc_units": 36,
+          "physical_bytes": 54
+        },
+        {
+          "name": ".text.WriteFlash",
+          "address": 35200,
+          "pc_units": 182,
+          "physical_bytes": 273
+        },
+        {
+          "name": ".text.EraseFlash",
+          "address": 35382,
+          "pc_units": 144,
+          "physical_bytes": 216
+        },
+        {
+          "name": ".text.BOOT_BlockErase",
+          "address": 35526,
+          "pc_units": 138,
+          "physical_bytes": 207
+        },
+        {
+          "name": ".text.BOOT_BlockWrite",
+          "address": 35664,
+          "pc_units": 130,
+          "physical_bytes": 195
+        },
+        {
+          "name": ".text.ReadVersion",
+          "address": 35794,
+          "pc_units": 120,
+          "physical_bytes": 180
+        },
+        {
+          "name": ".text.BOOT_ProcessCommand",
+          "address": 35914,
+          "pc_units": 120,
+          "physical_bytes": 180
+        },
+        {
+          "name": ".text.BOOT_BlockRead",
+          "address": 36034,
+          "pc_units": 110,
+          "physical_bytes": 165
+        },
+        {
+          "name": ".text.SelfVerify",
+          "address": 36144,
+          "pc_units": 60,
+          "physical_bytes": 90
+        },
+        {
+          "name": ".text.BOOT_ImageVerify",
+          "address": 36204,
+          "pc_units": 54,
+          "physical_bytes": 81
+        },
+        {
+          "name": ".text.BOOT_COM_GetBytesReady",
+          "address": 36258,
+          "pc_units": 52,
+          "physical_bytes": 78
+        },
+        {
+          "name": ".text.main",
+          "address": 36310,
+          "pc_units": 50,
+          "physical_bytes": 75
+        },
+        {
+          "name": ".text.BOOT_COM_Read",
+          "address": 36360,
+          "pc_units": 48,
+          "physical_bytes": 72
+        },
+        {
+          "name": ".text.ResetDevice",
+          "address": 36408,
+          "pc_units": 44,
+          "physical_bytes": 66
+        },
+        {
+          "name": ".NVM_flash._FLASH_ErasePage",
+          "address": 36452,
+          "pc_units": 40,
+          "physical_bytes": 60
+        },
+        {
+          "name": ".NVM_flash._FLASH_WriteWord24",
+          "address": 36492,
+          "pc_units": 38,
+          "physical_bytes": 57
+        },
+        {
+          "name": ".text.CommandError",
+          "address": 36530,
+          "pc_units": 36,
+          "physical_bytes": 54
+        },
+        {
+          "name": ".text.BOOT_COM_Write",
+          "address": 36566,
+          "pc_units": 34,
+          "physical_bytes": 51
+        },
+        {
+          "name": ".NVM_flash._FLASH_SendNvmKey",
+          "address": 36600,
+          "pc_units": 30,
+          "physical_bytes": 45
+        },
+        {
+          "name": ".dinit",
+          "address": 36630,
+          "pc_units": 30,
+          "physical_bytes": 45
+        },
+        {
+          "name": ".text.GetMemoryAddressRange",
+          "address": 36660,
+          "pc_units": 28,
+          "physical_bytes": 42
+        },
+        {
+          "name": ".text.IsLegalRange",
+          "address": 36688,
+          "pc_units": 26,
+          "physical_bytes": 39
+        },
+        {
+          "name": ".text.IsLegalAddress",
+          "address": 36714,
+          "pc_units": 22,
+          "physical_bytes": 33
+        },
+        {
+          "name": ".text.BOOT_ImageAddressGet",
+          "address": 36736,
+          "pc_units": 20,
+          "physical_bytes": 30
+        },
+        {
+          "name": ".text.BOOT_COM_Peek",
+          "address": 36756,
+          "pc_units": 16,
+          "physical_bytes": 24
+        },
+        {
+          "name": ".text.AIVTEnable",
+          "address": 36772,
+          "pc_units": 12,
+          "physical_bytes": 18
+        },
+        {
+          "name": ".NVM_flash._FLASH_Lock",
+          "address": 36784,
+          "pc_units": 12,
+          "physical_bytes": 18
+        },
+        {
+          "name": ".NVM_flash._FLASH_ReadWord24",
+          "address": 36796,
+          "pc_units": 12,
+          "physical_bytes": 18
+        },
+        {
+          "name": ".text.BOOT_StartApplication",
+          "address": 36808,
+          "pc_units": 10,
+          "physical_bytes": 15
+        },
+        {
+          "name": ".NVM_flash._FLASH_Unlock",
+          "address": 36818,
+          "pc_units": 10,
+          "physical_bytes": 15
+        },
+        {
+          "name": ".text.BOOT_Initialize",
+          "address": 36828,
+          "pc_units": 6,
+          "physical_bytes": 9
+        },
+        {
+          "name": ".text.BOOT_Verify",
+          "address": 36834,
+          "pc_units": 6,
+          "physical_bytes": 9
+        },
+        {
+          "name": ".text.Reset",
+          "address": 36840,
+          "pc_units": 4,
+          "physical_bytes": 6
+        },
+        {
+          "name": ".text.BOOT_EraseSizeGet",
+          "address": 36844,
+          "pc_units": 4,
+          "physical_bytes": 6
+        }
+      ],
+      "restricted_optimization_request": false,
+      "gap_pc": 1016,
+      "gap_physical_bytes": 1524,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45040,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1008
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "inline16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": true,
+      "force_inline_UART": true,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2094,
+      "physical_bytes": 3141,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2094,
+      "restricted_optimization_request": false,
+      "gap_pc": 1078,
+      "gap_physical_bytes": 1617,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45102,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1070
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "near16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": true,
+      "force_inline_UART": false,
+      "extra_flags": [
+        "-msmall-data"
+      ]
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2218,
+      "physical_bytes": 3327,
+      "static_ram_bytes": 40,
+      "occupied_span_pc": 2218,
+      "restricted_optimization_request": true,
+      "gap_pc": 1202,
+      "gap_physical_bytes": 1803,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45226,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1194
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "size16",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 16,
+      "disabled_commands": [
+        "read",
+        "checksum"
+      ],
+      "gc_sections": true,
+      "split_flash_sections": true,
+      "force_inline_UART": false,
+      "extra_flags": [
+        "-msmall-data",
+        "-Os"
+      ]
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2700,
+      "physical_bytes": 4050,
+      "static_ram_bytes": 520,
+      "occupied_span_pc": 2700,
+      "restricted_optimization_request": false,
+      "gap_pc": 1684,
+      "gap_physical_bytes": 2526,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45708,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1676
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "checksum256",
+      "source": "official_1.26.1_templates",
+      "packet_bytes": 256,
+      "disabled_commands": [],
+      "gc_sections": false,
+      "split_flash_sections": false,
+      "force_inline_UART": false,
+      "extra_flags": []
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2242,
+      "physical_bytes": 3363,
+      "static_ram_bytes": 520,
+      "occupied_span_pc": 2242,
+      "restricted_optimization_request": false,
+      "gap_pc": 1226,
+      "gap_physical_bytes": 1839,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45250,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1218
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "github256",
+      "source": "official_GitHub_Lab1_1.19.0",
+      "packet_bytes": 256,
+      "gc_sections": false,
+      "GA705_to_GA002_word_pair_adapter": true
+    },
+    {
+      "strict_exit_code": 255,
+      "strict_capacity_rejection": true,
+      "diagnostic_exit_code": 0,
+      "origin": 34816,
+      "capacity_pc": 9208,
+      "pc_units": 2076,
+      "physical_bytes": 3114,
+      "static_ram_bytes": 72,
+      "occupied_span_pc": 2076,
+      "restricted_optimization_request": false,
+      "gap_pc": 1060,
+      "gap_physical_bytes": 1590,
+      "fits_existing_region": false,
+      "projected_end_from_existing_origin": 45084,
+      "hypothetical_upward_growth_overlap": {
+        "reserved_version_configuration_tail_pc": 8,
+        "past_device_flash_end_pc": 1052
+      },
+      "diagnostic_link_overlaps_application_only_for_measurement": true,
+      "case": "github32-gc",
+      "source": "official_GitHub_Lab1_1.19.0",
+      "packet_bytes": 32,
+      "gc_sections": true,
+      "GA705_to_GA002_word_pair_adapter": true
+    }
+  ],
+  "best_case": "inline16",
+  "best_pc": 2032,
+  "best_gap_pc": 1016,
+  "best_gap_physical_bytes": 1524,
+  "best_static_ram_bytes": 40,
+  "best_protocol_and_image_engine_pc_excluding_UART_flash_driver_startup": 1276,
+  "best_startup_and_C_library_text_pc": 348,
+  "optimistic_zero_startup_library_text_remaining_pc": 1684,
+  "optimistic_zero_startup_library_text_gap_pc": 668,
+  "minimum_code_reduction_percent": 50.0,
+  "upper_loader_allocation_options": [
+    {
+      "loader_pages": 1,
+      "loader_start": 43008,
+      "code_budget_pc": 1016,
+      "code_deficit_pc": 1016,
+      "code_headroom_pc": 0,
+      "app_low": 512,
+      "app_entry": 43004,
+      "app_capacity_pc": 42492,
+      "app_capacity_loss_pc": 0,
+      "app_margin_estimate_pc": 1402,
+      "app_shrink_estimate_pc": 0,
+      "app_shrink_estimate_range_pc": [
+        0,
+        0
+      ],
+      "app_shrink_estimate_physical_bytes": 0,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": false
+    },
+    {
+      "loader_pages": 2,
+      "loader_start": 41984,
+      "code_budget_pc": 2040,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 8,
+      "app_low": 512,
+      "app_entry": 41980,
+      "app_capacity_pc": 41468,
+      "app_capacity_loss_pc": 1024,
+      "app_margin_estimate_pc": 378,
+      "app_shrink_estimate_pc": 0,
+      "app_shrink_estimate_range_pc": [
+        0,
+        0
+      ],
+      "app_shrink_estimate_physical_bytes": 0,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": true
+    },
+    {
+      "loader_pages": 3,
+      "loader_start": 40960,
+      "code_budget_pc": 3064,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 1032,
+      "app_low": 512,
+      "app_entry": 40956,
+      "app_capacity_pc": 40444,
+      "app_capacity_loss_pc": 2048,
+      "app_margin_estimate_pc": -646,
+      "app_shrink_estimate_pc": 646,
+      "app_shrink_estimate_range_pc": [
+        626,
+        666
+      ],
+      "app_shrink_estimate_physical_bytes": 969,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": true
+    }
+  ],
+  "page_aligned_MCC_app_low_allocation_options": [
+    {
+      "loader_pages": 1,
+      "loader_start": 43008,
+      "code_budget_pc": 1016,
+      "code_deficit_pc": 1016,
+      "code_headroom_pc": 0,
+      "app_low": 1024,
+      "app_entry": 43004,
+      "app_capacity_pc": 41980,
+      "app_capacity_loss_pc": 512,
+      "app_margin_estimate_pc": 890,
+      "app_shrink_estimate_pc": 0,
+      "app_shrink_estimate_range_pc": [
+        0,
+        0
+      ],
+      "app_shrink_estimate_physical_bytes": 0,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": true
+    },
+    {
+      "loader_pages": 2,
+      "loader_start": 41984,
+      "code_budget_pc": 2040,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 8,
+      "app_low": 1024,
+      "app_entry": 41980,
+      "app_capacity_pc": 40956,
+      "app_capacity_loss_pc": 1536,
+      "app_margin_estimate_pc": -134,
+      "app_shrink_estimate_pc": 134,
+      "app_shrink_estimate_range_pc": [
+        114,
+        154
+      ],
+      "app_shrink_estimate_physical_bytes": 201,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": true
+    },
+    {
+      "loader_pages": 3,
+      "loader_start": 40960,
+      "code_budget_pc": 3064,
+      "code_deficit_pc": 0,
+      "code_headroom_pc": 1032,
+      "app_low": 1024,
+      "app_entry": 40956,
+      "app_capacity_pc": 39932,
+      "app_capacity_loss_pc": 2560,
+      "app_margin_estimate_pc": -1158,
+      "app_shrink_estimate_pc": 1158,
+      "app_shrink_estimate_range_pc": [
+        1138,
+        1178
+      ],
+      "app_shrink_estimate_physical_bytes": 1737,
+      "estimate_from_owner_rounded_percentage": true,
+      "exact_app_shrink_requires_current_application_map": true,
+      "additional_board_reset_IVT_integration_cost_not_included": true,
+      "requires_app_repartition": true
+    }
+  ],
+  "bounded_reduction_observed_pc": 412,
+  "minimum_write_requests_ratio_packet16_vs256": 61,
+  "minimum_probe_integrity": {
+    "nonblank_self_verify_only": true,
+    "host_READ_FLASH_disabled": true,
+    "host_CALC_CHECKSUM_disabled": true,
+    "driver_checks_WRERR_not_data_readback": true
+  },
+  "remaining_fixed_budget_change_required": {
+    "minimum_additional_code_cut_pc": 1016,
+    "minimum_additional_code_cut_physical_bytes": 1524,
+    "major_engine_rewrite_fit_measured": false,
+    "further_paid_optimization_fit_measured": false,
+    "stock_generated_application_reset_contract_matches_existing_relocated_entry": false
+  },
+  "paid_size_optimization_available": false,
+  "production_loader_or_app_partition_changed": false,
+  "Python_host_deleted": false,
+  "PR_text_updated": false,
+  "decision": "not_fit_existing_region_even_with_optimistic_bounded_reductions"
+}

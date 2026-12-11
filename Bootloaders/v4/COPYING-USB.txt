@@ -1,0 +1,17 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+Original #214 license summary; the inherited USB stack retains CC BY 3.0.
+
+The USB device stack's inherited portions derive from the
+Honken/JTR Bus Pirate USB stack, licensed under the Creative Commons
+Attribution 3.0 Unported License: https://creativecommons.org/licenses/by/3.0/
+
+Original attribution: Honken and JTR; influence and inspiration from
+http://pe.ece.olin.edu/ece/projects.html .
+
+The inherited Bus Pirate-specific USB rewrite retains that license for these
+derivatives; original #214 changes are Apache-2.0 where marked (see
+../NOTICE). The new DFU protocol and descriptor tables are original Apache-2.0
+contributions; the retired CDC/serial loader is not included. The inherited
+board initialization retains CC0. Original
+#214 build and test support is Apache-2.0 where marked; see ../NOTICE.

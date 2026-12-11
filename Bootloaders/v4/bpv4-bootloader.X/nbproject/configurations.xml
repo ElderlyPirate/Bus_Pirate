@@ -15,8 +15,7 @@
                    displayName="Header Files"
                    projectFiles="true">
       <itemPath>../boot_config.h</itemPath>
-      <itemPath>../bootloader.h</itemPath>
-      <itemPath>../cdc.h</itemPath>
+      <itemPath>../dfu.h</itemPath>
       <itemPath>../descriptors.h</itemPath>
       <itemPath>../picusb.h</itemPath>
       <itemPath>../usb_stack.h</itemPath>
@@ -34,9 +33,8 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>../bootloader.c</itemPath>
+      <itemPath>../dfu.c</itemPath>
       <itemPath>../flash.c</itemPath>
-      <itemPath>../cdc.c</itemPath>
       <itemPath>../main.c</itemPath>
       <itemPath>../usb_stack.c</itemPath>
     </logicalFolder>

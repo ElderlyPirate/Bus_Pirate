@@ -48,6 +48,7 @@ class LinkedImages(unittest.TestCase):
             self.assertTrue(pc < 0x200 or 0x400 <= pc < 0x2000 or pc >= 0x2ABFA,
                             hex(pc))
         self.assertFalse(any(0x2000 <= a // 4 * 2 < 0x2ABFA for a in memory))
+        self.assert_map_fit('v4',0x400,7156)
 
     def test_v3_layout(self):
         memory = self.image("v3")
@@ -56,6 +57,7 @@ class LinkedImages(unittest.TestCase):
         self.assertEqual(word(memory, 0xABFA) & 0xFFFF, 0x0500)
         self.assertEqual(word(memory, 0xA7FC), 0xFFFFFF)
         self.assertEqual(word(memory, 0xA7FE), 0xFFFFFF)
+        self.assertEqual(word(memory, 0xABF8), 0xFFFFFF)  # No legacy entry.
         self.assertEqual(word(memory, 0xABFE) & 0xFFFF, 0x3F7F)
         self.assertEqual(word(memory, 0xABFC) & 0xFFFF, 0x799F)
         for byte_address in memory:
@@ -65,5 +67,26 @@ class LinkedImages(unittest.TestCase):
         import re
         end = int(re.search(r"0x([0-9a-f]+)\s+loader_end", map_text)[1], 16)
         self.assertLessEqual(end, 0xABF8)
+        self.assert_map_fit('v3',0xA800,1016)
+
+    def test_v3_application_contract_unchanged(self):
+        import re
+        application=(ROOT.parent/'Firmware/p24FJ64GA002.gld').read_text()
+        region=re.search(r'program\s*\(xr\)\s*:\s*ORIGIN\s*=\s*(0x[0-9A-Fa-f]+),\s*LENGTH\s*=\s*(0x[0-9A-Fa-f]+)',application)
+        self.assertIsNotNone(region)
+        origin,length=(int(value,16) for value in region.groups())
+        self.assertEqual((origin,length),(0x200,0xA5FC))
+        self.assertEqual(origin+length,0xA7FC)
+        self.assertLess(origin+length,0xA800)
+
+    def assert_map_fit(self,revision,origin,budget):
+        import re
+        text=(ROOT/revision/'build'/('bp'+revision+'-bootloader.map')).read_text()
+        match=re.search(r'"program" Memory  \[Origin = 0x([0-9a-f]+), Length = 0x([0-9a-f]+)\]',text)
+        self.assertIsNotNone(match)
+        self.assertEqual((int(match[1],16),int(match[2],16)),(origin,budget))
+        physical=int(re.search(r'Total "program" memory used \(bytes\):\s+0x[0-9a-f]+\s+\((\d+)\)',text)[1])
+        self.assertEqual(physical%3,0)
+        self.assertLessEqual(physical//3*2,budget)
 
 if __name__ == "__main__": unittest.main()

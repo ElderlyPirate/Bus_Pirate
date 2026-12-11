@@ -18,13 +18,13 @@
 #define USB_ENDPOINT_DESCRIPTOR_TYPE 5u
 #define LOWB(x) ((x) & 0xFFu)
 #define HIGHB(x) ((x) >> 8)
-extern BDentry usb_bdt[6];
+extern BDentry usb_bdt[2];
 void usb_init(void);
 void usb_handler(void);
 uint8_t usb_configured(void);
 uint16_t usb_millis(void);
 uint16_t usb_word(const uint8_t *p);
-uint8_t usb_halted(uint8_t bd);
 void usb_reply(const uint8_t *data, uint16_t length, uint16_t requested);
-void usb_expect_line_coding(void);
+void usb_receive(uint8_t *,uint16_t);
+uint8_t usb_control_idle(void);
 #endif

@@ -1,46 +1,42 @@
-/*
- * SPDX-FileCopyrightText: 2026 Bus Pirate contributors
- * SPDX-License-Identifier: Apache-2.0
- *
- * Original #214 PIC24FJ256GB106 RTSP implementation, written against
- * DS39897C 5.6.1 and examples 5-1 through 5-6. See ../NOTICE and
- * ../../LICENSES/Apache-2.0.txt. The datasheet sequences and XC16 runtime
- * retain their own vendor terms.
- */
+/* SPDX-License-Identifier: Apache-2.0; RTSP per local DS39897C 5.6.1. */
 #include <xc.h>
-#include "bootloader.h"
-
-const unsigned int userversion
-    __attribute__((space(prog), address(0x1FF6))) = (VER_H << 8) | VER_L;
-
-static uint8_t commit(unsigned int operation) {
-    NVMCON = operation;
-    __builtin_disi(5);
-    __builtin_write_NVM(); /* Unlock, WR, and the two required NOPs. */
-    while (NVMCONbits.WR) {}
-    NVMCONbits.WREN = 0;
-    return !NVMCONbits.WRERR;
+#include "dfu.h"
+const unsigned int version __attribute__((space(prog),address(0x1FF6)))=LOADER_VERSION;
+static uint8_t commit(unsigned int op) {
+    NVMCON=op;__builtin_disi(5);__builtin_write_NVM();
+    while(NVMCONbits.WR){}
+    NVMCONbits.WREN=0;return !NVMCONbits.WRERR;
 }
-
-uint8_t flash_row(uint32_t address, uint8_t *data, uint8_t erase) {
-    unsigned int offset = (unsigned int)address, i, low;
-    TBLPAG = address >> 16;
-    if (erase) {
-        __builtin_tblwtl(offset, 0xFFFF);
-        if (!commit(0x4042)) return 'V';
+uint8_t flash_target(void) {
+    TBLPAG=0xFF;return __builtin_tblrdl(0)==0x1019;
+}
+uint8_t flash_erase(uint32_t address) {
+    if((address&1023) || address>=CONFIG_PAGE || (address>=0x400 && address<APP_ADDRESS))return 0;
+    TBLPAG=address>>16;__builtin_tblwtl(address,0xFFFF);return commit(0x4042);
+}
+void flash_read(uint32_t address,uint8_t *raw) {
+    unsigned int i,offset=address,low,high;
+    TBLPAG=address>>16;
+    for(i=0;i<256;i+=4,offset+=2) {
+        low=__builtin_tblrdl(offset);high=__builtin_tblrdh(offset);
+        if(address>=0x400 && address<APP_ADDRESS)low=high=0xFFFF;
+        raw[i]=low;raw[i+1]=low>>8;raw[i+2]=high;raw[i+3]=0;
     }
-    for (i = 0; i < ROW_BYTES; i += 3, offset += 2) {
-        low = data[i + 1] | ((unsigned int)data[i + 2] << 8);
-        __builtin_tblwth(offset, data[i]);
-        __builtin_tblwtl(offset, low);
+}
+uint8_t flash_program(uint32_t address,const uint8_t *raw) {
+    unsigned int i,offset=address,low;
+    if((address&127) || address>=CONFIG_PAGE || (address>=0x400&&address<APP_ADDRESS))return 0;
+    TBLPAG=address>>16;
+    for(i=0;i<256;i+=4,offset+=2) {
+        __builtin_tblwtl(offset,raw[i]|((unsigned int)raw[i+1]<<8));
+        __builtin_tblwth(offset,raw[i+2]);
     }
-    if (!commit(0x4001)) return 'V';
-    offset = (unsigned int)address;
-    for (i = 0; i < ROW_BYTES; i += 3, offset += 2) {
-        low = __builtin_tblrdl(offset);
-        if ((__builtin_tblrdh(offset) & 0xFF) != data[i] ||
-            (uint8_t)low != data[i + 1] || (uint8_t)(low >> 8) != data[i + 2])
-            return 'V';
+    if(!commit(0x4001))return 0;
+    offset=address;
+    for(i=0;i<256;i+=4,offset+=2) {
+        low=__builtin_tblrdl(offset);
+        if((uint8_t)low!=raw[i] || (uint8_t)(low>>8)!=raw[i+1] ||
+           (uint8_t)__builtin_tblrdh(offset)!=raw[i+2])return 0;
     }
-    return 'K';
+    return 1;
 }

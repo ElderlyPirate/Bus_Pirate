@@ -1,0 +1,120 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate V3/V4 bootloaders (#214)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original copyrightable #214 bootloader contributions are licensed under the
+Apache License, Version 2.0. The complete text is LICENSES/Apache-2.0.txt;
+this component notice does not duplicate it. This grant covers only the
+original bootloader changes identified below and by the scoped notices in the
+files. It does not relicense inherited ds30, Honken/JTR
+USB, Dangerous Prototypes, Microchip, XC16 or other third-party material,
+claim ownership of standard protocol or register sequences, or withdraw
+earlier grants. Earlier CC0 releases retain those rights.
+
+An inherited source file's SPDX expression such as
+"CC0-1.0 AND Apache-2.0", "CC-BY-3.0 AND Apache-2.0",
+"GPL-3.0-or-later AND Apache-2.0" or "BSD-3-Clause AND Apache-2.0" identifies
+inherited portions and original Apache-2.0 additions. It is not an exclusive
+replacement license, a statement that every portion is independently
+dual-licensed, or permission to ignore the inherited terms.
+
+New original #214 Makefiles, test harnesses, bench scripts and documentation
+carry Apache-2.0 SPDX headers. Production code that a test imports, extracts
+or compiles retains its own terms; a test script's notice does not relicense
+the generated fixture, firmware image or imported source.
+
+PROVENANCE BOUNDARY
+
+The comparison point for #214 ownership is upstream baseline
+1b40ebb222103517be57c57ca1d88a1cd1ab01e2. The bootloader PR was developed on
+that pre-#209 base. The core foundation #209 and the other family notices are
+separate workstreams; this notice does not replace or duplicate them. A
+combined distribution must retain the core root NOTICE, the core
+LICENSES/Apache-2.0.txt and this bootloader notice together.
+
+Original #214 work:
+
+* Bootloaders/Makefile, README.md and .gitignore: the single maintained
+  bootloader tree, build/test entry points and version/layout documentation.
+* Bootloaders/v3/Makefile, README.md, p24qp.s and config.c: the reproducible
+  XC16 V3 build, AN1157/P24QP framing/dispatch and board/layout notes.
+* Bootloaders/v4/Makefile, README.md, flash.c and COPYING-USB.txt: the
+  reproducible XC16 v4 build, board/layout notes, the original RTSP
+  erase/write/readback implementation and the rewritten USB license summary.
+* Bootloaders/tests/: the production-assembly V3 interpreter, native V4
+  EP0/DFU/RTSP harnesses, HEX/YAML/image checks and unit runner, including
+  their portable paths and strict-C99 build flags.
+* The V4 DFU 1.1 implementation in dfu.c/dfu.h and descriptors.h, the V4
+  board-entry changes in main.c, and the V4 EP0-only USB state-machine rewrite
+  in usb_stack.c, picusb.h and boot_config.h. The inherited licenses and
+  credits in those files remain; only the original #214 changes are new
+  Apache-2.0 contributions.
+* The MPLAB X source-list changes in the retained project configuration XML
+  and the bootloader-specific edits to the Microchip linker scripts.
+
+PER-COMPONENT TERMS AND EXCLUSIONS
+
+* Upstream Bus Pirate: Dangerous Prototypes and Bus Pirate project material
+  carrying the CC0 dedication retains CC0. Examples include the inherited V4
+  main.c board initialization and the
+  inherited project configuration. Moving, rewriting or building that material
+  does not erase its provenance or notices.
+
+* V3 firmware: p24qp.s retains Mikael Gustafsson's inherited ds30 board-entry
+  and RTSP sequence provenance, but not its serial protocol or legacy entry.
+  The GPLv3 text is Bootloaders/v3/COPYING.txt. The original #214 changes are
+  Apache-2.0 contributions, but the combined derivative remains subject to
+  the inherited GPLv3-or-later terms; this notice does not
+  relicense it or declare the combined loader a permissively licensed work.
+
+* V4 USB: usb_stack.c, usb_stack.h and picusb.h derive from the Honken/JTR USB stack
+  and retain the Creative Commons Attribution 3.0 Unported terms and JTR
+  credits. See Bootloaders/v4/COPYING-USB.txt and
+  https://creativecommons.org/licenses/by/3.0/. CC BY is not CC BY-SA. The
+  original #214 rewrite is an Apache-2.0 contribution; it is not a
+  relicensing of the inherited stack.
+
+* P24QP host: Bootloaders/v3/host/p24qp.py is the Python 3 port of
+  scripts/P24qp.py, Copyright (C) 2009 Joseph Jezak <josejx@gentoo.org>.
+  The host, its shared HEX layer in Bootloaders/host/ihex.py, and the DFU image
+  converter importing it retain GPL-2.0-or-later, not the Apache grant. The
+  complete GPLv2 text is Bootloaders/host/COPYING. The historical host's credits
+  and license are preserved; its upstream source reference and modernization
+  scope are documented in Bootloaders/v3/host/README.md. Host YAML metadata
+  and its documentation are original Apache-2.0 contributions where marked.
+
+* Microchip device support: the PIC24 linker scripts carry Microchip's
+  BSD-style redistribution notice, including its copyright, conditions and
+  disclaimer. The bootloader-specific edits are Apache-2.0 contributions; the
+  inherited script remains under Microchip's terms. Do not imply endorsement.
+
+* Vendor runtime: XC16 startup/C/math support objects can be linked into the
+  bootloader images. The installed XC16 agreement and the individual runtime
+  notices govern them, including applicable Microchip/Painter device-use
+  restrictions and open-source exceptions. This Apache grant does not replace
+  those terms, establish a linking exception, or certify an entire binary as
+  GPL-compatible. A binary distributor must check the actual linked objects.
+
+* Legacy material: removed GUI binaries, self-upgraders, old firmware trees
+  and duplicate host binaries remain in Git history under their original
+  terms. Their removal or replacement in this tree is not a relicensing.
+
+The combined firmware and the combined bootloader images are NOT uniformly
+Apache-2.0. This source-level notice does not certify every binary
+redistribution right or hardware qualification. Build outputs, images, bench
+artifacts and local test transcripts are not covered by the new Apache
+headers and are not included in this license update.
+
+INTEGRATION WITH THE CORE NOTICE
+
+The core foundation supplies the canonical root NOTICE and root LICENSE
+paragraph. LICENSES/Apache-2.0.txt is byte-identical to the core copy, so the
+combined tree keeps one canonical license text rather than a component
+duplicate. Those terms remain in force and are not replaced by this component
+notice. A combined distribution must retain the core NOTICE, the license text
+and this bootloader notice together, and the combined firmware is not claimed
+to be uniformly Apache-2.0.

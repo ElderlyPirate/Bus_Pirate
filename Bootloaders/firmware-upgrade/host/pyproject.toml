@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bp-bootloader-migrate"
+version = "0.1.0"
+description = "One-time ds30 -> new v5 migration of Bus Pirate V3/V4 bootloaders"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = ["pyserial>=3.5"]
+
+[project.scripts]
+bp-bootloader-migrate = "bp_bootloader_migrate.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bp_bootloader_migrate = ["py.typed"]

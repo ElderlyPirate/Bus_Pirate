@@ -1,0 +1,119 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate BASIC interpreter and its binary/capability stack (#212)
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANT
+
+Original copyrightable #212 contributions are licensed under the Apache
+License, Version 2.0. The complete text is the core-provided
+LICENSES/Apache-2.0.txt; this component notice does not duplicate it.
+This grant covers only the original BASIC-family changes identified below and
+by the scoped notices in the files. It does not relicense inherited core,
+other-family, vendor or third-party material, claim ownership of standard
+register/API sequences, or withdraw earlier grants. Earlier CC0 releases
+retain those rights.
+
+An inherited source file's expression "CC0-1.0 AND Apache-2.0" identifies
+inherited CC0 portions and original Apache-2.0 additions, not an exclusive
+replacement license or permission to treat every portion as independently
+dual-licensed. Other integration files carry contribution-only notices rather
+than a new whole-file license expression. Their pre-existing terms remain.
+The capability_*/, protocol_binary/ and tool_basic/ files are moved inherited
+CC0 sources with original #212 changes; the move alone is not an Apache
+relicensing.
+
+capability_adc/adc.c and adc.h are newly created PATHS, not wholly new
+implementations. The ADC function bodies and documented declarations were
+extracted from core_system/base.c/base.h at the #209 core boundary. Their
+inherited CC0 notices remain; this notice does not claim Apache ownership of
+the ADC algorithm, acquisition/ownership fixes or core documentation.
+
+The new original test harnesses and documentation carry Apache-2.0 SPDX
+headers. Production code they import, extract or compile retains its own
+terms; a test script's notice does not relicense generated fixtures or
+firmware images.
+
+PROVENANCE BOUNDARY
+
+The comparison point for #212 ownership is core
+5c1c42642be7b06d651f4cb26c485033dac284f7, which includes the #209 core
+notices and portable test platform. The original family work was developed
+against the earlier core base fa96f28d7d225612e752ab45e627dfdf2e6edcde; the
+rebase does not change the contribution boundary.
+
+Original #212 work:
+
+* tool_basic/basic.c and basic.h: interpreter robustness and footprint fixes,
+  parser and editing validation, IF/FOR/DATA/READ/RESTORE/INPUT/MODE/TIME/
+  DEBUG handling, byte-order and PWM/ADC ownership checks, and the associated
+  documentation. The inherited 2010 interpreter remains CC0.
+* capability_aux/, capability_hd44780/, capability_selftest/ and
+  capability_smps/: the AUX, LCD, self-test and SMPS changes described in the
+  scoped notices, including latch-safe output, ownership/refusal, PWM/duty
+  and feedback lifecycle fixes. Inherited bodies remain CC0.
+* protocol_binary/binary_io.c and binary_io.h: the wait-for-edge command,
+  latch-safe output, ADC/SMPS ownership/refusal, PWM setup and three-wire
+  bulk-reply repairs. The inherited binary layer and PIC engines remain CC0.
+* docs/tools/basic/README.md and docs/protocol/binary/commands.md: original
+  BASIC documentation and the added wait-for-edge section only.
+* tests/BASIC-REVIEW.md, tests/test_basic.py and
+  tests/test_binary_capabilities.py: original review notes and native
+  harnesses.
+* core_system/base.c/h, main.c and proc_menu.c, plus dio.c, i2c.c, openocd.c,
+  pic.c, raw2wire.c, spi.c and uart.c: #212 capability/ADC/BASIC dispatch and
+  include integration only, not the inherited implementations.
+* 1wire.c: the wait-command adapter and capability include path only. The
+  Maxim-derived search code and its warning are not relicensed.
+* hardwarev3.h and hardwarev4.h: bus-LAT/CN and capability aliases only.
+* busPirate.X/nbproject/configurations.xml: #212 grouped paths and include
+  integration only, to the extent copyrightable.
+* tests/test_core_adc.py, test_core_adc_ownership.py, test_core_config_words.py,
+  test_core_reset.py and test_core_system.py: only the grouped source-discovery
+  and fixture adaptations identified by their scoped notices.
+
+PER-COMPONENT TERMS AND EXCLUSIONS
+
+Upstream Dangerous Prototypes/Bus Pirate code carrying a CC0 dedication retains
+CC0. Moving, fixing or building it does not erase its provenance or notices.
+Other pre-existing core/other-family code and tests keep their existing terms;
+this family decision supplies no missing license for an unnoted portion.
+
+V4 USB/CDC files retain the Creative Commons Attribution 3.0 Unported notices
+and JTR credits in core_usb/. CC BY is not CC BY-SA. This grant does not change
+that stack, its descriptors, or the attribution required for its distribution.
+
+LUFA and LUFA-derived material, where separately distributed, retain their
+actual MIT-style notices and Dean Camera credits, including permission,
+disclaimer and supporting-documentation/non-endorsement conditions. LUFA is
+not the Bus Pirate V4 USB stack. No external qualification-peer/LUFA source is
+included or relicensed by this #212 notice.
+
+Microchip device headers/linker scripts retain their BSD-style redistribution
+conditions and disclaimers. The installed XC16 agreement and the individual
+startup/C/math runtime notices also govern linked objects, including applicable
+Microchip/Painter device-use restrictions and open-source exceptions. This
+grant is not a vendor-runtime redistribution clearance or a linking exception.
+
+The V3 ds30 bootloader retains its GPL notice and GPLv3 COPYING.txt; the
+STK500 alternate firmware retains its GPL notices/GPLv2 text. V4 bootloader
+components, separate tools, hardware and documentation retain their own terms.
+No bootloader, vendor file or separate workstream is relicensed here.
+
+Existing provenance warnings, including Maxim-derived 1-Wire search and the
+Xilinx/XAPP058 JTAG code's stated licensing uncertainty, remain unresolved by
+this Apache grant. A distributor must check the actual linked/copied material.
+
+The combined firmware is NOT uniformly Apache-2.0. This source-level notice
+does not certify every binary redistribution right or hardware qualification.
+Lab evidence, images, tool binaries, build outputs and untracked Makefiles are
+not covered by the new test-script headers or included in this license update.
+
+INTEGRATION WITH THE CORE NOTICE
+
+The core commit 5c1c426 supplies the root NOTICE, LICENSE paragraph and
+LICENSES/Apache-2.0.txt. Those core-level terms remain in force and are not
+replaced or duplicated by this component notice. A combined distribution must
+retain the core NOTICE and this #212 notice together, and the combined
+firmware is not claimed to be uniformly Apache-2.0.

@@ -1,0 +1,257 @@
+SPDX-FileCopyrightText: 2026 Bus Pirate contributors
+SPDX-License-Identifier: Apache-2.0
+
+Bus Pirate combined V3/V4 firmware and host tooling
+Copyright (c) 2026 Bus Pirate contributors
+
+SCOPE OF THE NEW GRANTS
+
+Original new #209 core contributions are licensed under the Apache License,
+Version 2.0. The complete license is in LICENSES/Apache-2.0.txt. This covers
+the original programming resource ownership, UART baud planning, core USB/CDC
+session work, the new core tests and documentation, and the original additions
+to inherited files identified by their scoped notices. It does not grant rights
+in third-party material or withdraw earlier grants.
+
+Original new #229 UART/HDUART and programming-personality contributions are
+licensed under the Apache License, Version 2.0. This covers the original
+programming owner/personality, UART tests and documentation, and the original
+additions to inherited files identified by their scoped notices. The combined
+work therefore contains several families of Apache-2.0 contributions alongside
+the inherited CC0 and CC BY material documented below.
+
+The combined composition also includes original Apache-2.0 contributions from
+the #202 I2C, #204 SPI, #212 BASIC/capability, #218 AUX/binary, #226
+1-Wire/raw-wire, #227 JTAG/XSVF/OpenOCD, #232 logic analyzer, #234 PIC ICSP,
+#235 PC AT keyboard, #240 AVRISP-MKII, #242 DIO and CMSIS-DAP v2 SWD/SWO
+families, plus the #203 command-line firmware build and #214 bootloader work.
+The #245 host frontend, #233 legacy-alternate cleanup and #244 hardware asset
+integration are recorded in their component notices and license files.
+Original scopes are in the component records listed below; no Apache license
+text is duplicated.
+
+Inherited source notices are retained. The SPDX expression
+"CC0-1.0 AND Apache-2.0" identifies files containing inherited CC0 portions
+and original new Apache-2.0 contributions; it is not an exclusive replacement
+license or an assertion that every portion is independently dual-licensed.
+Earlier contributions already released under CC0 retain those rights. Files
+derived from the V4 USB stack use "CC-BY-3.0 AND Apache-2.0" for the same
+reason; the inherited stack remains under CC BY 3.0. Scoped notices in
+inherited documentation and project configuration apply only to the original
+#209 or #229 changes identified there, not all of the pre-existing material.
+
+Native test scripts may extract and compile production code. That extracted
+code retains its own terms; the test script's Apache notice does not relicense
+the resulting fixture or any imported upstream source.
+
+PER-COMPONENT TERMS
+
+* Upstream Bus Pirate: Dangerous Prototypes and Bus Pirate project material
+  carrying the CC0 dedication retains CC0. Examples include the original
+  UART, bitbang, EEPROM, messages, system, protocol and hardware files. The
+  root LICENSE explicitly warns that not all files are public domain. Moving
+  or modifying a file does not remove its provenance or its inherited notices.
+
+* V4 USB/CDC: core_usb/cdc.c, cdc.h, usb_stack.c, usb_stack.h,
+  usb_stack_globals.h, descriptors.h, picusb.h and prj_usb_config.h retain
+  their Creative Commons Attribution 3.0 Unported notices and JTR credits.
+  See https://creativecommons.org/licenses/by/3.0/. The new core sessions,
+  descriptors and CDC data plane, and the #229 programming personality, link
+  this stack and use its descriptors. They are not a relicensing of that
+  stack. CC BY is not CC BY-SA.
+
+* LUFA: the separate XM64 qualification peer and the #240 AVRISP-MKII port use
+  LUFA and LUFA-derived material, Copyright Dean Camera, under the actual
+  MIT-style license shipped with LUFA. The copyright, permission, disclaimer
+  and supporting-documentation/non-endorsement conditions must be retained
+  when distributed. The full inherited text is in
+  docs/programmers/avrisp/lufa-license.txt. LUFA is not the Bus Pirate V4 USB
+  stack. The XM64 peer image and external LUFA tree are not included in this
+  production source commit; the AVRISP-MKII PIC24 port source is included and
+  keeps its MIT terms plus scoped Apache-2.0 notices for original additions.
+
+* Microchip device support: the repository's PIC24 linker scripts and the
+  inspected XC16 device header carry BSD-style redistribution notices.
+  Retain their copyright, conditions and disclaimers; do not imply endorsement.
+  This permissive device-support notice is not the license for every linked
+  compiler/runtime component.
+
+* Vendor runtime: XC16 startup/C/math support objects can be linked into the
+  firmware. The installed XC16 agreement and individual runtime notices govern
+  them, including applicable Microchip/Painter device-use restrictions and
+  any open-source exceptions. These Apache grants do not replace those terms,
+  establish a linking exception, or certify an entire binary as GPL-compatible.
+  A binary distributor must check the actual linked objects and their terms.
+
+* Bootloaders and separate programs: the V3 ds30 loader has its GPL notice and
+  accompanying GPLv3 COPYING.txt. The V4 bootloader has its own CC0/CC BY USB
+  components. The retired STK500 alternate firmware remains in Git history
+  with its GPL notices and GPLv2 text but is not distributed in this tree.
+  The pirate-loader host tool is a separate program with its own inherited
+  terms. These retain their own licenses; residing on the same board or
+  distributing separate host tools does not make every application file GPL.
+  Conversely, this notice does not relicense bootloaders, host tools or their
+  libraries.
+
+FAMILY COMPONENT RECORDS
+
+The following component notices are part of this combined record. Each grants
+Apache-2.0 only for the original contributions it identifies and refers to the
+single full license text in LICENSES/Apache-2.0.txt:
+
+* #202 I2C: Firmware/protocol_i2c/NOTICE
+* #204 SPI: Firmware/protocol_spi/NOTICE
+* #212 BASIC and capability integration: Firmware/tool_basic/NOTICE
+* #218 AUX/binary integration: Firmware/protocol_binary/NOTICE
+* #226 1-Wire/raw-wire: Firmware/protocol_wire/NOTICE
+* #227 JTAG/XSVF/OpenOCD: Firmware/protocol_jtag/NOTICE
+* CMSIS-DAP v2 SWD/SWO: Firmware/programmer_cmsis_dap/NOTICE (Apache-2.0
+  port; BSD-3-Clause Free-DAP core in dap/)
+* #203 command-line firmware build: Firmware/NOTICE
+* #214 V3/V4 bootloaders and host loader: Bootloaders/NOTICE
+* #245 Python host frontend: scripts/bp/NOTICE
+* #215 documentation rebuild: docs/NOTICE
+
+The #229, #232, #234, #235, #240, #242 and CMSIS-DAP v2 SWD/SWO scopes are
+recorded in this root NOTICE below. #233 removed obsolete alternate firmware
+and legacy host tools;
+#244 reorganized hardware assets and imported the original design files under
+hardware/COPYING.TXT. Neither #233 nor #244 adds Apache-only production code
+to the firmware image. #215 contributes original documentation text under the
+scoped grant in docs/NOTICE and does not change the firmware license.
+
+UART/HDUART PROVENANCE
+
+The original HDUART commit 06a703d3 records BusPirate5-firmware hwhduart (MIT)
+as a design reference. No copied BP5 source block or removed MIT notice was
+identified in the reviewed PIC24 implementation. The #229 grant covers original
+contributions only, not any third-party text that might be identified later.
+ART1 and the legacy raw programming bridges were retired rather than
+relicensed; removed code is not distributed in this tree.
+
+ENHANCED LOGIC ANALYZER (#232)
+
+Original new #232 contributions are licensed under the Apache License,
+Version 2.0. This covers the enhanced SUMP engine, the 16 MHz capture paths,
+packed-buffer and trigger bookkeeping, the assembly sampler changes, the new
+native test and the original additions to inherited files identified by their
+scoped notices.
+
+Firmware/protocol_sump/sump.c is not a wholly new work: it began as the
+inherited CC0 Firmware/sump.c and is marked "CC0-1.0 AND Apache-2.0" for that
+reason. Firmware/protocol_sump/sump.h is an unchanged CC0 move. Moving or
+modifying a file does not remove its provenance or its inherited notice. This
+family introduces no new third-party source tree; any logic-analyzer protocol
+or hardware behavior inherited from the Bus Pirate project remains under its
+existing terms.
+
+PIC ICSP PROGRAMMER (#234)
+
+Original new #234 contributions are licensed under the Apache License,
+Version 2.0. This covers the corrected LSB-first device-ID read, the full
+16-bit write mask, the prompt/setup behavior, the grouped programmer files,
+the new native tests and the original additions to inherited files identified
+by their scoped notices.
+
+Firmware/programmer_pic/pic.c is not a wholly new work: it began as the
+inherited CC0 Firmware/pic.c and is marked "CC0-1.0 AND Apache-2.0" for that
+reason. Firmware/programmer_pic/pic.h is an unchanged CC0 move. Moving or
+modifying a file does not remove its provenance or its inherited notice. This
+family introduces no new third-party source tree.
+
+PC AT KEYBOARD (#235)
+
+Original new #235 contributions are licensed under the Apache License,
+Version 2.0. This covers the corrected host write loop, the defined no-frame
+read result and the original additions to inherited files identified by their
+scoped notices.
+
+Firmware/protocol_keyboard/pc_at_keyboard.c is not a wholly new work: it began
+as the inherited CC0 Firmware/pc_at_keyboard.c and is marked
+"CC0-1.0 AND Apache-2.0" for that reason. Firmware/protocol_keyboard/
+pc_at_keyboard.h is an unchanged CC0 move. Moving or modifying a file does not
+remove its provenance or its inherited notice. This family adds no standalone
+Apache-only source file; the scoped contribution notice is the Apache grant.
+No third-party source tree is introduced.
+
+AVRISP-MKII PROGRAMMER (#240)
+
+Original new #240 contributions are licensed under the Apache License,
+Version 2.0. This covers the PIC24 transport, feature gate and dispatch,
+protocol-engine adaptation, native tests and documentation, and the original
+additions to inherited files identified by their scoped notices.
+
+Firmware/programmer_avrisp/ is a port of LUFA's AVRISP-MKII project. The
+LUFA-derived material retains the MIT-style terms reproduced in
+docs/programmers/avrisp/lufa-license.txt and the vendor copyright notices in the
+source headers. Files containing both inherited LUFA material and original
+PIC24 port additions use "MIT AND Apache-2.0"; that expression is not an
+exclusive replacement license. Vendor contact addresses are omitted from the
+license copy, but the copyright notices and permission terms are unchanged.
+No external LUFA source tree is vendored into this branch. The combined
+firmware is not uniformly Apache-2.0.
+
+DIGITAL I/O READBACK (#242)
+
+Original new #242 contributions are licensed under the Apache License,
+Version 2.0. This covers the actual pin-state readback, latch-based writes,
+masked direction updates, the DIO cleanup/park behavior, the source grouping,
+the new native tests and the original additions to inherited files identified
+by their scoped notices.
+
+Firmware/protocol_dio/dio.c and dio.h are not wholly new works: they began as
+the inherited CC0 Firmware/dio.c and dio.h and are marked
+"CC0-1.0 AND Apache-2.0" for that reason. Moving or modifying a file does not
+remove its provenance or its inherited notice. This family introduces no new
+third-party source tree.
+
+CMSIS-DAP v2 SWD/SWO PERSONALITY
+
+Original new Bus Pirate SWD-port contributions are licensed under the Apache
+License, Version 2.0. This covers cmsis_dap.c/.h, usb_cmsis_dap.c/.h,
+dap_config.h, dap_core.c/.h, dap_internal.h, dap_queue.c/.h, dap_swo.c/.h,
+dap_swo_hw.c, dap/dap_build.c, the CMSIS-DAP/SWD test programs and
+documentation, and the original `0x0A` entry and feature-switch/integration
+additions to inherited Bus Pirate files identified by their scoped notices.
+The module notice is Firmware/programmer_cmsis_dap/NOTICE; the Apache-2.0 text
+is Firmware/programmer_cmsis_dap/LICENSE; the per-file split is recorded in
+Firmware/programmer_cmsis_dap/README.licensing.md.
+
+The Free-DAP core in Firmware/programmer_cmsis_dap/dap/dap.c and dap/dap.h is
+imported unmodified from https://github.com/ataradov/free-dap at commit
+49a30aa350828b6ce16c09620c8d65985a7fdda8. Copyright (c) 2016 Alex Taradov.
+It is BSD-3-Clause; the full text is in
+Firmware/programmer_cmsis_dap/dap/LICENSE and the provenance is in
+Firmware/programmer_cmsis_dap/dap/README.md. It is not relicensed by the
+Apache-2.0 grant above.
+
+The personality adapts the AVRISP-MKII/LUFA re-enumeration and descriptor
+pattern in usb_cmsis_dap.c, which retains its MIT-style terms, and links the
+CC BY 3.0 Bus Pirate v4 USB stack. Those components keep their own terms, as
+the module NOTICE records. This grant does not relicense them, and the combined
+firmware is not uniformly Apache-2.0.
+
+PROVENANCE LIMITS
+
+The core work was reviewed against the upstream baseline 1b40ebb2. Files that
+git reports as added but which retain an inherited CC0 or CC BY notice are
+treated as modified inherited files, not as wholly new Apache-2.0 works. The
+new core modules (programming resource ownership, UART baud planning, the new
+tests and documentation) are original contributions. The #229 UART/HDUART and
+programming-personality work is likewise reviewed as original contributions
+plus modifications to inherited files. These grants cover original
+contributions only, not any third-party text that might be identified later.
+
+Other pre-existing components still require provenance clearance for a full
+binary/source distribution. In particular, tool_xsvf/ports.c identifies Xilinx
+XAPP058 tool_xsvf/micro.c and lenval.c and notes the absence of a stated
+license; protocol_wire/1wire.c identifies Maxim-derived search code and warns
+of potentially different terms. Those statements and files are unchanged
+except for scoped contribution notices. This notice supplies no missing
+permission for them and does not resolve vendor-runtime redistribution terms.
+
+The combined firmware is NOT uniformly Apache-2.0, and this source-level
+license decision is not a declaration that all binary redistribution rights
+or production hardware/transport qualifications have been cleared. Lab
+evidence, images, tool binaries, build outputs and local Makefiles are excluded
+from this commit; they do not acquire an Apache license from this NOTICE.

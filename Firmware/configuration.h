@@ -15,6 +15,32 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+/*
+ * Copyright (c) 2026 Bus Pirate contributors (#227 additions only).
+ * Original #227 changes only: Apache-2.0; see ../LICENSES/Apache-2.0.txt and
+ * protocol_jtag/NOTICE.
+ * Scope: the #227 corrected JTAG/OpenOCD availability note only, not inherited
+ * configuration.
+ * Boundary: core 5c1c42642be7b06d651f4cb26c485033dac284f7; all inherited
+ * portions retain their existing terms.
+ *
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#240 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for the #240 AVRISP-MKII feature gate. The inherited notice above
+ * applies to the pre-existing material. Original new contributions are
+ * licensed under Apache-2.0; see ../LICENSES/Apache-2.0.txt and ../NOTICE.
+ * Existing CC0 grants remain.
+ *
+ * SPDX-FileCopyrightText: 2026 Bus Pirate contributors (#203 additions)
+ * SPDX-License-Identifier: CC0-1.0 AND Apache-2.0
+ *
+ * Modified for #203: only the BPv3 terminal-buffer sizing addition below is
+ * original work licensed under Apache-2.0. The inherited notice above applies
+ * to the pre-existing material; existing CC0 grants remain. See ../NOTICE and
+ * ../LICENSES/Apache-2.0.txt.
+ */
+
 #ifndef BP_CONFIGURATION_H
 #define BP_CONFIGURATION_H
 
@@ -253,8 +279,39 @@
  * @note BPv3 default firmware status: INCLUDED
  * @note BPv4 default firmware status: INCLUDED
  *
- * OpenOCD support is not yet available on v4 boards, however plans are
- * underway to get this working.
+ * The OpenOCD host adapter (BP_JTAG_OPENOCD_SUPPORT) is enabled on both
+ * BPv3 and BPv4; the XSVF player sub-mode (BP_JTAG_XSVF_SUPPORT) is
+ * enabled on BPv4 only (memory), see the module configuration block
+ * below.
+ */
+
+/**
+ * #define BP_ENABLE_AVRISP_MKII_SUPPORT
+ *
+ * Enables the AVRISP-MKII compatible programmer personality: ISP, PDI and
+ * TPI programming of AVR targets, using the Bus Pirate as a programmer.
+ *
+ * @note BPv3 firmware status: NOT AVAILABLE
+ * @note BPv4 default firmware status: INCLUDED
+ *
+ * On BPv4 the personality can re-enumerate the device as an AVRISP mkII
+ * (VID/PID 03EB:2104) for use with avrdude-compatible hosts. BPv4 also
+ * provides a framed STK500v2 fallback over USB CDC. The protocol
+ * engine is ported from LUFA's AVRISP-MKII project; see
+ * Documentation/avrisp_mkii.md.
+ */
+
+/**
+ * #define BP_ENABLE_CMSIS_DAP_SUPPORT
+ *
+ * Enables the native CMSIS-DAP v2 SWD/SWO probe on the v4.  It is entered
+ * from the binary bitbang layer (BBIO1) with byte 0x0A: the CDC device
+ * detaches, the v4 enumerates as a vendor-class USB bulk device (VID/PID
+ * 04D8:FB01) for OpenOCD and pyOCD, and CDC is restored when the personality
+ * ends.  This is part of the default v4 image, not a separate firmware.
+ *
+ * @note BPv3 firmware status: NOT AVAILABLE
+ * @note BPv4 default firmware status: ENABLED
  */
 
 /**
@@ -311,6 +368,8 @@
 #define BP_ENABLE_SPI_SUPPORT
 #define BP_ENABLE_SUMP_SUPPORT
 #define BP_ENABLE_UART_SUPPORT
+#define BP_ENABLE_AVRISP_MKII_SUPPORT
+#define BP_ENABLE_CMSIS_DAP_SUPPORT
 #endif /* BUSPIRATEV4 */
 
 #ifdef BUSPIRATEV3
@@ -348,6 +407,13 @@
 #define BP_ENABLE_SUMP_SUPPORT
 #define BP_ENABLE_UART_SUPPORT
 #endif /* BP_CUSTOM_FEATURE_SET */
+
+#if defined(BP_ENABLE_AVRISP_MKII_SUPPORT) && !defined(BUSPIRATEV4)
+#error "The AVRISP-MKII personality requires Bus Pirate v4 hardware."
+#endif
+#if defined(BP_ENABLE_CMSIS_DAP_SUPPORT) && !defined(BUSPIRATEV4)
+#error "The CMSIS-DAP v2 personality requires Bus Pirate v4 hardware."
+#endif
 
 /* 1-Wire module configuration definitions. */
 
@@ -576,9 +642,22 @@
 /**
  * How big the serial terminal buffer can be, in bytes.
  *
+ * @warning This must be set to a power of two, ie. 256, 128, 64, 32, etc.
+ *
  * @todo Make sure that no hard-coded buffer sizes are present.
  */
+#ifdef BUSPIRATEV3
+/*
+ * The v3 only has 8 kB of RAM in total, so a 4 kB terminal buffer leaves the
+ * linker unable to place the data sections at all and the BPv3 target does
+ * not link.  The buffer is therefore sized per hardware, as is
+ * BP_COMMAND_BUFFER_SIZE above.  At 2 kB it occupies the same quarter of RAM
+ * as the 4 kB buffer does on the v4.
+ */
+#define BP_TERMINAL_BUFFER_SIZE 2048
+#else
 #define BP_TERMINAL_BUFFER_SIZE 4096
+#endif /* BUSPIRATEV3 */
 
 /**
  * Use a hardware timer to calculate delays instead of a NOP-based busy loop.

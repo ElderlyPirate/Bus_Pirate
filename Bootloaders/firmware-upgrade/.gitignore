@@ -1,0 +1,7 @@
+updaters/*/build/
+host/build/
+host/*.egg-info/
+host/src/*.egg-info/
+__pycache__/
+*.pyc
+.pytest_cache/

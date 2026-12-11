@@ -79,8 +79,9 @@ V3 updater page in the protected `0xA400..0xABFF` window.
   must be `0x0500`, CONFIG2/CONFIG1 must match and `0xA7FC` must be blank.
 - **V4:** the DFU device must enumerate as `04d8:faff`, version `0x0500`.
   With readback enabled, the raw `dfu-util -U` image must be 348,160 bytes,
-  the loader window must be masked/erased and the `0x2000` entry must be
-  blank.
+  the loader window must be canonical erased words (`FF FF FF 00`) and the
+  `0x2000` entry must be the same canonical blank word. The phantom byte is
+  `00`, not `FF`.
 
 ## V4 board states
 

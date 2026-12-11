@@ -17,6 +17,9 @@ APP_REGION_BYTES = 0x2A800 * 2
 LOADER_RAW_START = 0x0400 * 2
 LOADER_RAW_END = 0x2000 * 2
 APP_ENTRY_RAW = 0x2000 * 2
+# The DFU image is canonical PIC24 rows, not a flat byte array: an erased
+# instruction is FF FF FF and its phantom byte is 00.
+CANONICAL_BLANK_WORD = b"\xFF\xFF\xFF\x00"
 
 _FOUND = re.compile(
     r"Found DFU:\s*\[([0-9a-fA-F]{4}):([0-9a-fA-F]{4})\]\s*"
@@ -81,9 +84,11 @@ def verify_app_region(data: bytes) -> tuple[bool, bool]:
     if len(data) != APP_REGION_BYTES:
         raise VerificationError(
             f"DFU upload is {len(data)} bytes, expected {APP_REGION_BYTES}")
-    loader_masked = all(value == 0xFF
-                        for value in data[LOADER_RAW_START:LOADER_RAW_END])
-    app_entry_blank = data[APP_ENTRY_RAW:APP_ENTRY_RAW + 4] == b"\xFF" * 4
+    loader_masked = all(
+        data[offset:offset + 4] == CANONICAL_BLANK_WORD
+        for offset in range(LOADER_RAW_START, LOADER_RAW_END, 4))
+    app_entry_blank = (
+        data[APP_ENTRY_RAW:APP_ENTRY_RAW + 4] == CANONICAL_BLANK_WORD)
     return loader_masked, app_entry_blank
 
 

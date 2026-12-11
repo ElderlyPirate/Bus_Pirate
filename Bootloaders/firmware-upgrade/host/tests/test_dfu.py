@@ -23,13 +23,19 @@ class DfuTests(unittest.TestCase):
         self.assertEqual(devices[0].serial, "BP4DFU50")
 
     def test_verify_app_region(self) -> None:
-        data = bytearray(b"\xFF" * APP_REGION_BYTES)
-        self.assertEqual(verify_app_region(bytes(data)), (True, True))
+        blank = b"\xFF\xFF\xFF\x00" * (APP_REGION_BYTES // 4)
+        self.assertEqual(verify_app_region(blank), (True, True))
+        data = bytearray(blank)
         data[LOADER_RAW_START] = 0
         self.assertEqual(verify_app_region(bytes(data)), (False, True))
-        data = bytearray(b"\xFF" * APP_REGION_BYTES)
+        data = bytearray(blank)
         data[APP_ENTRY_RAW] = 0
         self.assertEqual(verify_app_region(bytes(data)), (True, False))
+
+    def test_flat_ff_is_not_canonical(self) -> None:
+        # A flat 0xFF file is wrong because the phantom byte must be 0.
+        data = b"\xFF" * APP_REGION_BYTES
+        self.assertEqual(verify_app_region(data), (False, False))
 
     def test_wrong_upload_length(self) -> None:
         with self.assertRaises(VerificationError):

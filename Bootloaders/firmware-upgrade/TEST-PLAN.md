@@ -105,8 +105,8 @@ Stop immediately if any box is unchecked.
    plan inside `0x2000..0x7BFF`; it refuses before any write otherwise. The
    log must show each page/row `K`, the restart ACK, DFU enumeration
    (`ver=0500`, serial `BP4DFU50`) and, with readback, a 348,160-byte raw
-   upload whose `0x0400..0x1FFF` window is all `0xFF` and whose `0x2000`
-   entry is blank.
+   upload whose `0x0400..0x1FFF` window is canonical erased words
+   `FF FF FF 00` and whose `0x2000` entry is the same canonical blank word.
 5. Independent check (recommended): ICSP-read `0x0400..0x1FFF` and compare it
    with the new v5 loader image/hash. This is the strongest proof; DFU readback
    deliberately masks the loader window.
@@ -128,8 +128,8 @@ Stop immediately if any box is unchecked.
 ### Pass criteria
 
 - DFU enumerates as `04d8:faff`, `bcdDevice 0x0500`, serial `BP4DFU50`.
-- Raw readback is complete, the loader window is masked and the application
-  entry is blank.
+- Raw readback is complete, the loader window is canonical `FF FF FF 00` and
+  the application entry is the same canonical blank word.
 - ICSP readback (if performed) matches the new v5 loader image/hash.
 - A test application installs and runs; the known-good merged image restores
   the new v5 loader + v9.0 application.

@@ -102,7 +102,8 @@ then waits for the old loader `04d8:faff`.
 5. The host waits for the DFU device (`04d8:faff`, `bcdDevice 0x0500`,
    serial `BP4DFU50`) and, unless disabled, performs the read-only raw
    `dfu-util -U` readback. A full PASS requires the loader window to read as
-   masked/erased and the `0x2000` application entry to be blank. Without the
+   canonical erased words (`FF FF FF 00`, not a flat byte array) and the
+   `0x2000` application entry to be the same canonical blank word. Without the
    readback the CLI reports “DFU enumeration pass”, not a full integrity pass.
 
 ## Source safety gate (before any flash write)
